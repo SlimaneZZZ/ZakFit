@@ -215,7 +215,7 @@ Format : « En tant que…, je veux…, afin de… », suivi des critères d'acc
 
 **US21 — Tableau de bord (UC23, I).** En tant qu'utilisateur, je veux voir ma journée d'un coup d'œil, afin de savoir où j'en suis.
 - On y trouve :
-  - les kcal consommées face à l'objectif, et les macros sous forme d'anneau ;
+  - les kcal consommées face à l'objectif, avec les kcal restantes (objectif moins consommées, sans ajouter les kcal brûlées, décision de Slimane du 27/11), et les macros sous forme d'anneau ;
   - les kcal brûlées (RG40) ;
   - la progression des objectifs d'activité, les minutes de la semaine ;
   - les alertes et les recommandations (RG41).
@@ -227,6 +227,7 @@ Format : « En tant que…, je veux…, afin de… », suivi des critères d'acc
 - La vue semaine montre le détail jour par jour.
 - La vue mois montre les résumés : kcal consommées et brûlées, séances, repas.
 - Le détail d'un jour donne ses repas et ses activités.
+- Un jour terminé est « dans l'objectif » quand le consommé est compris entre 90 et 110 % de la cible du jour, bornes incluses (décision de Slimane du 30/11, même règle que la statistique d'administration).
 
 **US23 — Rappels et messages motivants (UC25, I).** En tant qu'utilisateur, je veux recevoir des rappels et des encouragements, à l'heure de mon choix, afin de rester régulier sans être dérangé.
 - Les rappels sont des notifications locales, désactivables une par une, à 18 h par défaut (RG42).

@@ -4424,7 +4424,7 @@ components:
             activityGoalPeriodsEvaluated: { type: integer, description: "Périodes closes (jours ou semaines) d'objectifs d'activité dans la plage." }
             activityGoalPeriodsReached: { type: integer }
             loggedDays: { type: integer, description: "Couples utilisateur-jour avec au moins un repas." }
-            loggedDaysWithinCalorieTarget: { type: integer, description: "Parmi eux, jours où le consommé ne dépasse pas la cible du jour (RG52)." }
+            loggedDaysWithinCalorieTarget: { type: integer, description: "Parmi eux, jours où le consommé est compris entre 90 et 110 % de la cible du jour, bornes incluses (RG52)." }
         series:
           type: array
           items: { $ref: '#/components/schemas/StatsSeriesPoint' }
