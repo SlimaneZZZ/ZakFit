@@ -1,0 +1,90 @@
+# ZakFit — maquettes Figma et conformité
+
+Fichier Figma : https://www.figma.com/design/tRrUF0D6qPWAY0oC9zKV62
+
+Ce document relie chaque cas d'utilisation (voir `01-analyse-fonctionnelle.md`) aux écrans qui le montrent. Les noms d'écrans sont ceux des cadres Figma.
+
+## 1. Organisation du fichier
+
+| Page | Contenu |
+|---|---|
+| Components | Logo, 42 icônes nommées comme les SF Symbols, composants iOS (boutons, verre, champs, listes, barre d'onglets, anneaux, lignes d'aliment et d'activité) et composants web du back-office |
+| iOS — Onboarding | Bienvenue, inscription, connexion, erreurs, questionnaire de démarrage |
+| iOS — App | Les quatre onglets et leurs écrans secondaires |
+| iOS — Dark | Les écrans principaux en mode sombre |
+| Back-office | Connexion, tableau de bord, utilisateurs, aliments, types d'activité |
+
+**Design system :**
+- **Couleurs du logo,** mesurées sur le cahier des charges : orange `#ED792F` et gris `#5A5A5A`.
+- **Variables :** chaque couleur existe en clair et en sombre.
+- **Contrastes,** vérifiés selon le WCAG :
+  - le bouton principal est orange avec un texte sombre (6:1) ;
+  - le texte orange des liens est foncé en clair (5:1) ;
+  - le texte secondaire est à 5,2:1.
+- **Polices :** Inter et Nunito remplacent SF Pro dans Figma, qui ne sait pas l'afficher par l'outil. L'app utilisera la police système.
+
+**Chiffres des maquettes :**
+- Tous les écrans de l'app suivent le profil de démonstration de Zak LeBoss (`donnees/outils/generer_demo.py`) :
+  - objectif de 2 440 kcal ;
+  - macros de 92, 293 et 100 g ;
+  - allergie aux arachides, régime sans porc.
+- Les valeurs des aliments et des activités viennent de `donnees/aliments.csv`, `donnees/portions.csv` et `02-formules.md`.
+
+## 2. Application iOS
+
+| Cas d'utilisation | Priorité | Écrans |
+|---|---|---|
+| UC01 S'inscrire | I | Welcome, Sign up, Sign up — Errors |
+| UC02 Se connecter | I | Log in, Log in — Error (message générique, RG04) |
+| UC03 Questionnaire de démarrage | I | Onboarding — Profile, Activity, Diet and allergens, Calculated goal, Manual goal, Permissions |
+| UC04 Donner son consentement santé | I | Onboarding — Health consent |
+| UC28 Retirer son consentement santé | I | Withdraw health consent (effets de RG11) |
+| UC05 Gérer son profil | I | Goals and settings (réglages) ; le formulaire reprend celui du démarrage |
+| UC06 Se déconnecter | I | Goals and settings |
+| UC07 Supprimer son compte | I | Delete account (mot de passe et confirmation, RG43) |
+| UC08 Ajouter une activité | I | Add activity |
+| UC09 Estimer les calories d'une activité | M | Add activity (estimation en MET net, mention « estimé ») |
+| UC10 Consulter, filtrer et trier ses activités | I | Activities (catégorie, période, durée minimale, tri) |
+| UC11 Modifier ou supprimer une activité | I | Activities — Swipe actions |
+| UC12 Rechercher un aliment | I | Food search (incompatibles masqués, RG21 ; avertissement RG51) |
+| UC13 Créer un aliment personnalisé | I | Custom food (contrôle de cohérence, RG18 ; visible par son auteur seul, RG19) |
+| UC14 Ajouter un repas | I | Meal editor, Food detail (grammes ou unités, RG20) |
+| UC15 Partir d'un repas favori | M | Favorite meals |
+| UC16 Analyser la photo d'un plat | M | Photo meal — Proposal (RG28) |
+| UC17 Gérer ses repas favoris | M | Meal editor (« Enregistrer comme favori »), Meals — Meal actions |
+| UC18 Consulter les repas d'une journée | I | Meals (jour précédent et suivant, total face à l'objectif) |
+| UC19 Modifier ou supprimer un repas | I | Meals — Meal actions |
+| UC20 Objectif calorique et macros | I | Onboarding — Calculated goal, Manual goal, Goals and settings |
+| UC21 Objectifs d'activité | I | Goals and settings, Add activity goal (RG37) |
+| UC22 Enregistrer une pesée | I | Weight (« Ajouter la pesée du jour », une par jour, RG39) |
+| UC29 Voir la courbe des pesées | M | Weight (1 mois, 3 mois, 1 an) |
+| UC23 Tableau de bord | I | Dashboard (anneau des calories, anneaux des macros, kcal brûlées, objectif de la semaine, recommandation RG41) |
+| UC24 Historique | I | History (semaine ou mois, graphique), History — Date range (date ou plage), Day detail |
+| UC25 Rappels et messages | I | Onboarding — Permissions, Reminders (un réglage par rappel, 18 h par défaut, RG42) |
+| UC26 Synchroniser avec Santé | M | Onboarding — Permissions, Goals and settings (« App Santé : connectée »), mentions « Santé » dans les séances et les pesées |
+| UC27 Exporter son historique en CSV | B | Non maquetté |
+
+**Mode sombre :** Dashboard, Meals, Food detail, Activities et Goals and settings existent en sombre. Les autres écrans utilisent les mêmes variables et passent en sombre sans retouche.
+
+## 3. Back-office web
+
+| Cas d'utilisation | Priorité | Écrans |
+|---|---|---|
+| UC30 Se connecter au back-office | B | Back-office — Log in, Back-office — Log in refused (RG44) |
+| UC31 Lister, rechercher et filtrer les utilisateurs | B | Back-office — Users (statut, inscription, activités, objectif atteint ; aucune donnée de santé, RG45) |
+| UC32 Bloquer, suspendre ou réactiver | B | Back-office — Users (badges de statut, menu de ligne) |
+| UC33 Supprimer un utilisateur | B | Back-office — Users delete confirmation (RG43, RG48) |
+| UC34 Gérer les aliments de base | B | Back-office — Foods (archivage d'un aliment déjà utilisé, RG46) |
+| UC35 Gérer les types d'activité | B | Back-office — Activity types (MET non modifiable, RG29) |
+| UC36 Tableau de bord global | B | Back-office — Dashboard (répartitions de moins de 5 personnes masquées, RG47 ; jours dans l'objectif entre 90 et 110 %) |
+
+## 4. Limites connues
+
+- **Non maquettés, à cause de leur priorité :**
+  - l'export CSV (UC27, priorité B) ;
+  - le journal des actions d'administration, présent dans le menu du back-office ;
+  - les formulaires d'ajout et de modification du back-office.
+- **Écrans déduits d'un autre :**
+  - la vue Mois de l'historique est une variante de la vue Semaine ;
+  - la modification du profil reprend les formulaires du démarrage.
+- **Prototype :** les liens entre écrans ne sont pas encore posés.
