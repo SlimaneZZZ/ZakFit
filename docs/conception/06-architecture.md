@@ -99,7 +99,8 @@ Les controllers restent fins : ils décodent le DTO, valident (`Validatable`), a
 ### 2.6 Migrations, injection, horloge et jours locaux
 
 **Les migrations recréent tout le MPD.** Le constructeur de schéma de Fluent ne sait créer ni les contraintes CHECK, ni les colonnes générées PERSISTENT (`active_flag`, `category_key`, `current_flag`), ni les clés étrangères composées (`fk_meal_item_portion_food`), ni des précisions DECIMAL fines.
-- Chaque migration crée sa table avec Fluent (colonnes, clés, UNIQUE), puis ajoute ces éléments par du SQL écrit à la main (`(database as! any SQLDatabase).raw(...)`), repris de `sql/01-schema.sql`.
+- Chaque migration crée sa table avec Fluent (colonnes et clé primaire), puis ajoute par du SQL écrit à la main (`(database as! any SQLDatabase).raw(...)`) les clés étrangères, les UNIQUE, les CHECK, les colonnes générées et les index, repris du modèle. Les clés et les UNIQUE passent par le SQL parce que Fluent remplace leur nom par une empreinte, alors que l'API s'appuie sur ces noms (par exemple `uq_user_email` pour répondre 409).
+- Les migrations sont générées par `modele/generer.py`, la même source que `sql/01-schema.sql`, dans `backend/Sources/ZakFitAPI/Migrations/Schema/`.
 - **Critère d'acceptation :** sur une base créée par les migrations, `modele/tester_sql.py` donne le même résultat que sur une base créée par le script, soit 47 refus.
 - Les référentiels (`sql/02-referentiels.sql`) se chargent par une migration de données, les données de démo par une commande séparée.
 

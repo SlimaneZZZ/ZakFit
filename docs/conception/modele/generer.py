@@ -249,6 +249,87 @@ def sql_schema(fks, liaisons, ordre):
     return "\n".join(L) + "\n"
 
 
+def camel(nom):
+    return "".join(p.capitalize() for p in nom.split("_"))
+
+
+def swift_raw(s):
+    return '#"' + s + '"#'
+
+
+def migrations_swift(fks, liaisons, ordre):
+    """Une migration Fluent par table, dans l'ordre du script MPD (06-architecture §2.6).
+    Fluent crée les colonnes et la clé primaire. Le SQL écrit à la main ajoute les clés étrangères,
+    les UNIQUE, les CHECK et les index : Fluent remplace les noms de contraintes par une empreinte,
+    alors que l'API s'appuie sur ces noms (par exemple uq_user_email pour répondre 409)."""
+    entete = ("// Généré par docs/conception/modele/generer.py à partir du modèle, ne pas modifier à la main.\n"
+              "// Même source que docs/conception/sql/01-schema.sql.\n")
+    fichiers, noms = {}, []
+    index_par_table = {}
+    for t, nom, cols in M.INDEX:
+        index_par_table.setdefault(t, []).append("CREATE INDEX %s ON `%s` (%s)" % (nom, t, cols))
+
+    def fichier(table, champs, cle, etrangeres, uniques, brut):
+        nom = "Create" + camel(table)
+        noms.append(nom)
+        L = [entete, "import Fluent", "import SQLKit", "",
+             "struct %s: AsyncMigration {" % nom,
+             "    func prepare(on database: any Database) async throws {",
+             '        try await database.schema("%s")' % table]
+        for col, typ in champs:
+            L.append('            .field("%s", .custom(%s))' % (col, swift_raw(typ)))
+        L.append("            .compositeIdentifier(over: %s)" % ", ".join('"%s"' % c for c in cle))
+        L.append("            .create()")
+        # Fluent ne sait pas fixer la collation d'une table : sans cette ligne, la table prend celle de la base,
+        # quelle qu'elle soit. Même jeu de caractères que 01-schema.sql (ENGINE=InnoDB … utf8mb4_unicode_ci).
+        collation = ["ALTER TABLE `%s` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" % table]
+        cles = ["ALTER TABLE `%s` ADD CONSTRAINT %s FOREIGN KEY (%s) REFERENCES `%s` (id_%s) ON DELETE %s" % (
+            table, nom_fk, col, cible, cible, ondel) for col, cible, ondel, nom_fk in etrangeres]
+        cles += ["ALTER TABLE `%s` ADD CONSTRAINT %s UNIQUE (%s)" % (table, nom_uq, cols) for cols, nom_uq in uniques]
+        brut = collation + cles + brut
+        if brut:
+            L.append("        let sql = database as! any SQLDatabase")
+            for s in brut:
+                L.append("        try await sql.raw(SQLQueryString(%s)).run()" % swift_raw(s))
+        L += ["    }", "",
+              "    func revert(on database: any Database) async throws {",
+              '        try await database.schema("%s").delete()' % table,
+              "    }", "}", ""]
+        fichiers[nom + ".swift"] = "\n".join(L)
+
+    for n in ordre:
+        e = ENT[n]
+        champs = [(at[0], at[7]) for at in e["attributs"]]
+        etrangeres, uniques = [], []
+        for col, cible, oblig, ondel, uniq, _ in fks[n]:
+            champs.append((col, "VARBINARY(16) %s" % ("NOT NULL" if oblig else "NULL")))
+            etrangeres.append((col, cible, ondel, "fk_%s_%s" % (n, col.replace("id_", "", 1))))
+            if uniq:
+                uniques.append((col, "uq_%s_%s" % (n, col)))
+        for a in M.ASSOCIATIONS:
+            if a.get("unique") and a["unique"][0] == n:
+                uniques.append((a["unique"][2], a["unique"][1]))
+        for extra in M.CONTRAINTES_SUPPLEMENTAIRES.get(n, []):
+            if not extra.startswith("CONSTRAINT"):
+                col, typ = extra.split(" ", 1)
+                champs.append((col, typ))
+        brut = ["ALTER TABLE `%s` ADD %s" % (n, c) for c in e["sql_contraintes"]]
+        brut += ["ALTER TABLE `%s` ADD %s" % (n, c) for c in M.CONTRAINTES_SUPPLEMENTAIRES.get(n, []) if c.startswith("CONSTRAINT")]
+        brut += index_par_table.get(n, [])
+        fichier(n, champs, [e["attributs"][0][0]], etrangeres, uniques, brut)
+    for a in liaisons:
+        t, ea, eb = a["table"], a["a"][0], a["b"][0]
+        fichier(t, [("id_" + ea, "VARBINARY(16) NOT NULL"), ("id_" + eb, "VARBINARY(16) NOT NULL")], ["id_" + ea, "id_" + eb],
+                [("id_" + ea, ea, "CASCADE", "fk_%s_%s" % (t, ea)), ("id_" + eb, eb, "RESTRICT", "fk_%s_%s" % (t, eb))],
+                [], index_par_table.get(t, []))
+    liste = [entete, "import Fluent", "", "// Ordre du script MPD : une table n'est créée qu'après celles qu'elle référence.",
+             "enum SchemaMigrations {", "    static let all: [any Migration] = ["]
+    liste += ["        %s()," % n for n in noms]
+    liste += ["    ]", "}", ""]
+    fichiers["SchemaMigrations.swift"] = "\n".join(liste)
+    return fichiers
+
+
 ALLERGENES = [
     ("gluten", "Céréales contenant du gluten", "Cereals containing gluten"),
     ("crustaces", "Crustacés", "Crustaceans"),
@@ -595,6 +676,16 @@ def main():
     open(os.path.join(RACINE, "sql", "01-schema.sql"), "w", encoding="utf-8").write(sql_schema(fks, liaisons, ordre))
     ref, na, np_, nfa = sql_referentiels()
     open(os.path.join(RACINE, "sql", "02-referentiels.sql"), "w", encoding="utf-8").write(ref)
+    dossier_mig = os.path.join(RACINE, "..", "..", "backend", "Sources", "ZakFitAPI", "Migrations", "Schema")
+    os.makedirs(dossier_mig, exist_ok=True)
+    migrations = migrations_swift(fks, liaisons, ordre)
+    for nom, contenu in migrations.items():
+        open(os.path.join(dossier_mig, nom), "w", encoding="utf-8").write(contenu)
+    # Un fichier qui n'est plus généré (table renommée ou retirée) resterait compilé : on le signale,
+    # sans le supprimer (toute suppression se fait à la main, après accord).
+    perimes = sorted(f for f in os.listdir(dossier_mig) if f.endswith(".swift") and f not in migrations)
+    if perimes:
+        print("ATTENTION : migrations qui ne sont plus générées, à retirer à la main : " + ", ".join(perimes))
     pages = [page_dictionnaire(), page_mcd(), page_mld(fks, liaisons), page_classes()]
     open(os.path.join(RACINE, "diagrammes", "modelisation.drawio"), "w", encoding="utf-8").write(
         '<mxfile host="app.diagrams.net" agent="ZakFit">' + "".join(pg.xml() for pg in pages) + "</mxfile>")
