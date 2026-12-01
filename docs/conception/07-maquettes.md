@@ -21,6 +21,7 @@ Ce document relie chaque cas d'utilisation (voir `01-analyse-fonctionnelle.md`) 
   - le bouton principal est orange avec un texte sombre (6:1) ;
   - le texte orange des liens est foncé en clair (5:1) ;
   - le texte secondaire est à 5,2:1.
+- **Illustrations d'aliments :** 20 composants `Food/…`, générés avec l'IA de Figma dans le style des ingrédients de Bon App' (fond transparent, valables en clair et en sombre). Chaque ligne d'aliment les affiche dans une tuile, par la propriété « Picture » du composant Food Row.
 - **Polices :** Inter et Nunito remplacent SF Pro dans Figma, qui ne sait pas l'afficher par l'outil. L'app utilisera la police système.
 
 **Chiffres des maquettes :**
@@ -87,4 +88,7 @@ Ce document relie chaque cas d'utilisation (voir `01-analyse-fonctionnelle.md`) 
 - **Écrans déduits d'un autre :**
   - la vue Mois de l'historique est une variante de la vue Semaine ;
   - la modification du profil reprend les formulaires du démarrage.
-- **Prototype :** les liens entre écrans ne sont pas encore posés.
+- **Prototype :** deux parcours, parce qu'un lien Figma ne peut pas changer de page.
+  - « Onboarding » part de Welcome, sur la page iOS — Onboarding. Il passe par l'inscription, la connexion, le consentement et le questionnaire jusqu'aux autorisations (20 liens).
+  - « App » part de Dashboard, sur la page iOS — App. Il couvre les 5 onglets, les feuilles (repas, séance, objectif, période), les retours et les menus (82 liens).
+  - Les écrans d'erreur et les écrans sombres sont des états à consulter : ils n'ont pas de liens.
