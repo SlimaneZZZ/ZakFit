@@ -34,14 +34,29 @@ struct ZakFitAPITests {
         do {
             try await configure(app)
             try await app.autoMigrate()
+            // Une exécution interrompue peut avoir laissé des comptes : chaque test part d'une base sans compte
+            try await Self.emptyAccounts(app)
             try await test(app)
+            try await Self.emptyAccounts(app)
             try await app.autoRevert()
         } catch {
+            try? await Self.emptyAccounts(app)
             try? await app.autoRevert()
             try await app.asyncShutdown()
             throw error
         }
         try await app.asyncShutdown()
+    }
+
+    /// Supprime tous les comptes de la base de test, avec leurs données. Sans cela, l'annulation des
+    /// référentiels refuse de tourner, puisque des comptes pointent encore vers eux (SeedReferenceData).
+    static func emptyAccounts(_ app: Application) async throws {
+        let sql = app.db as! any SQLDatabase
+        try await sql.raw("DELETE FROM admin_action").run()
+        let ids = try await sql.raw("SELECT id_user FROM `user`").all().map { try $0.decode(column: "id_user", as: UUID.self) }
+        for id in ids {
+            try await AccountDeletionService.delete(userID: id, on: app.db)
+        }
     }
 
     @Test("GET /health répond sans révéler la version de la base")
