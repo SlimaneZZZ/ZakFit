@@ -2,6 +2,7 @@ import Fluent
 import FluentMySQLDriver
 import Vapor
 import Gatekeeper
+import JWT
 
 func configure(_ app: Application) async throws {
     // Base de données. Les tests annulent leurs migrations : ils utilisent une base distincte.
@@ -38,6 +39,12 @@ func configure(_ app: Application) async throws {
     // Commande des données de démonstration : swift run ZakFitAPI seed-demo
     app.asyncCommands.use(SeedDemoCommand(), as: "seed-demo")
 
+    // Jeton JWT signé en HS256, avec la clé du .env (RG05). Sans clé assez longue, l'API refuse de démarrer.
+    guard let jwtSecret = Environment.nonEmpty("JWT_SECRET"), jwtSecret.utf8.count >= 32 else {
+        throw ConfigurationError.missingJWTSecret
+    }
+    app.jwt.signers.use(.hs256(key: jwtSecret))
+
     // Horloge injectée, remplacée par une horloge fixe dans les tests
     app.clock = SystemClock()
 
@@ -71,11 +78,14 @@ func sqlDirectory(_ app: Application) -> String {
 
 enum ConfigurationError: Error, CustomStringConvertible {
     case testDatabaseIsMainDatabase(String)
+    case missingJWTSecret
 
     var description: String {
         switch self {
         case .testDatabaseIsMainDatabase(let name):
             "TEST_DATABASE_NAME vaut « \(name) », comme DATABASE_NAME : les tests videraient la base principale."
+        case .missingJWTSecret:
+            "JWT_SECRET manque dans le .env, ou compte moins de 32 octets. Exemple : openssl rand -base64 48"
         }
     }
 }

@@ -11,6 +11,12 @@ func routes(_ app: Application) throws {
         return HealthResponseDTO(status: "ok", database: "ok", time: req.application.clock.now())
     }
 
+    try app.register(collection: AuthController())
+    let appios = app.appios()
+    try appios.register(collection: ProfileController())
+    try appios.register(collection: HealthConsentsController())
+    try appios.register(collection: HealthProfileController())
+
     // Contrat OpenAPI, lu par Swagger UI sur /docs
     app.get("openapi.yaml") { req async throws -> Response in
         let path = Environment.nonEmpty("OPENAPI_PATH")
@@ -18,6 +24,18 @@ func routes(_ app: Application) throws {
         let response = try await req.fileio.asyncStreamFile(at: path)
         response.headers.contentType = HTTPMediaType(type: "application", subType: "yaml")
         return response
+    }
+}
+
+extension Application {
+    /// Groupe des routes de l'app iOS : jeton vérifié, puis compte relu en base (RG05, RG06)
+    func appios() -> any RoutesBuilder {
+        grouped("appios").grouped(JWTMiddleware(), AccountStatusMiddleware())
+    }
+
+    /// Groupe des routes du back-office : en plus, rôle administrateur relu en base (RG44)
+    func backoffice() -> any RoutesBuilder {
+        grouped("backoffice").grouped(JWTMiddleware(), AccountStatusMiddleware(), AdminMiddleware())
     }
 }
 
