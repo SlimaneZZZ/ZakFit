@@ -16,6 +16,11 @@ func routes(_ app: Application) throws {
     try appios.register(collection: ProfileController())
     try appios.register(collection: HealthConsentsController())
     try appios.register(collection: HealthProfileController())
+    try appios.register(collection: ReferenceDataController())
+    try appios.register(collection: FoodsController())
+    try appios.register(collection: MealsController())
+    try appios.register(collection: FavoriteMealsController())
+    try appios.register(collection: ActivitiesController())
 
     // Contrat OpenAPI, lu par Swagger UI sur /docs
     app.get("openapi.yaml") { req async throws -> Response in
