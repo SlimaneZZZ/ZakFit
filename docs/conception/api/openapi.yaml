@@ -21,7 +21,8 @@ info:
       une clé étrangère prend le suffixe `ID` (`id_food` donne `foodID`), comme dans LineUp.
     - Identifiants : UUID en chaîne. Instants : ISO 8601 en UTC (`2026-11-27T11:30:00Z`).
       Jours locaux : `AAAA-MM-JJ`, calculés dans le fuseau du profil (RG23, RG38).
-    - Nombres décimaux (grammes, kcal) : nombres JSON à 2 décimales au plus, sans arrondi intermédiaire.
+    - Nombres décimaux (grammes, kcal) calculés par l'API (lignes, totaux, kcal d'une séance) : nombres JSON à 2 décimales au plus, sans arrondi intermédiaire.
+      Les valeurs d'un aliment pour 100 g gardent la précision de la base (3 décimales pour l'énergie, 4 pour les grammes).
       L'arrondi d'affichage (kcal à l'unité, grammes à 0,1 g, 0,5 vers le haut) est fait par le client
       (`02-formules.md` §5).
     - Erreurs au format de Vapor : `{ "error": true, "reason": "message en français" }`.

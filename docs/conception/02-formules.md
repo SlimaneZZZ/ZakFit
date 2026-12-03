@@ -131,6 +131,7 @@ kcal estimées = (MET − 1) × poids (kg) × durée (h)
   - **Pourquoi :** la dépense de repos est déjà comptée dans l'objectif (REE × PAL).
   - **Cohérence :** Apple distingue de la même façon l'énergie active (`activeEnergyBurned`) de l'énergie de repos (`basalEnergyBurned`), dans la documentation HealthKit `HKQuantityTypeIdentifier` (https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier).
 - **Exemple :** 70 kg, 30 min de course à 9,3 MET donnent (9,3 − 1) × 70 × 0,5 = 290,5, soit **291 kcal** avec l'arrondi 0,5 vers le haut (section 5).
+- **Plafond :** une estimation au-delà de 5 000 kcal, la borne de RG31, est ramenée à 5 000 (décision du 03/12). Elle est alors sous-estimée : 10 h de corde à sauter à 70 kg donnent (11,8 − 1) × 70 × 10 = 7 560 kcal.
 - **Limite :** le Compendium sert à classer des intensités, pas à mesurer la dépense d'une personne (Herrmann 2024, §4.3). 1 MET surestime en moyenne de 20 % la dépense de repos réelle (Byrne 2005, J Appl Physiol 99:1112). L'app affiche donc « estimé ».
 - **Âge :** les valeurs adultes valent pour les 19 à 59 ans. Il existe un Compendium pour les 60 ans et plus, non intégré dans la version 1.
 

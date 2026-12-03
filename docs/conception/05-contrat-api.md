@@ -36,7 +36,8 @@ Sources : [`01-analyse-fonctionnelle.md`](01-analyse-fonctionnelle.md) (UC, US, 
 | Instant (`DATETIME(6)` UTC) | ISO 8601 UTC | `"2026-11-27T11:30:00Z"` |
 | Jour local (`DATE`) | `AAAA-MM-JJ`, dans le fuseau du profil | `"2026-11-27"` (repas, pesées, énergie active, validité des objectifs) |
 | Heure locale (`TIME`) | `hh:mm` | `"18:00"` (rappels) |
-| Grammes et kcal (`DECIMAL`) | Nombre JSON, 2 décimales au plus | `290.50` |
+| Grammes et kcal calculés (`DECIMAL`) : lignes de repas, totaux, kcal d'une séance | Nombre JSON, 2 décimales au plus | `290.50` |
+| Valeurs d'un aliment pour 100 g | Nombre JSON, à la précision de la colonne (3 décimales pour l'énergie, 4 pour les grammes) | `0.023` |
 
 - Le fuseau (nom IANA) est enregistré dans le profil : l'app l'envoie à la connexion et quand il change (RG23). Il sert aux jours locaux, aux semaines ISO (lundi au dimanche) et aux mois civils (RG38). Le jour local d'un repas (`eatenOn`) et d'une séance (`performedOn`) est figé à l'enregistrement : changer de fuseau ne déplace pas les jours passés (RG38). `performedOn` est calculé par l'API depuis `performedAt` et le fuseau du profil ; il est en lecture seule, le client ne l'envoie pas.
 - Les calculs se font en décimal, sans arrondi intermédiaire. L'API renvoie 2 décimales ; l'arrondi d'affichage (kcal à l'unité, macros à 0,1 g, 0,5 vers le haut) est fait par le client (`02-formules.md` §5).
@@ -67,7 +68,7 @@ Format de Vapor (`.paginate(for: req)`), comme l'index du back-office de LineUp 
 { "items": [ ... ], "metadata": { "page": 1, "per": 10, "total": 42 } }
 ```
 
-Paramètres `page` (1 par défaut) et `per` (10 par défaut, 100 au plus). Les listes paginées : recherche d'aliments, activités, utilisateurs, aliments de base, types d'activité, journal d'administration. Les autres listes sont bornées par une plage de dates (366 jours au plus) ou par nature (référentiels, favoris, réglages).
+Paramètres `page` (1 par défaut) et `per` (10 par défaut, 100 au plus). Une valeur hors bornes répond 400 ; elle n'est pas ramenée dans les bornes. Les listes paginées : recherche d'aliments, activités, utilisateurs, aliments de base, types d'activité, journal d'administration. Les autres listes sont bornées par une plage de dates (366 jours au plus) ou par nature (référentiels, favoris, réglages).
 
 ### Suppression et archivage
 
@@ -353,6 +354,12 @@ Le reste passe par Fluent. Ces requêtes sont des agrégats que Fluent exprime m
 | Alcool | Mention `contains_alcohol`, pas une incompatibilité | Aucune règle ne lie l'alcool à un régime (RG21) |
 | Réglages de rappel | Créés à l'inscription, activés à 18:00 | Un réglage par type et par utilisateur (RG42), toujours présent |
 | Référentiels pour le back-office | Lus sous `/appios` | Évite de dupliquer des routes en lecture seule |
+| Précision des valeurs pour 100 g | Renvoyées à la précision de la colonne, pas à 2 décimales | Décision de Slimane du 03/12. Arrondir ferait perdre des valeurs de CIQUAL (0,0027 g deviendrait 0) et l'app ne retrouverait plus les calculs de l'API |
+| Compatibilité sans consentement santé | Le profil de santé n'est pas lu : aucun conflit n'est calculé, un aliment vérifié est `compatible`, un aliment non vérifié reste `unverified` | Décision de Slimane du 03/12. RG10 interdit de lire le profil sans consentement ; c'est la définition du schéma `Compatibility` |
+| Estimation au-delà de 5 000 kcal | Ramenée à 5 000, avec l'état `estimated` | Décision de Slimane du 03/12. 5 000 est la borne de RG31 et de la base ; 10 h de corde à sauter à 70 kg donnent 7 560 kcal. La valeur est alors sous-estimée |
+| Retrait du consentement et séances ignorées | Le retrait efface aussi les séances importées marquées ignorées. Après un nouveau consentement, une séance supprimée peut revenir à l'import | Décision de Slimane du 03/12 : RG11 (effacement, minimisation) l'emporte sur RG33. Garder une trace demanderait de changer le schéma |
+| Ordre des lignes d'un repas ou d'un favori | Triées par nom français de l'aliment, puis par identifiant | Le schéma ne garde pas l'ordre de saisie ; l'ordre reste stable d'un appel à l'autre |
+| Bornes des valeurs reçues | Contrôlées sur la valeur envoyée, avant l'arrondi à la précision de la colonne | 0,995 g est refusé (minimum 1 g), au lieu d'être enregistré à 1 g |
 
 ## 6. Table de correspondance des séances de Santé (proposition)
 
