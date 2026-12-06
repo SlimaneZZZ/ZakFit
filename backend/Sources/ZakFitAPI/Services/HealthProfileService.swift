@@ -52,7 +52,8 @@ enum HealthProfileService {
             if let ids = dto.allergenIDs {
                 try await replaceAllergens(ids, profileID: try profile.requireID(), on: db as! any SQLDatabase)
             }
-            // Le recalcul de l'objectif calculé (RG34, RG52) arrive avec GoalService (04/12)
+            // RG34, RG52 : objectif recalculé et versionné en mode calculé, sous le verrou pris par requireProfile
+            try await GoalService.recompute(user: user, now: now, on: db)
             return try await response(profile, user: user, now: now, on: db)
         }
     }

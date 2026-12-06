@@ -279,10 +279,23 @@ enum ActivityService {
                     known[try row.decode(column: "health_uuid", as: UUID.self)] = try knownState(row)
                 }
             }
+            // Types des séances du lot, verrouillés en partage comme à la saisie : une suppression simultanée attend,
+            // ou passe avant et la séance est écartée comme sans équivalent (jamais l'erreur de clé étrangère).
+            // Le verrou est pris par la clé primaire, comme celui de la suppression : verrouiller par l'index du code
+            // croiserait les verrous du DELETE (interblocage observé le 04/12)
             var types: [String: TypeRow] = [:]
-            for row in try await sql.raw("SELECT id_activity_type, compendium_code, met, is_archived FROM activity_type").all() {
-                let type = try typeRow(row)
-                types[try row.decode(column: "compendium_code", as: String.self)] = type
+            let codes = Array(Set(dto.workouts.compactMap { $0.healthWorkoutType.flatMap { HealthWorkoutMapping.compendiumCodes[$0] } }))
+            let typeIDs = codes.isEmpty ? [] : try await sql.raw("""
+                SELECT id_activity_type FROM activity_type WHERE compendium_code IN (\(binds: codes))
+                """).all().map { try $0.decode(column: "id_activity_type", as: UUID.self) }
+            if !typeIDs.isEmpty {
+                for row in try await sql.raw("""
+                    SELECT id_activity_type, compendium_code, met, is_archived FROM activity_type
+                    WHERE id_activity_type IN (\(binds: typeIDs)) LOCK IN SHARE MODE
+                    """).all() {
+                    let type = try typeRow(row)
+                    types[try row.decode(column: "compendium_code", as: String.self)] = type
+                }
             }
             let weight = try await lastWeight(userID: userID, on: db)
 
@@ -422,15 +435,18 @@ enum ActivityService {
                 isArchived: try row.decode(column: "is_archived", as: Bool.self))
     }
 
-    private static func activityType(_ typeID: UUID, on db: any Database) async throws -> TypeRow? {
-        try await (db as! any SQLDatabase).raw("""
-            SELECT id_activity_type, met, is_archived FROM activity_type WHERE id_activity_type = \(bind: typeID)
+    private static func activityType(_ typeID: UUID, lock: Bool = false, on db: any Database) async throws -> TypeRow? {
+        let lockClause: SQLQueryString = lock ? " LOCK IN SHARE MODE" : ""
+        return try await (db as! any SQLDatabase).raw("""
+            SELECT id_activity_type, met, is_archived FROM activity_type WHERE id_activity_type = \(bind: typeID)\(lockClause)
             """).first().map(typeRow)
     }
 
-    /// RG29 : type du référentiel (404 s'il n'existe pas), non archivé (409)
+    /// RG29 : type du référentiel (404 s'il n'existe pas), non archivé (409). Appelée avant d'écrire une séance :
+    /// la ligne est verrouillée en partage jusqu'à la fin de la transaction. Une suppression simultanée du type par le
+    /// back-office attend, puis voit la séance et archive ; ou bien elle passe avant, et la séance reçoit 404, pas 500.
     private static func usableType(_ typeID: UUID, on db: any Database) async throws -> TypeRow {
-        guard let type = try await activityType(typeID, on: db) else { throw ActivitiesError.typeNotFound }
+        guard let type = try await activityType(typeID, lock: true, on: db) else { throw ActivitiesError.typeNotFound }
         guard !type.isArchived else { throw ActivitiesError.typeArchived }
         return type
     }

@@ -108,7 +108,7 @@ enum FoodService {
             foodGroupID: dto.foodGroupID, containsMeat: dto.containsMeat ?? false, containsPork: dto.containsPork ?? false,
             containsAnimalProduct: dto.containsAnimalProduct ?? false, containsAlcohol: dto.containsAlcohol ?? false,
             labelsVerified: dto.labelsVerified ?? false)
-        let portions = try (dto.portions ?? []).map(checkedPortion)
+        let portions = try (dto.portions ?? []).map { try checkedPortion($0) }
         guard portions.count <= 10 else { throw FoodsError.tooManyPortions }
         return try await database.transaction { db in
             let food = Food(userID: userID, now: now)
@@ -244,8 +244,9 @@ enum FoodService {
         return food
     }
 
-    /// Détail : groupe, allergènes, unités et compatibilité pour l'utilisateur
-    private static func detail(_ food: Food, user: User, on db: any Database) async throws -> FoodDetailResponseDTO {
+    /// Détail : groupe, allergènes, unités et compatibilité pour l'utilisateur. Sans utilisateur (back-office),
+    /// aucun profil n'est lu ; le back-office n'expose pas la compatibilité (hypothèse C8).
+    static func detail(_ food: Food, user: User?, on db: any Database) async throws -> FoodDetailResponseDTO {
         let sql = db as! any SQLDatabase
         let foodID = try food.requireID()
         var group: FoodGroupResponseDTO?
@@ -273,7 +274,8 @@ enum FoodService {
             .sort(\.$labelFr)
             .all()
             .map(FoodPortionResponseDTO.init)
-        let profile = try await CompatibilityService.dietProfile(userID: try user.requireID(), on: db)
+        var profile: DietProfile?
+        if let user { profile = try await CompatibilityService.dietProfile(userID: try user.requireID(), on: db) }
         let labels = FoodLabels(containsMeat: food.containsMeat, containsPork: food.containsPork,
                                 containsAnimalProduct: food.containsAnimalProduct, containsAlcohol: food.containsAlcohol,
                                 labelsVerified: food.labelsVerified, allergens: allergens.map { ($0.id, $0.code) })
@@ -303,8 +305,8 @@ enum FoodService {
         return result
     }
 
-    /// État final d'un aliment personnalisé, avant contrôle
-    private struct FoodDraft {
+    /// État final d'un aliment, avant contrôle
+    struct FoodDraft {
         let nameFr: String
         let nameEn: String?
         let kcal: Decimal
@@ -323,14 +325,17 @@ enum FoodService {
 
     /// Contrôles RG18, RG19 et RG21, puis écriture dans le modèle. Les bornes portent sur les valeurs reçues ; les autres
     /// contrôles, sur les valeurs ramenées à la précision des colonnes (3 décimales pour l'énergie, 4 pour les grammes),
-    /// c'est-à-dire sur ce qui sera stocké.
-    private static func apply(_ draft: FoodDraft, to food: Food, on db: any Database) async throws {
+    /// c'est-à-dire sur ce qui sera stocké. Aliment de base (`base`, back-office) : nom anglais et groupe obligatoires,
+    /// somme des macros jusqu'à 100,5 g (hypothèse C10, ck_food_macros).
+    static func apply(_ draft: FoodDraft, to food: Food, base: Bool = false, on db: any Database) async throws {
         let nameFr = draft.nameFr.trimmingCharacters(in: .whitespacesAndNewlines)
         // MariaDB compte les points de code
         guard (1...150).contains(nameFr.unicodeScalars.count) else { throw FoodsError.invalidNameFr }
         var nameEn = draft.nameEn?.trimmingCharacters(in: .whitespacesAndNewlines)
         if nameEn?.isEmpty == true { nameEn = nil }
         if let nameEn, nameEn.unicodeScalars.count > 150 { throw FoodsError.invalidNameEn }
+        if base, nameEn == nil { throw FoodsError.baseNameEnRequired }
+        if base, draft.foodGroupID == nil { throw FoodsError.baseFoodGroupRequired }
 
         let kcal = draft.kcal.rounded(scale: 3)
         let protein = draft.protein.rounded(scale: 4)
@@ -345,7 +350,11 @@ enum FoodService {
         }
         if let fiber = draft.fiber, !grams.contains(fiber) { throw FoodsError.macroOutOfRange("les fibres") }
         if let alcohol = draft.alcohol, !grams.contains(alcohol) { throw FoodsError.macroOutOfRange("l'alcool") }
-        guard protein + carbs + fat <= 100 else { throw FoodsError.macroSumTooHigh }
+        if base {
+            guard protein + carbs + fat <= Decimal(string: "100.5")! else { throw FoodsError.baseMacroSumTooHigh }
+        } else {
+            guard protein + carbs + fat <= 100 else { throw FoodsError.macroSumTooHigh }
+        }
         let computed = NutritionRules.computedEnergy(protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol)
         guard NutritionRules.energyIsConsistent(declared: kcal, computed: computed) else {
             throw FoodsError.energyMismatch(declared: kcal, computed: computed)
@@ -380,7 +389,7 @@ enum FoodService {
     }
 
     /// RG17, RG21 : la liste envoyée remplace toute la liste
-    private static func replaceAllergens(_ ids: [UUID], foodID: UUID, on db: any Database) async throws {
+    static func replaceAllergens(_ ids: [UUID], foodID: UUID, on db: any Database) async throws {
         let sql = db as! any SQLDatabase
         guard Set(ids).count == ids.count else { throw FoodsError.duplicateAllergen }
         guard ids.count <= 14 else { throw FoodsError.tooManyAllergens }
@@ -396,27 +405,38 @@ enum FoodService {
         }
     }
 
-    /// RG20, RG49 : libellé de 1 à 120 caractères, `labelEn` vide reprend `labelFr`, poids de plus de 0 à 2 000 g
-    private static func checkedPortion(_ dto: CreateFoodPortionDTO) throws -> (labelFr: String, labelEn: String, grams: Decimal) {
+    /// RG20, RG49 : libellé de 1 à 120 caractères, `labelEn` vide reprend `labelFr`, poids de plus de 0 à 2 000 g.
+    /// Unité d'un aliment de base (`base`, back-office, hypothèse C9) : `labelEn` obligatoire, `provenance` gardée
+    /// (200 caractères au plus) ; ailleurs, `provenance` est ignorée.
+    static func checkedPortion(_ dto: CreateFoodPortionDTO, base: Bool = false) throws
+        -> (labelFr: String, labelEn: String, grams: Decimal, provenance: String?) {
         let labelFr = dto.labelFr.trimmingCharacters(in: .whitespacesAndNewlines)
         guard (1...120).contains(labelFr.unicodeScalars.count) else { throw FoodsError.invalidPortionLabelFr }
         var labelEn = dto.labelEn?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if labelEn.isEmpty { labelEn = labelFr }
+        if labelEn.isEmpty {
+            if base { throw FoodsError.basePortionLabelEnRequired }
+            labelEn = labelFr
+        }
         guard labelEn.unicodeScalars.count <= 120 else { throw FoodsError.invalidPortionLabelEn }
         let grams = dto.grams.rounded(scale: 2)
         guard dto.grams > 0, grams > 0, dto.grams <= 2000 else { throw FoodsError.invalidPortionGrams }
-        return (labelFr, labelEn, grams)
+        var provenance: String?
+        if base, let text = dto.provenance?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
+            guard text.unicodeScalars.count <= 200 else { throw FoodsError.invalidProvenance }
+            provenance = text
+        }
+        return (labelFr, labelEn, grams, provenance)
     }
 
     /// Le texte recherché, avec `!`, `%` et `_` échappés pour LIKE … ESCAPE '!'
-    private static func likeEscaped(_ text: String) -> String {
+    static func likeEscaped(_ text: String) -> String {
         text.replacingOccurrences(of: "!", with: "!!")
             .replacingOccurrences(of: "%", with: "!%")
             .replacingOccurrences(of: "_", with: "!_")
     }
 
     /// Refus d'une clé étrangère RESTRICT (erreur 1451 de MariaDB)
-    private static func isForeignKeyRestriction(_ error: any Error) -> Bool {
+    static func isForeignKeyRestriction(_ error: any Error) -> Bool {
         String(reflecting: error).contains("a foreign key constraint fails")
     }
 }

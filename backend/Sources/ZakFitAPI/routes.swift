@@ -21,6 +21,20 @@ func routes(_ app: Application) throws {
     try appios.register(collection: MealsController())
     try appios.register(collection: FavoriteMealsController())
     try appios.register(collection: ActivitiesController())
+    try appios.register(collection: WeighInsController())
+    try appios.register(collection: ActiveEnergyController())
+    try appios.register(collection: CalorieGoalController())
+    try appios.register(collection: ActivityGoalsController())
+    try appios.register(collection: DashboardController())
+    try appios.register(collection: HistoryController())
+    try appios.register(collection: ReminderSettingsController())
+    try appios.register(collection: ExportController())
+    let backoffice = app.backoffice()
+    try backoffice.register(collection: AdminUsersController())
+    try backoffice.register(collection: BaseFoodsController())
+    try backoffice.register(collection: AdminActivityTypesController())
+    try backoffice.register(collection: AdminActionsController())
+    try backoffice.register(collection: AdminStatsController())
 
     // Contrat OpenAPI, lu par Swagger UI sur /docs
     app.get("openapi.yaml") { req async throws -> Response in

@@ -28,6 +28,12 @@ enum FoodsError: Error {
     case invalidPortionGrams
     case portionNotFound
     case portionInUse
+    // Aliments de base (back-office)
+    case baseNameEnRequired
+    case baseFoodGroupRequired
+    case baseMacroSumTooHigh
+    case basePortionLabelEnRequired
+    case invalidProvenance
 }
 
 extension FoodsError: AbortError {
@@ -69,6 +75,11 @@ extension FoodsError: AbortError {
         case .invalidPortionGrams: "Le poids d'une unité doit être supérieur à 0 et d'au plus 2 000 g."
         case .portionNotFound: "Unité introuvable pour cet aliment."
         case .portionInUse: "Cette unité est utilisée par un repas ou un favori : elle ne peut pas être supprimée."
+        case .baseNameEnRequired: "Le nom anglais d'un aliment de base est obligatoire (1 à 150 caractères)."
+        case .baseFoodGroupRequired: "Le groupe d'un aliment de base est obligatoire."
+        case .baseMacroSumTooHigh: "Protéines, glucides et lipides font au plus 100,5 g pour 100 g dans un aliment de base."
+        case .basePortionLabelEnRequired: "Le libellé anglais d'une unité d'un aliment de base est obligatoire."
+        case .invalidProvenance: "La provenance d'une unité compte 200 caractères au plus."
         }
     }
 }
