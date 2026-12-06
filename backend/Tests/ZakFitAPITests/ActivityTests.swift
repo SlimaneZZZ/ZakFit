@@ -576,6 +576,80 @@ extension ZakFitAPITests {
         }
     }
 
+    /// Rejoue la suppression d'un type par le back-office (verrou exclusif, puis DELETE, comme
+    /// `AdminActivityTypeService.delete`) dans une transaction tenue 500 ms, pendant que `write` envoie sa requête :
+    /// la requête part une fois le verrou pris et doit voir la suppression, jamais l'erreur 1452 de la clé étrangère.
+    func deletingType<T>(_ app: Application, _ typeID: UUID, during write: () async throws -> T) async throws -> T {
+        let (locked, signal) = AsyncStream<Void>.makeStream()
+        async let deletion: Void = app.db.transaction { db in
+            let sql = db as! any SQLDatabase
+            _ = try await sql.raw("""
+                SELECT id_activity_type FROM activity_type WHERE id_activity_type = \(bind: typeID) FOR UPDATE
+                """).first()
+            signal.yield()
+            try await Task.sleep(for: .milliseconds(500))
+            try await sql.raw("DELETE FROM activity_type WHERE id_activity_type = \(bind: typeID)").run()
+        }
+        for await _ in locked { break }
+        let result = try await write()
+        try await deletion
+        return result
+    }
+
+    @Test("Type d'activité supprimé pendant une création ou un import de séance : 404 ou séance écartée, jamais 500 (M4)")
+    func activityTypeDeletedDuringWrite() async throws {
+        try await withAuthApp { app in
+            let sql = app.db as! any SQLDatabase
+            let admin = try await makeUser(app, email: "admin-types@example.com", role: .admin)
+            let ta = try token(app, for: admin)
+            let user = try await makeUser(app, email: "type-supprime@example.com")
+            let t = try token(app, for: user)
+            try await grantConsent(app, token: t)
+            func newType(_ code: String) async throws -> UUID {
+                let res = try await call(app, .POST, "backoffice/activity-types", #"""
+                    {"compendiumCode":"\#(code)","nameFr":"Type neuf","nameEn":"New type","met":3,"activityCategoryID":"\#(ActivityRef.cardio)"}
+                    """#, token: ta)
+                #expect(res.status == .created, "\(res.body.string)")
+                return try #require(UUID(uuidString: try jsonObject(res)["id"] as? String ?? ""))
+            }
+
+            // Création : le type disparaît entre la lecture et l'insertion → 404 du contrat (avant la correction : 500)
+            let fresh = try await newType("99100")
+            let created = try await deletingType(app, fresh) {
+                try await call(app, .POST, "appios/activities", activityBody(fresh, at: "2026-12-01T07:00:00Z", minutes: 30), token: t)
+            }
+            #expect(created.status == .notFound && reason(created) == ActivitiesError.typeNotFound.reason, "\(created.body.string)")
+            #expect(try await count(app, "SELECT COUNT(*) AS n FROM activity") == 0)
+
+            // Import de Santé : le type de « running » disparaît → séance écartée comme sans équivalent (avant : 500)
+            let running = try #require(try await sql.raw("""
+                SELECT id_activity_type FROM activity_type WHERE compendium_code = \(bind: HealthWorkoutMapping.compendiumCodes["running"]!)
+                """).first()?.decode(column: "id_activity_type", as: UUID.self))
+            let imported = try await deletingType(app, running) {
+                try await call(app, .POST, "appios/activities/import", #"""
+                    {"workouts":[{"healthUUID":"\#(UUID())","healthWorkoutType":"running","performedAt":"2026-12-01T07:00:00Z","durationMin":30,"kcal":250}]}
+                    """#, token: t)
+            }
+            #expect(imported.status == .ok, "\(imported.body.string)")
+            let result = try imported.content.decode(ActivityImportResultDTO.self)
+            #expect(result.skippedUnmapped == 1 && result.imported == 0)
+
+            // Par les vraies routes, simultanément : la séance passe et le type est archivé, ou le type part et 404
+            let tester = try app.testing()
+            for round in 0..<5 {
+                let typeID = try await newType("9920\(round)")
+                async let deletion = sendStatus(tester, .DELETE, "backoffice/activity-types/\(typeID)", nil, token: ta)
+                async let creation = sendStatus(tester, .POST, "appios/activities",
+                                                activityBody(typeID, at: "2026-12-01T07:00:00Z", minutes: 30), token: t)
+                let (deleted, createdStatus) = try await (deletion, creation)
+                #expect(deleted == .ok, "tour \(round)")
+                #expect([.created, .notFound].contains(createdStatus), "tour \(round) : \(createdStatus)")
+                let remaining = try await count(app, "SELECT COUNT(*) AS n FROM activity_type WHERE id_activity_type = \(bind: typeID) AND is_archived")
+                #expect(remaining == (createdStatus == .created ? 1 : 0), "tour \(round)")
+            }
+        }
+    }
+
     @Test("Formule MET : (MET − 1) × poids × heures, arrondi de stockage à 2 décimales, 0,5 vers le haut")
     func activityMETFormula() {
         #expect(ActivityService.estimatedKcal(met: dec("9.3"), weightKg: dec("70"), durationMin: 30) == dec("290.5"))

@@ -297,8 +297,14 @@ extension ZakFitAPITests {
             #expect(meal.totals == totals("616", "49.97", "66.4", "16.22"))
             #expect(meal.mealType == .lunch && meal.eatenOn == LocalDate("2026-12-01") && meal.origin == .manual)
             #expect(meal.createdAt == Self.now && meal.updatedAt == Self.now)
-            // Nombres JSON (pas de chaînes) et instants ISO 8601 en UTC
-            #expect(lunch.body.string.contains(#""kcal":306,"#) && lunch.body.string.contains(#""proteinG":43.35,"#))
+            // Nombres JSON (pas de chaînes) et instants ISO 8601 en UTC. Les valeurs sont comparées après décodage :
+            // l'ordre des clés de JSONEncoder n'est pas garanti
+            let lunchJSON = try #require(try JSONSerialization.jsonObject(with: Data(lunch.body.readableBytesView)) as? [String: Any])
+            let chickenJSON = try #require((lunchJSON["items"] as? [[String: Any]])?.first {
+                ($0["foodID"] as? String).flatMap(UUID.init(uuidString:)) == Ref.chicken
+            })
+            #expect(!(chickenJSON["kcal"] is String) && (chickenJSON["kcal"] as? NSNumber)?.doubleValue == 306)
+            #expect(!(chickenJSON["proteinG"] is String) && (chickenJSON["proteinG"] as? NSNumber)?.doubleValue == 43.35)
             #expect(lunch.body.string.contains(#""createdAt":"2026-12-02T10:00:00Z""#) && lunch.body.string.contains(#""eatenOn":"2026-12-01""#))
             for key in [#""foodPortionID":null"#, #""portionLabelFr":null"#, #""portionCount":null"#, #""estimatedG":null"#] {
                 #expect(lunch.body.string.contains(key), "\(key)")
