@@ -60,22 +60,31 @@ struct AuthController: RouteCollection {
         let timeZone = try dto.timeZone.map(AccountRules.timeZone)
         let email = dto.email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
-        guard let user = try await User.query(on: req.db).filter(\.$email == email).first() else {
+        guard let found = try await User.query(on: req.db).filter(\.$email == email).first() else {
             // Même travail qu'avec un compte existant (un hachage coûte autant qu'une vérification, au même coût
             // que la configuration), pour ne pas révéler l'email par le temps de réponse (RG04)
             _ = try? await req.password.async.hash(dto.password)
             throw UsersError.invalidCredentials
         }
-        guard try await req.password.async.verify(dto.password, created: user.passwordHash) else {
+        guard try await req.password.async.verify(dto.password, created: found.passwordHash) else {
             throw UsersError.invalidCredentials
         }
 
         let now = req.application.clock.now()
-        var changed = user.liftExpiredBlock(now: now)
+        let user: User
+        if found.status == .blocked, let until = found.blockedUntil, until <= now {
+            // Même levée conditionnelle que AccountStatusMiddleware : une suspension simultanée n'est pas écrasée
+            guard let reread = try await User.liftExpiredBlock(userID: try found.requireID(), now: now, on: req.db) else {
+                throw UsersError.invalidCredentials
+            }
+            user = reread
+        } else {
+            user = found
+        }
         if let error = user.accessError {
-            if changed { try await user.save(on: req.db) }
             throw error
         }
+        var changed = false
         if let timeZone, timeZone != user.timeZone {
             user.timeZone = timeZone
             user.updatedAt = now

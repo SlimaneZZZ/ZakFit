@@ -1,4 +1,5 @@
 import Fluent
+import SQLKit
 import Vapor
 
 /// Relit le compte en base à chaque requête protégée (RG05, RG06) :
@@ -9,11 +10,15 @@ import Vapor
 struct AccountStatusMiddleware: AsyncMiddleware {
     func respond(to request: Request, chainingTo next: any AsyncResponder) async throws -> Response {
         guard let payload = request.auth.get(UserPayload.self), let userID = payload.userID,
-              let user = try await User.find(userID, on: request.db) else {
+              var user = try await User.find(userID, on: request.db) else {
             throw AccessError.unauthorized
         }
-        if user.liftExpiredBlock(now: request.application.clock.now()) {
-            try await user.save(on: request.db)
+        let now = request.application.clock.now()
+        if user.status == .blocked, let until = user.blockedUntil, until <= now {
+            guard let reread = try await User.liftExpiredBlock(userID: userID, now: now, on: request.db) else {
+                throw AccessError.unauthorized
+            }
+            user = reread
         }
         if let error = user.accessError {
             throw error
