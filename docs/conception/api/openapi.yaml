@@ -1566,6 +1566,8 @@ paths:
       summary: Lister ses pesées pour la courbe
       description: |
         UC22, UC29, US20, RG39. Pesées de la plage, par date croissante ; sans plage, les 30 derniers jours.
+        Plage partielle : sans `to`, elle finit au plus tard d'aujourd'hui et de `from` ; sans `from`, elle couvre
+        les 30 jours qui finissent à `to`.
         Les pesées importées que l'utilisateur a supprimées (`is_ignored`) ne sont jamais renvoyées.
         La courbe de l'app demande 1 mois, 3 mois ou 1 an (366 jours au plus). 409 sans consentement actif.
       x-role: user
@@ -1603,7 +1605,9 @@ paths:
           Une pesée importée ignorée ce jour-là ne compte pas : la saisie la remplace sans confirmation (201).
         - `healthUUID` facultatif : objet écrit par ZakFit dans Santé, pour ne pas le réimporter (RG33).
         - Effet : en mode `computed`, l'objectif calorique est recalculé et versionné (RG34, RG52) ;
-          les kcal déjà estimées des séances passées ne changent pas.
+          les kcal déjà estimées des séances passées ne changent pas. La version est datée du jour local courant,
+          même pour une pesée d'un jour passé : les bilans des jours passés restent figés (RG52).
+        - `healthUUID` déjà porté par une autre pesée du compte : 409 (la pesée du jour qu'elle remplace ne compte pas).
       x-role: user
       requestBody:
         required: true
@@ -1642,14 +1646,16 @@ paths:
         source est ZakFit (`HKSource.default()`, RG33). Pour chacune :
         - `healthUUID` égal à celui d'une pesée écrite par ZakFit : écartée (`skippedOwnSource`) ;
         - jour dont la pesée importée a été supprimée par l'utilisateur (`is_ignored`) : écartée (`skippedIgnored`),
-          elle ne revient pas (RG39) ;
+          elle ne revient pas (RG39) ; de même pour un `healthUUID` déjà porté par une pesée ignorée d'un autre jour ;
+        - `healthUUID` déjà porté par une pesée importée d'un autre jour : écartée (`skippedDuplicates`, RG33) ;
         - jour qui a déjà une pesée saisie : écartée, la saisie l'emporte (`skippedManualSameDay`, RG39) ;
         - jour qui a déjà une pesée importée : mise à jour si l'identifiant ou le poids diffère (`updated`),
           sinon écartée (`skippedDuplicates`) ;
         - poids hors de 30 à 300 kg ou jour futur : refusée (`rejected`) ;
         - sinon importée (`source = health`).
 
-        Effet : objectif recalculé et versionné en mode `computed` si la dernière pesée change (RG34, RG52).
+        Effet : objectif recalculé et versionné en mode `computed` si la dernière pesée change (RG34, RG52),
+        version datée du jour local courant.
       x-role: user
       requestBody:
         required: true
@@ -1692,7 +1698,8 @@ paths:
         UC22, RG09, RG33, RG39. Une pesée saisie est supprimée. Une pesée importée de Santé n'est pas effacée de
         Santé : elle est marquée ignorée (`is_ignored`), son poids est effacé (minimisation), elle n'est plus renvoyée et ne
         revient pas au prochain import. Dans les deux cas, le poids du profil redevient celui de la pesée
-        précédente ; en mode `computed`, l'objectif est recalculé et versionné (RG34, RG52).
+        précédente ; en mode `computed`, l'objectif est recalculé et versionné (RG34, RG52). S'il ne reste aucune
+        pesée, le calcul n'est plus possible : la cible reste celle de la dernière version, sans nouvelle version.
       x-role: user
       responses:
         '204': { description: "Pesée supprimée ou ignorée." }
@@ -1710,6 +1717,7 @@ paths:
       summary: Lire l'énergie active importée de Santé
       description: |
         UC26, RG40. Une valeur par jour local de la plage (366 jours au plus ; par défaut le jour courant).
+        Plage partielle : sans `to`, elle finit au plus tard d'aujourd'hui et de `from` ; sans `from`, elle se réduit à `to`.
         Valeur affichée à part, à titre d'information : elle n'entre dans aucun calcul. 409 sans consentement actif.
       x-role: user
       parameters:
@@ -1774,6 +1782,9 @@ paths:
         ou le résultat de la formule en mode `computed` (Mifflin-St Jeor × PAL, ajusté par l'orientation,
         jamais sous la dépense de repos ni sous 1 200 kcal, jamais au-dessus de 6 000, arrondi à la dizaine
         supérieure, `02-formules.md` §1 à §3). En mode `computed`, `computation` détaille le calcul.
+        Si le calcul n'est plus possible (dernière pesée supprimée, champ du profil vidé), la cible reste celle de
+        la dernière version, sans nouvelle version ni refus : `effectiveKcal` vaut cette version et `computation`
+        vaut `null`. Le calcul reprend à la prochaine donnée complète.
         `warnings` porte les avertissements à afficher sans refuser (RG35, RG36, RG12).
         404 tant qu'aucun objectif n'est défini (avant la fin du questionnaire).
       x-role: user
@@ -1815,10 +1826,12 @@ paths:
           dépense de repos donne l'avertissement `below_resting_energy`, si elle est calculable (RG35).
         - `macrosCustom = false` : l'API calcule les grammes avec la répartition de l'ANSES
           (15 % protéines, 48 % glucides, 37 % lipides) et les recalcule quand la cible change (RG36).
+          Des grammes envoyés sont ignorés, sans 400.
         - `macrosCustom = true` : les trois grammes sont obligatoires (0 à 1 000) et ne bougent plus ;
           un écart de plus de 10 % entre 4 P + 4 G + 9 L et la cible donne l'avertissement `macros_energy_mismatch`.
-        - Si la cible effective ou les macros changent, l'API enregistre une version datée du jour local (RG52),
-          qui remplace une version déjà créée le même jour.
+        - Si la cible effective, les macros ou le mode changent, l'API enregistre une version datée du jour local
+          (RG52), qui remplace une version déjà créée le même jour. Un changement de mode, dans un sens comme dans
+          l'autre, crée ou met à jour la version du jour même à cible égale.
       x-role: user
       requestBody:
         required: true
@@ -1856,7 +1869,10 @@ paths:
       summary: Lire l'historique des versions de l'objectif calorique
       description: |
         UC20, UC24, RG52, RG11. Versions datées et figées, de la plus récente à la plus ancienne. Une version s'applique de
-        `effectiveFrom` jusqu'à la veille de la version suivante. Filtre facultatif sur la plage.
+        `effectiveFrom` jusqu'à la veille de la version suivante. Filtre facultatif sur la plage, sans limite de
+        durée : sont renvoyées les versions qui s'appliquent au moins un jour de la plage. Un jour de la plage antérieur
+        à toute version, mais postérieur au jour de création du compte, prend la plus ancienne version restante, qui
+        est donc renvoyée elle aussi (décision de Slimane du 04/12) ; avant la création du compte, aucune version.
         Les versions calculées sont effacées au retrait du consentement (RG11).
       x-role: user
       parameters:
@@ -1957,7 +1973,8 @@ paths:
         UC21, RG37. Seule `targetValue` se modifie ; changer la métrique, la période ou la catégorie,
         c'est supprimer l'objectif et en créer un autre. L'API clôt la ligne en cours (`validTo` = veille du jour
         local) et crée une nouvelle ligne à partir du jour local, renvoyée en réponse. Si la ligne en cours a
-        commencé le jour même, elle est modifiée sur place. Un objectif déjà clos : 409.
+        commencé le jour même, elle est modifiée sur place. Une valeur identique ne crée pas de version : l'objectif
+        en cours est renvoyé. Un objectif déjà clos : 409.
       x-role: user
       requestBody:
         required: true
@@ -2003,17 +2020,22 @@ paths:
         UC23, US21, RG26, RG31, RG38, RG40, RG41, RG52. Tout l'écran en un seul appel, pour le jour local `date`
         (aujourd'hui par défaut, pas dans le futur). Rien n'est stocké : tout est calculé à la demande.
         - `consumed` : total des repas du jour (RG26). `calorieTarget` : version de l'objectif qui s'applique
-          ce jour-là (RG52), ou `null`.
+          ce jour-là (RG52). Un jour antérieur à toute version, mais pas au jour local de création du compte, prend
+          la plus ancienne version (son `effectiveFrom` est alors postérieur à `date`). Avant la création du compte,
+          ou sans objectif : `null`.
         - `burned` : somme des kcal des séances dont `performed_on` vaut ce jour, saisies ou importées, hors séances
           non renseignées ;
           `incomplete` est vrai si une séance du jour est non renseignée (RG31, RG40).
         - `activeEnergyKcal` : énergie active de Santé, affichée à part et hors calcul (RG40).
         - `activityGoals` : progression de chaque objectif d'activité valable ce jour-là, sur sa période (jour,
           semaine ISO du lundi au dimanche dans le fuseau du profil, ou meilleure séance du jour pour `session`) (RG37, RG38).
-        - `alerts` et `recommendations` (RG41) : objectif calorique dépassé ; macro sous 80 % de son objectif à
-          partir de 18 h locale, ou au-delà de 110 % ; « il te manque X g » pour une macro sous son objectif à
-          partir de 18 h ; suggestion d'activité pour un objectif de la semaine, avec l'activité la plus pratiquée
-          (marche rapide sans historique) et la formule MET. Sans poids connu, la suggestion est en minutes
+        - `alerts` et `recommendations` (RG41) : objectif calorique dépassé ; macro au-delà de 110 % de son
+          objectif, à toute heure ; macro sous 80 % de son objectif, à partir de 18 h locale seulement ;
+          « il te manque X g » pour chaque macro sous son objectif, à partir de 18 h ; suggestion d'activité pour
+          un objectif de la semaine, avec la formule MET. L'activité suggérée est la plus pratiquée dans la
+          catégorie de l'objectif (toutes si elle est vide), hors séances ignorées et types archivés, la plus
+          récente à égalité ; sans historique, la marche rapide (17200) si elle compte pour l'objectif, sinon
+          aucune suggestion. Sans poids connu, la suggestion est en minutes
           seulement, et seulement pour les objectifs en minutes ou en séances. Pour un objectif en séances, la suggestion
           est une séance de la durée moyenne de l'activité suggérée (30 minutes sans historique). Pour un jour passé, l'heure est
           considérée comme passée.
@@ -2070,6 +2092,20 @@ paths:
                     activityTypeID: null
                     minutes: null
                     kcal: null
+                  - code: macro_missing
+                    macro: carbs
+                    missingG: 250.54
+                    activityGoalID: null
+                    activityTypeID: null
+                    minutes: null
+                    kcal: null
+                  - code: macro_missing
+                    macro: fat
+                    missingG: 82.95
+                    activityGoalID: null
+                    activityTypeID: null
+                    minutes: null
+                    kcal: null
                   - code: activity_suggestion
                     macro: null
                     missingG: null
@@ -2095,8 +2131,11 @@ paths:
         pour la vue mois, dans le fuseau du profil (RG38).
         Les repas sont rangés par `eaten_on` et les séances par `performed_on`, jours locaux figés (RG38).
         Chaque période donne les kcal consommées et brûlées, les macros, les séances, les minutes, les repas,
-        et la somme des cibles caloriques des jours qui en ont une, prise dans la version qui s'appliquait
-        chaque jour (RG52). Calcul en SQL écrit à la main (voir `05-contrat-api.md`).
+        et la somme des cibles caloriques des jours qui ont une cible et au moins un repas, prise dans la version
+        qui s'appliquait chaque jour (RG52, même repli que le tableau de bord). Calcul en SQL écrit à la main
+        (voir `05-contrat-api.md`).
+        « Jours dans l'objectif » (consommé de 90 à 110 % de la cible du jour, bornes incluses) n'a pas de champ :
+        l'app le calcule sur chaque jour avec `groupBy=day`, en comparant `consumed.kcal` à `targetKcal`.
       x-role: user
       parameters:
         - $ref: '#/components/parameters/FromRequired'
@@ -2161,8 +2200,10 @@ paths:
       summary: Lire le détail d'un jour
       description: |
         UC24, US22, RG26, RG40, RG52. Repas (avec lignes et totaux) et séances du jour, total consommé,
-        kcal brûlées, énergie active à part, cible qui s'appliquait ce jour-là, pesée du jour s'il y en a une
-        (avec un consentement actif). Jour futur : 400.
+        kcal brûlées, énergie active à part, cible qui s'appliquait ce jour-là (même repli que le tableau de bord),
+        pesée du jour s'il y en a une (avec un consentement actif). Jour futur : 400.
+        Le chemin ne porte qu'une date : la réponse donne toujours les données du compte du jeton, jamais celles
+        d'un autre compte, donc jamais de 404 (RG09).
       x-role: user
       responses:
         '200':
@@ -2185,6 +2226,8 @@ paths:
         UC25, US23, RG42. Un réglage par type : rappel de séance, rappel de pesée, message de félicitation,
         encouragement du soir. Les notifications sont locales : l'app les programme à partir de ces réglages
         et des données du tableau de bord, et les reprogramme après chaque saisie.
+        Un réglage absent est recréé à la volée (activé, 18:00), à la lecture comme au `PATCH` : cette lecture
+        peut donc écrire.
       x-role: user
       responses:
         '200':
@@ -2242,6 +2285,11 @@ paths:
         protein_g, carbs_g, fat_g, activity_type, activity_category, performed_at, duration_min, kcal_status, source`.
         Les colonnes qui ne concernent pas la ligne sont vides. `date` est le jour local figé (`eaten_on` ou `performed_on`, RG38),
         les kcal non renseignées restent vides (RG31) et les séances ignorées ne sont pas exportées (RG33).
+        - Format (RFC 4180) : lignes terminées par CRLF (l'exemple ci-dessous, écrit en YAML, montre des LF) ;
+          une cellule qui contient une virgule, un guillemet ou un saut de ligne est entre guillemets, ses
+          guillemets doublés.
+        - Injection de formule : une cellule qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour
+          chariot est précédée d'une apostrophe (`'=SUM(A1)`), avant la mise entre guillemets.
         L'export PDF est hors périmètre.
       x-role: user
       parameters:
@@ -2284,7 +2332,9 @@ paths:
         **Aucune donnée de santé individuelle** (poids, allergènes, régimes, orientation, valeur calculée) ne sort (RG45).
         - Filtres : `status`, `role`, `search` (nom, prénom ou email), `registeredFrom` et `registeredTo`
           (jours UTC sur `created_at`), `minActivities` et `maxActivities` (séances non ignorées),
-          `goalReached` (au moins un objectif d'activité atteint sur la dernière semaine ISO complète).
+          `goalReached` (au moins un objectif d'activité atteint sur la dernière semaine ISO complète, en jours
+          locaux du compte ; pour un objectif, seule la ligne valable le dimanche de cette semaine est évaluée).
+        - `status` est le statut stocké : un blocage échu reste `blocked` jusqu'à la requête suivante du compte (RG06).
         - Tris : `createdAt` (par défaut), `lastName`, `email`, `status`, `activitiesCount`, `lastLoginAt` ;
           ordre `desc` par défaut.
         - `loginsLast30Days` vient de `login_event` (RG53).
@@ -2378,8 +2428,9 @@ paths:
       summary: Supprimer un utilisateur
       description: |
         UC33, US31, RG07, RG43, RG48. Même service que la suppression par l'utilisateur (RG43), sans mot de passe.
-        Journalisé (`delete_user`, sans nom ni email). L'administrateur ne peut pas se supprimer lui-même, et le
-        compte d'un administrateur qui a des actions journalisées ne se supprime pas (on le suspend) : 409.
+        Journalisé (`delete_user`, sans nom ni email). 409 : l'administrateur ne peut pas se supprimer lui-même,
+        ni supprimer un compte de rôle `admin` ; le compte d'un ancien administrateur qui a des actions journalisées
+        ne se supprime pas non plus (on le suspend).
       x-role: admin
       responses:
         '204': { description: "Utilisateur et données supprimés." }
@@ -2403,7 +2454,9 @@ paths:
         - `suspended` : sans date de fin. `active` : réactivation.
         - `blockedUntil` est refusé pour un autre statut que `blocked` (400).
         - L'accès est coupé dès la requête suivante (403) ; les données sont conservées.
-        - Un administrateur ne change pas son propre statut, et un statut identique est refusé : 409.
+        - 409 : un administrateur ne change pas son propre statut, ne bloque ni ne suspend un compte de rôle
+          `admin` (réactiver un administrateur suspendu reste permis), et un statut identique est refusé.
+          Un blocage échu est levé avant la comparaison.
         - Journalisé (`block`, `suspend` ou `reactivate`).
       x-role: admin
       requestBody:
@@ -2562,7 +2615,9 @@ paths:
       tags: [Back-office aliments]
       operationId: createBaseFoodPortion
       summary: Ajouter une unité à un aliment de base
-      description: UC34, RG20, RG48, RG49. Libellés français et anglais obligatoires. Journalisé (`update` sur l'aliment).
+      description: |
+        UC34, RG20, RG48, RG49. Libellés français et anglais obligatoires ; `provenance` est enregistrée.
+        Aliment archivé : 409 (le désarchiver d'abord). Journalisé (`update` sur l'aliment).
       x-role: admin
       requestBody:
         required: true
@@ -2580,6 +2635,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /backoffice/foods/{foodID}/portions/{foodPortionID}:
     parameters:
@@ -2589,7 +2645,9 @@ paths:
       tags: [Back-office aliments]
       operationId: deleteBaseFoodPortion
       summary: Supprimer une unité d'un aliment de base
-      description: UC34, RG20, RG48. Une unité utilisée par une ligne de repas ou de favori ne se supprime pas (409).
+      description: |
+        UC34, RG20, RG48. Une unité utilisée par une ligne de repas ou de favori ne se supprime pas (409).
+        Journalisé (`update` sur l'aliment : le journal n'a pas de cible « unité »).
       x-role: admin
       responses:
         '204': { description: "Unité supprimée." }
@@ -2636,8 +2694,8 @@ paths:
       operationId: createActivityType
       summary: Créer un type d'activité du Compendium
       description: |
-        UC35, US32, RG29, RG48. Code du Compendium 2024 à 5 chiffres, unique (409 sinon), et son MET (1 ou plus),
-        sans modification (conditions d'usage du Compendium). Difficulté facultative : par défaut tirée du MET
+        UC35, US32, RG29, RG48. Code du Compendium 2024 à 5 chiffres, unique (409 sinon), et son MET (1 à 999,9,
+        une décimale au plus, 400 sinon : la colonne `DECIMAL(4,1)` l'arrondirait), sans modification (conditions d'usage du Compendium). Difficulté facultative : par défaut tirée du MET
         (`easy` sous 3, `moderate` de 3 à 5,9, `hard` à partir de 6). Instructions facultatives en français
         et en anglais (2 000 caractères au plus), groupes musculaires. Journalisé (`create`).
       x-role: admin
@@ -2744,14 +2802,22 @@ paths:
       description: |
         UC36, US33, RG45, RG47, RG52, RG53. Agrégats seulement, calculés en SQL écrit à la main, sur la plage
         `from` à `to` (jours UTC, 366 jours au plus), découpée selon `granularity` pour les séries.
+        - Seuls les comptes de rôle `user` sont comptés.
         - Inscrits (total, nouveaux, par statut), utilisateurs actifs (au moins une connexion dans la plage) et
-          fréquence des connexions (RG53).
+          fréquence des connexions (RG53). `byStatus` compte le statut effectif : un blocage échu compte `active`
+          (RG06), alors que la liste des comptes montre le statut stocké.
         - Repas par type et séances par catégorie, en volume et en minutes. Les repas sont datés par `eaten_on`
-          et les séances par `performed_on` (jours locaux figés de chaque utilisateur, RG38).
-        - Objectifs : modes de l'objectif calorique, part des objectifs d'activité atteints, part des jours saisis
-          où la cible calorique du jour (version RG52) n'est pas dépassée.
+          et les séances par `performed_on` (jours locaux figés de chaque utilisateur, RG38). `byCategory` renvoie
+          toutes les catégories, même à 0, par nombre de séances décroissant puis par code.
+        - Objectifs : modes de l'objectif calorique (comptés à l'instant de la requête, pas sur la plage), part des
+          objectifs d'activité atteints, part des jours saisis où le consommé est compris entre 90 et 110 % de la
+          cible calorique du jour (version RG52), bornes incluses. Un objectif d'activité de la semaine est évalué
+          sur chaque semaine ISO close, avec la seule ligne valable le dimanche de cette semaine ; une période est
+          close dans les jours locaux du compte.
+        - Séries : chaque point couvre une période entière (jour, semaine ISO ou mois civil), même si la plage la
+          coupe ; la somme des points peut donc dépasser le total de la plage.
         - Répartitions par tranche d'âge, sexe et orientation, comptées sur les comptes avec consentement actif,
-          à l'instant de la requête. L'âge vaut l'année en cours moins l'année de naissance (`02-formules.md` §1).
+          à l'instant de la requête. L'âge vaut l'année en cours (UTC) moins l'année de naissance (`02-formules.md` §1).
           Trois tranches, toujours renvoyées dans cet ordre : `18-29`, `30-44` et `45+` (45 ans ou plus).
           Chaque répartition renvoie tous ses groupes, même vides.
         - Masquage (RG47) : un groupe vide (0) est affiché, il ne désigne personne. Un groupe de 1 à 4 personnes
@@ -2843,6 +2909,7 @@ paths:
       description: |
         UC32, UC33, UC34, UC35, RG48. Du plus récent au plus ancien, paginé. Chaque ligne donne la date, l'administrateur, l'action,
         le type et l'identifiant de la cible, sans nom ni email de la cible.
+        `from` et `to` sont ici des jours UTC sur `performed_at` (l'administrateur n'a pas de fuseau), pas des jours locaux.
       x-role: admin
       parameters:
         - name: action
@@ -3042,7 +3109,8 @@ components:
     Conflict:
       description: |
         Conflit d'état ou d'unicité (409) : email ou nom de favori déjà pris, consentement absent ou déjà actif,
-        objectif déjà en cours, élément archivé, unité utilisée, action interdite sur son propre compte.
+        objectif déjà en cours, élément archivé, unité utilisée, action interdite sur son propre compte ou sur un
+        compte administrateur.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -3374,7 +3442,7 @@ components:
         compendiumCode: { type: string, pattern: '^[0-9]{5}$' }
         nameFr: { type: string, minLength: 1, maxLength: 80 }
         nameEn: { type: string, minLength: 1, maxLength: 80 }
-        met: { type: number, minimum: 1, description: "MET du Compendium pour ce code, recopié tel quel." }
+        met: { type: number, minimum: 1, maximum: 999.9, description: "MET du Compendium pour ce code, recopié tel quel, une décimale au plus (400 sinon)." }
         difficulty:
           description: Facultatif, tiré du MET par défaut (RG29).
           oneOf:
@@ -3506,7 +3574,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/FoodPortion' }
         compatibility:
-          description: Absent du back-office, qui n'a pas de profil de santé.
+          description: "`null` dans les réponses du back-office, qui n'a pas de profil de santé."
           oneOf:
             - { $ref: '#/components/schemas/Compatibility' }
             - { type: 'null' }
@@ -3998,7 +4066,7 @@ components:
         manualKcal: { type: [integer, 'null'], minimum: 1200, maximum: 6000 }
         effectiveKcal: { type: integer, minimum: 1200, maximum: 6000, description: "Cible effective, calculée ou saisie." }
         computation:
-          description: Détail du calcul en mode computed, `null` en mode manual.
+          description: Détail du calcul en mode computed ; `null` en mode manual, ou en mode computed quand le calcul n'est plus possible.
           oneOf:
             - { $ref: '#/components/schemas/CalorieGoalComputation' }
             - { type: 'null' }
@@ -4010,7 +4078,9 @@ components:
           type: array
           description: |
             Avertissements sans refus : `below_resting_energy` (RG35), `macros_energy_mismatch` (écart de plus de 10 %,
-            RG36), `macros_outside_anses` (répartition hors des intervalles de l'ANSES), `age_outside_formula_range` (RG12).
+            RG36), `macros_outside_anses` (répartition hors des intervalles de l'ANSES), `age_outside_formula_range`
+            (âge hors de 19 à 78 ans, plage de Mifflin-St Jeor, RG12). Les avertissements tirés du profil de santé
+            demandent un consentement actif.
           items: { type: string, enum: [below_resting_energy, macros_energy_mismatch, macros_outside_anses, age_outside_formula_range] }
         updatedAt: { $ref: '#/components/schemas/Instant' }
     CalorieGoalComputation:
@@ -4081,12 +4151,12 @@ components:
           oneOf:
             - { $ref: '#/components/schemas/Uuid' }
             - { type: 'null' }
-        targetValue: { type: integer, minimum: 1 }
+        targetValue: { type: integer, minimum: 1, maximum: 2147483647, description: "Borne haute : colonne INT (400 au-delà)." }
     UpdateActivityGoalRequest:
       type: object
       required: [targetValue]
       properties:
-        targetValue: { type: integer, minimum: 1 }
+        targetValue: { type: integer, minimum: 1, maximum: 2147483647, description: "Borne haute : colonne INT (400 au-delà)." }
 
     # ------------------------------------------------------------ Tableau de bord et historique
 
@@ -4208,8 +4278,8 @@ components:
         activityMinutes: { type: integer }
         mealsCount: { type: integer }
         daysLogged: { type: integer, description: "Jours qui ont au moins un repas." }
-        targetKcal: { type: [integer, 'null'], description: "Somme des cibles des jours qui en ont une (RG52)." }
-        daysWithTarget: { type: integer }
+        targetKcal: { type: [integer, 'null'], description: "Somme des cibles des jours qui ont une cible et au moins un repas (RG52) ; vide s'il n'y en a aucun." }
+        daysWithTarget: { type: integer, description: "Jours qui ont une cible et au moins un repas." }
     HistorySummaryResponse:
       type: object
       required: [from, to, groupBy, periods, totals]
@@ -4375,7 +4445,7 @@ components:
       required: [total, masked, groups]
       properties:
         total: { type: [integer, 'null'], description: "Vide si la répartition entière est masquée." }
-        masked: { type: boolean }
+        masked: { type: boolean, description: "Vrai seulement si la répartition entière est masquée ; un masquage partiel se lit sur les groupes." }
         groups:
           type: array
           items: { $ref: '#/components/schemas/DistributionGroup' }

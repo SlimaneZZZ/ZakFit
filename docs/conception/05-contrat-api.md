@@ -58,7 +58,7 @@ Format de Vapor (`AbortError`), comme l'enum `ReservationsError` de LineUp :
 | 401 | Jeton absent, invalide ou expiré ; identifiants de connexion invalides, avec un message unique (RG04) |
 | 403 | Compte bloqué ou suspendu (RG06), rôle insuffisant (RG44), aliment de base modifié depuis l'app |
 | 404 | Ressource absente, ou appartenant à un autre utilisateur (RG09). Aussi un identifiant du corps qui ne désigne rien (aliment, unité, type, catégorie, allergène), comme `noWorkshop` dans LineUp |
-| 409 | Conflit d'état ou d'unicité : email ou nom de favori déjà pris, consentement absent ou déjà actif, objectif d'activité déjà en cours, pesée du jour existante, élément archivé, unité utilisée, code du Compendium existant, action d'un administrateur sur son propre compte |
+| 409 | Conflit d'état ou d'unicité : email ou nom de favori déjà pris, consentement absent ou déjà actif, objectif d'activité déjà en cours, pesée du jour existante, élément archivé, unité utilisée, code du Compendium existant, action d'un administrateur sur son propre compte ou sur un compte administrateur |
 
 ### Pagination
 
@@ -236,7 +236,7 @@ Rôle « Utilisateur » : tout compte connecté, sous `/appios`. Les erreurs 401
 | GET | `/backoffice/foods/{foodID}` | Admin | Lire un aliment de base | UC34 | RG19 | 200 | 400, 401, 403, 404 |
 | PATCH | `/backoffice/foods/{foodID}` | Admin | Modifier ou désarchiver un aliment de base | UC34 | RG18, RG21, RG25, RG46, RG48 | 200 | 400, 401, 403, 404 |
 | DELETE | `/backoffice/foods/{foodID}` | Admin | Supprimer ou archiver un aliment de base | UC34 | RG46, RG48 | 200 | 400, 401, 403, 404 |
-| POST | `/backoffice/foods/{foodID}/portions` | Admin | Ajouter une unité à un aliment de base | UC34 | RG20, RG48, RG49 | 201 | 400, 401, 403, 404 |
+| POST | `/backoffice/foods/{foodID}/portions` | Admin | Ajouter une unité à un aliment de base | UC34 | RG20, RG48, RG49 | 201 | 400, 401, 403, 404, 409 |
 | DELETE | `/backoffice/foods/{foodID}/portions/{foodPortionID}` | Admin | Supprimer une unité d'un aliment de base | UC34 | RG20, RG48 | 204 | 400, 401, 403, 404, 409 |
 
 ### Back-office types d'activité
@@ -303,9 +303,9 @@ Le reste passe par Fluent. Ces requêtes sont des agrégats que Fluent exprime m
 
 | Route | Requête |
 |---|---|
-| `GET /appios/history` | Somme des lignes de repas par période (jour, semaine ISO avec `eaten_on - INTERVAL WEEKDAY(eaten_on) DAY`, ou mois), jointe à la somme des kcal, séances et minutes des activités non ignorées groupées par `performed_on` sur la même période, et à la cible de chaque jour prise par sous-requête dans `calorie_target_history` (dernière version dont `effective_from` ≤ jour, RG52) |
+| `GET /appios/history` | Somme des lignes de repas par période (jour, semaine ISO avec `eaten_on - INTERVAL WEEKDAY(eaten_on) DAY`, ou mois), jointe à la somme des kcal, séances et minutes des activités non ignorées groupées par `performed_on` sur la même période, et à la cible de chaque jour qui a un repas, prise par sous-requête dans `calorie_target_history` (dernière version dont `effective_from` ≤ jour, RG52, sinon la plus ancienne si le jour n'est pas antérieur à la création du compte) |
 | `GET /appios/dashboard` | Progression des objectifs d'activité du jour : pour chaque objectif valable ce jour-là, somme des séances, minutes ou kcal des activités dont `performed_on` tombe dans sa période, pour sa catégorie (toutes si vide), en excluant les séances ignorées et, pour les kcal, les non renseignées (RG40) |
-| `GET /appios/dashboard` | Activité la plus pratiquée de l'utilisateur, pour la suggestion de RG41 : `GROUP BY id_activity_type ORDER BY COUNT(*) DESC LIMIT 1`, et la marche rapide (17200) si le résultat est vide |
+| `GET /appios/dashboard` | Activité la plus pratiquée de l'utilisateur dans la catégorie de l'objectif, pour la suggestion de RG41 : séances non ignorées de types non archivés, `GROUP BY id_activity_type ORDER BY COUNT(*) DESC, MAX(performed_at) DESC LIMIT 1`, et la marche rapide (17200) si le résultat est vide et qu'elle compte pour l'objectif |
 | `GET /appios/foods` | Recherche d'aliments compatibles : nom en `LIKE` avec la collation insensible à la casse et aux accents, tri `CASE WHEN nom LIKE 'texte%'`, et exclusion des incompatibles par `NOT EXISTS` sur `food_allergen` joint à `health_profile_allergen`, plus les conditions sur les booléens de régime (`contains_meat`, `contains_animal_product`, `contains_pork`) |
 | `GET /appios/export` | `UNION ALL` des lignes de repas (jointes à l'aliment et à l'unité) et des séances (jointes au type et à la catégorie) de la plage, triées par date |
 
@@ -313,13 +313,13 @@ Le reste passe par Fluent. Ces requêtes sont des agrégats que Fluent exprime m
 
 | Route | Requête |
 |---|---|
-| `GET /backoffice/users` | Liste des comptes jointe au nombre d'activités non ignorées et aux connexions des 30 derniers jours (sous-requêtes groupées par `id_user`), filtre « objectif atteint » par `EXISTS` sur les objectifs d'activité de la dernière semaine ISO complète, tri sur une colonne de la liste blanche, `LIMIT`/`OFFSET`, et `COUNT(*)` pour `metadata.total` |
+| `GET /backoffice/users` | Liste des comptes jointe au nombre d'activités non ignorées et aux connexions des 30 derniers jours (sous-requêtes groupées par `id_user`), filtre « objectif atteint » sur les objectifs d'activité de la dernière semaine ISO complète du compte (ligne valable le dimanche), tri sur une colonne de la liste blanche, `LIMIT`/`OFFSET`, et `COUNT(*)` pour `metadata.total` |
 | `GET /backoffice/stats` | Inscriptions par période : `COUNT(*)` de `user` groupé par jour, semaine ou mois de `created_at` |
 | `GET /backoffice/stats` | Connexions par période : `COUNT(*)` et `COUNT(DISTINCT id_user)` de `login_event`, qui donnent la fréquence des connexions et les utilisateurs actifs (RG53) |
 | `GET /backoffice/stats` | Repas par type et séances par catégorie sur la plage (`eaten_on` et `performed_on`), avec la somme des minutes, groupés par `meal_type` et par catégorie |
 | `GET /backoffice/stats` | Modes de l'objectif calorique : `COUNT(*)` de `calorie_goal` groupé par `mode` |
-| `GET /backoffice/stats` | Objectifs d'activité atteints : pour chaque objectif et chaque période close (jour ou semaine) de la plage où il était valable, comparaison de la somme réalisée à `target_value` |
-| `GET /backoffice/stats` | Jours où la cible calorique n'est pas dépassée : somme des kcal par utilisateur et par jour, jointe à la version de `calorie_target_history` qui s'appliquait ce jour-là (RG52) |
+| `GET /backoffice/stats` | Objectifs d'activité atteints : pour chaque objectif et chaque période close (jour ou semaine) de la plage où il était valable, comparaison de la somme réalisée à `target_value` ; pour une semaine, seule la ligne valable le dimanche compte |
+| `GET /backoffice/stats` | Jours dans l'objectif calorique (consommé compris entre 90 et 110 % de la cible du jour, bornes incluses) : somme des kcal par utilisateur et par jour, jointe à la version de `calorie_target_history` qui s'appliquait ce jour-là (RG52) |
 | `GET /backoffice/stats` | Répartitions par tranche d'âge (année en cours moins `birth_year`, tranches `18-29`, `30-44` et `45+`), par sexe et par orientation, comptées sur `health_profile` des comptes au consentement actif, avec le masquage des groupes de moins de 5 appliqué ensuite par l'API (RG47) |
 
 ## 5. Choix et interprétations
@@ -341,18 +341,18 @@ Le reste passe par Fluent. Ces requêtes sont des agrégats que Fluent exprime m
 | Schémas de modification | Aucune valeur par défaut dans `FoodValues`, partagé par la création et la modification | Un champ absent d'un `PATCH` reste inchangé |
 | Invariants des entrées | `oneOf` pour une ligne (grammes ou unités) et `if`/`then` pour l'objectif calorique (`manualKcal` selon le mode, grammes si `macrosCustom`) | L'état impossible est refusé par le schéma, pas seulement par le texte |
 | Pesée du jour existante | 409, sauf `replaceExisting: true` ; une pesée importée ignorée ne compte pas | RG39 demande une confirmation avant de remplacer |
-| Import d'une pesée sur un jour ignoré | Écartée (`skippedIgnored`) | La pesée supprimée par l'utilisateur ne doit pas revenir (RG39) |
+| Import d'une pesée sur un jour ignoré | Écartée (`skippedIgnored`) ; de même pour un `healthUUID` déjà porté par une pesée ignorée d'un autre jour. Un `healthUUID` déjà importé un autre jour est écarté (`skippedDuplicates`) | La pesée supprimée par l'utilisateur ne doit pas revenir (RG39) ; un objet de Santé ne donne qu'une pesée (RG33). Décision de Slimane du 04/12 (ces deux cas manquaient à l'OpenAPI) |
 | Objectif d'activité modifié le jour de sa création | Modifié sur place | Clore la ligne donnerait `valid_to` avant `valid_from`, refusé par la base |
 | Objectif « par séance » | Progression = meilleure séance du jour | RG37 ne précise pas l'agrégat |
 | Suggestion pour un objectif en séances | Une séance de la durée moyenne de l'activité suggérée, 30 minutes sans historique | RG41 ne donne la formule que pour les kcal et les minutes |
-| Filtre admin « objectif atteint » | Au moins un objectif d'activité atteint sur la dernière semaine ISO complète | Le filtre sur l'objectif calorique dériverait de données de santé (RG45) |
+| Filtre admin « objectif atteint » | Au moins un objectif d'activité atteint sur la dernière semaine ISO complète, en jours locaux du compte ; pour un objectif, seule la ligne valable le dimanche de cette semaine est évaluée | Le filtre sur l'objectif calorique dériverait de données de santé (RG45). Décision de Slimane du 04/12 : une ancienne cible plus basse, valable lundi et mardi, ne marque plus le compte « atteint », et les séances (`performed_on`) sont en jours locaux |
 | Statistique « objectif calorique atteint » | Jour saisi dont le consommé est compris entre 90 et 110 % de la cible du jour, bornes incluses | Décision de Slimane du 30/11. Un jour très partiel, ou sous la cible en prise de masse, ne compte plus comme réussi |
 | Tranches d'âge (RG47) | Trois tranches : `18-29`, `30-44`, `45+` (45 ans ou plus), toujours renvoyées dans cet ordre | Décision de l'orchestrateur, identique au générateur de démo ; des tranches plus fines seraient souvent masquées avec peu de comptes |
 | Masquage RG47 | Groupe vide (0) affiché ; groupe de 1 à 4 masqué ; si un seul l'est, le plus petit des autres groupes non vides aussi ; total sous 5 : répartition masquée | Un 0 ne désigne personne ; sans le masquage secondaire, le groupe masqué se déduit par soustraction du total |
 | Utilisateur actif (admin) | Au moins une connexion dans la plage | Seule mesure prévue par RG53 |
-| Dates d'inscription (filtres admin) | Jours UTC | L'administrateur n'a pas de fuseau dans le modèle |
+| Dates des filtres admin (inscription, journal) | Jours UTC, sur `created_at` pour les inscriptions et sur `performed_at` pour `from` et `to` du journal, alors que `From`/`To` sont décrits ailleurs comme des jours locaux | L'administrateur n'a pas de fuseau dans le modèle. Décision de Slimane du 04/12 pour le journal |
 | Alcool | Mention `contains_alcohol`, pas une incompatibilité | Aucune règle ne lie l'alcool à un régime (RG21) |
-| Réglages de rappel | Créés à l'inscription, activés à 18:00 | Un réglage par type et par utilisateur (RG42), toujours présent |
+| Réglages de rappel | Créés à l'inscription, activés à 18:00 ; un réglage absent est recréé à la volée, au `GET` comme au `PATCH` : cette lecture peut écrire | Un réglage par type et par utilisateur (RG42), toujours présent. Décision de Slimane du 04/12 pour la recréation |
 | Référentiels pour le back-office | Lus sous `/appios` | Évite de dupliquer des routes en lecture seule |
 | Précision des valeurs pour 100 g | Renvoyées à la précision de la colonne, pas à 2 décimales | Décision de Slimane du 03/12. Arrondir ferait perdre des valeurs de CIQUAL (0,0027 g deviendrait 0) et l'app ne retrouverait plus les calculs de l'API |
 | Compatibilité sans consentement santé | Le profil de santé n'est pas lu : aucun conflit n'est calculé, un aliment vérifié est `compatible`, un aliment non vérifié reste `unverified` | Décision de Slimane du 03/12. RG10 interdit de lire le profil sans consentement ; c'est la définition du schéma `Compatibility` |
@@ -360,6 +360,35 @@ Le reste passe par Fluent. Ces requêtes sont des agrégats que Fluent exprime m
 | Retrait du consentement et séances ignorées | Le retrait efface aussi les séances importées marquées ignorées. Après un nouveau consentement, une séance supprimée peut revenir à l'import | Décision de Slimane du 03/12 : RG11 (effacement, minimisation) l'emporte sur RG33. Garder une trace demanderait de changer le schéma |
 | Ordre des lignes d'un repas ou d'un favori | Triées par nom français de l'aliment, puis par identifiant | Le schéma ne garde pas l'ordre de saisie ; l'ordre reste stable d'un appel à l'autre |
 | Bornes des valeurs reçues | Contrôlées sur la valeur envoyée, avant l'arrondi à la précision de la colonne | 0,995 g est refusé (minimum 1 g), au lieu d'être enregistré à 1 g |
+| Objectif calculé devenu impossible à calculer | La cible reste celle de la dernière version, sans nouvelle version ni refus ; `GET /calorie-goal` renvoie alors `computation: null` en mode `computed` (le texte disait « `null` en mode manual ») | Décision de Slimane du 04/12. Une pesée supprimée ou un champ du profil vidé ne doit pas faire perdre la cible ; le calcul reprend à la prochaine donnée complète |
+| Date d'une version créée par une pesée passée | Datée du jour local courant, pas du jour de la pesée | Décision de Slimane du 04/12. Les bilans des jours passés restent figés (RG52) |
+| Changement de mode de l'objectif calorique | Crée ou met à jour la version du jour, dans les deux sens, même à cible et macros égales | Décision de Slimane du 04/12 (amendement de C4). RG52 cite le changement de mode ; sinon un retrait du consentement pouvait effacer toutes les versions, ou laisser une version `manual` à un objectif calculé |
+| Cible d'un jour sans version | La plus ancienne version, à partir du jour local de création du compte ; avant, `null`. `calorieTarget.effectiveFrom` peut alors être postérieur à `date` | Décision du 02/12, bornée par celle de Slimane du 04/12 : un jour où le compte n'existait pas n'a pas d'objectif |
+| Grammes envoyés avec `macrosCustom: false` | Ignorés, sans 400 | Écart accepté par Slimane le 04/12 : les grammes sont alors calculés par l'API (RG36) |
+| Plage partielle (pesées, énergie active) | Sans `to` : jusqu'au plus tard d'aujourd'hui et de `from`. Sans `from` : la durée par défaut (30 jours, ou 1 jour) qui finit à `to`. L'historique de l'objectif filtre sans limite de 366 jours | Écart accepté par Slimane le 04/12. Les versions sont peu nombreuses ; une plage incomplète garde un sens |
+| Avertissement d'âge de l'objectif | `age_outside_formula_range` hors de 19 à 78 ans (Mifflin-St Jeor) ; l'estimation d'une séance garde 19 à 59 ans (Compendium adulte) | Hypothèse C6 du 04/12 : chaque avertissement suit la plage de sa propre formule (RG12) |
+| `targetValue` d'un objectif d'activité | 2 147 483 647 au plus (400 au-delà) | Écart accepté par Slimane le 04/12 : borne de la colonne `INT`, le contrat ne donnait que le minimum |
+| Alertes de macros (RG41) | Au-delà de 110 % : à toute heure. Sous 80 % : à partir de 18 h locale, ou pour un jour passé | Hypothèse C12 du 04/12. Un excès est déjà acquis le matin ; un manque ne l'est qu'en fin de journée |
+| « Il te manque X g » | Une recommandation par macro sous son objectif, à partir de 18 h (l'exemple du tableau de bord est corrigé : trois recommandations) | Écart accepté par Slimane le 04/12 : RG41 vise toute macro, l'exemple n'en montrait qu'une |
+| Activité suggérée (RG41) | La plus pratiquée dans la catégorie de l'objectif (toutes si vide), hors séances ignorées et types archivés, la plus récente à égalité ; sans historique, la marche rapide (17200) si elle compte pour l'objectif, sinon aucune suggestion | Décision de Slimane du 04/12. Une séance de yoga ne doit pas être suggérée pour un objectif de cardio |
+| `daysWithTarget` et `targetKcal` de l'historique | Seulement les jours de la plage qui ont une cible et au moins un repas | Décision de Slimane du 04/12. Un jour sans repas n'a rien à comparer à sa cible ; c'est ce que montrait l'exemple |
+| « Jours dans l'objectif » de l'historique | Pas de champ : l'app compare `consumed.kcal` à `targetKcal` jour par jour (`groupBy=day`), de 90 à 110 % bornes incluses | Écart accepté par Slimane le 04/12. La règle est la même que la statistique, écrite une seule fois dans l'API |
+| Jour d'historique et RG09 | `GET /history/days/{date}` renvoie toujours les données du compte du jeton, jamais de 404 | Amendement de RG09 par Slimane le 04/12 : le chemin ne porte qu'une date, il ne peut pas désigner le jour d'un autre compte |
+| Administrateur face à un compte administrateur | Bloquer, suspendre ou supprimer un compte de rôle `admin` : 409, soi-même compris. Réactiver un administrateur suspendu reste permis | Décision de Slimane du 04/12. Un administrateur ne sanctionne pas un pair ; la réactivation répare une erreur |
+| Unité ajoutée à un aliment de base archivé | 409 (code ajouté à `POST /backoffice/foods/{foodID}/portions`) ; le `PATCH` reste permis, c'est lui qui désarchive | Écart accepté par Slimane le 04/12 : on ne complète pas un aliment qui n'est plus proposé |
+| Unité d'un aliment de base | `labelEn` obligatoire, `provenance` enregistrée ; pour un aliment personnel, `labelEn` vide recopie `labelFr` et `provenance` est ignorée | Hypothèse C9 du 04/12 : RG49 demande les deux langues dans le référentiel |
+| Somme des macros d'un aliment de base | Jusqu'à 100,5 g ; un aliment personnel reste à 100 g | Hypothèse C10 du 04/12. Les arrondis de CIQUAL dépassent 100 g (huile d'olive : 100,15 g) |
+| Journal d'une suppression d'unité de base | Action `update` sur l'aliment | Hypothèse C15 du 04/12 : l'`ENUM` du journal n'a pas de cible « unité » |
+| `compatibility` au back-office | `null` dans `FoodDetail` | Hypothèse C8 du 04/12 : l'administrateur n'a pas de profil de santé ; le schéma admettait déjà `null` |
+| MET d'un type d'activité | 1 à 999,9, une décimale au plus (400 sinon) | Écart accepté par Slimane le 04/12 : la colonne `DECIMAL(4,1)` arrondirait un MET qui « ne se modifie jamais » |
+| Objectif d'activité de la semaine (statistique) | Évalué sur chaque semaine ISO close avec la seule ligne valable le dimanche (ou celle de son dernier jour s'il a été supprimé avant) ; période close dans les jours locaux du compte | Décision de Slimane du 04/12. Un objectif modifié en cours de semaine comptait deux fois ; c'est l'objectif que le tableau de bord montre ce dimanche-là |
+| Séries des statistiques | Chaque point couvre une période entière (jour, semaine ou mois), même coupée par la plage ; la somme des points peut dépasser le total | Hypothèse C7 du 04/12, comme l'exemple (`periodStart` 26/10 pour `from` 01/11). L'historique de l'app, lui, coupe à la plage |
+| `byStatus` des statistiques | Statut effectif : un blocage échu compte `active`. La liste des comptes montre le statut stocké jusqu'à la requête suivante du compte | Écart accepté par Slimane le 04/12 : RG06 lève le blocage à son échéance ; la levée en base reste paresseuse |
+| `byCategory` des statistiques | Toutes les catégories, même à 0, par nombre de séances décroissant puis par code | Choix accepté par Slimane le 04/12 : compatible avec le schéma, le graphique garde ses catégories |
+| `calorieGoalModes` des statistiques | Comptés à l'instant de la requête, pas sur la plage | Choix accepté par Slimane le 04/12 : le mode n'a pas d'historique hors des versions |
+| `masked` d'une répartition | Vrai seulement si la répartition entière est masquée (`total: null`) ; un masquage partiel se lit sur les groupes | Choix accepté par Slimane le 04/12 |
+| Âge des répartitions | Année en cours UTC moins l'année de naissance | Choix accepté par Slimane le 04/12 : l'administrateur n'a pas de fuseau |
+| Export CSV | RFC 4180 (guillemets, guillemets doublés), lignes terminées par CRLF ; apostrophe devant une cellule qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot | Décision de Slimane du 04/12 (tabulation et retour chariot ajoutés d'après l'OWASP). L'exemple YAML de l'OpenAPI montre des LF |
 
 ## 6. Table de correspondance des séances de Santé (proposition)
 

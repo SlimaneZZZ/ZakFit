@@ -176,7 +176,7 @@ Cela fait 24 types. Les catégories reprennent celles du cahier (p. 8 : cardio, 
 - **Semaine :** du lundi au dimanche (ISO 8601). **Mois :** mois civil. Tous deux dans le fuseau de l'utilisateur (RG38).
 - **Kcal brûlées d'un jour :** la somme des kcal des séances du jour, saisies ou importées sans doublon, hors séances non renseignées (RG40). L'énergie active de Santé est affichée à part, sans entrer dans les calculs.
 - **Bilan du jour affiché :** consommé moins objectif. Le graphique « consommé contre brûlé » du cahier (p. 16 et 19) compare les kcal consommées aux kcal brûlées par l'activité.
-- **Suggestion d'activité (RG41) :** minutes nécessaires = kcal manquantes / ((MET − 1) × poids) × 60, avec l'activité la plus pratiquée de l'utilisateur, ou la marche rapide (4,8 MET) s'il n'a pas d'historique.
+- **Suggestion d'activité (RG41) :** minutes nécessaires = kcal manquantes / ((MET − 1) × poids) × 60, avec l'activité la plus pratiquée de l'utilisateur dans la catégorie de l'objectif (toutes si elle est vide), hors séances ignorées et types archivés, la plus récente à égalité. Sans historique, la marche rapide (4,8 MET) si elle compte pour l'objectif, sinon aucune suggestion (décision de Slimane du 04/12).
 
 ## Références
 
