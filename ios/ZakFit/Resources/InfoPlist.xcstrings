@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Raison de l'accès au réseau local, affichée par iOS.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit talks to the ZakFit API on your local network."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit communique avec l’API ZakFit sur ton réseau local."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

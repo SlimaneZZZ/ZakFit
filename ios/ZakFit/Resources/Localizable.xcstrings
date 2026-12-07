@@ -1,0 +1,1546 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "%@" : {
+      "comment" : "Message de l'API pour un compte bloqué ou suspendu, affiché tel quel. Il est en français et peut porter une date.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "50 caractères au plus." : {
+      "comment" : "Erreur sous le champ Prénom ou Nom : trop long.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50 characters at most."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50 caractères au plus."
+          }
+        }
+      }
+    },
+    "8 caractères minimum, dont au moins une lettre et un chiffre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least 8 characters, including at least one letter and one digit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 caractères minimum, dont au moins une lettre et un chiffre."
+          }
+        }
+      }
+    },
+    "Activités" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activities"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activités"
+          }
+        }
+      }
+    },
+    "Adresse e-mail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email address"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse e-mail"
+          }
+        }
+      }
+    },
+    "Année de naissance et sexe, pour le calcul seulement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year of birth and sex, for the calculation only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Année de naissance et sexe, pour le calcul seulement"
+          }
+        }
+      }
+    },
+    "Année de naissance, sexe, taille, poids, niveau d'activité, régimes et allergènes sont des données de santé. Elles ne sont enregistrées qu'avec ton accord explicite, demandé à part." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year of birth, sex, height, weight, activity level, diets and allergens are health data. They are only saved with your explicit consent, asked for separately."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Année de naissance, sexe, taille, poids, niveau d'activité, régimes et allergènes sont des données de santé. Elles ne sont enregistrées qu'avec ton accord explicite, demandé à part."
+          }
+        }
+      }
+    },
+    "Aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui"
+          }
+        }
+      }
+    },
+    "Calculé selon ton profil, ou fixé par toi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculated from your profile, or set by you."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculé selon ton profil, ou fixé par toi."
+          }
+        }
+      }
+    },
+    "Ce qu'on en fait" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What we do with it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qu'on en fait"
+          }
+        }
+      }
+    },
+    "Ce qu'on enregistre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What we save"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qu'on enregistre"
+          }
+        }
+      }
+    },
+    "Ce qui est enregistré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is saved"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est enregistré"
+          }
+        }
+      }
+    },
+    "Ce qui sort de ton appareil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What leaves your device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui sort de ton appareil"
+          }
+        }
+      }
+    },
+    "Certaines informations ne sont pas valides. Vérifie-les et réessaie." : {
+      "comment" : "Erreur 400 : l'API a refusé les données envoyées.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some information isn't valid. Check it and try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines informations ne sont pas valides. Vérifie-les et réessaie."
+          }
+        }
+      }
+    },
+    "Cet email est déjà utilisé" : {
+      "comment" : "Erreur sous le champ email de l'inscription (409), sans point final.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This email is already in use"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet email est déjà utilisé"
+          }
+        }
+      }
+    },
+    "Cet écran arrive bientôt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This screen is coming soon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet écran arrive bientôt."
+          }
+        }
+      }
+    },
+    "Cette action n'est pas possible pour le moment." : {
+      "comment" : "Erreur 409 générique : l'état du compte ne permet pas l'action.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action isn't possible right now."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette action n'est pas possible pour le moment."
+          }
+        }
+      }
+    },
+    "Conditions d'utilisation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Use"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conditions d'utilisation"
+          }
+        }
+      }
+    },
+    "Confirmation du mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmation du mot de passe"
+          }
+        }
+      }
+    },
+    "Connecte-toi pour retrouver tes données sur tous tes appareils." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log in to find your data on all your devices."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecte-toi pour retrouver tes données sur tous tes appareils."
+          }
+        }
+      }
+    },
+    "Connexion impossible. Vérifie ton réseau et réessaie." : {
+      "comment" : "Erreur : l'API ne répond pas (réseau coupé, serveur arrêté).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't connect. Check your network and try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion impossible. Vérifie ton réseau et réessaie."
+          }
+        }
+      }
+    },
+    "Conservation et effacement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retention and deletion"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservation et effacement"
+          }
+        }
+      }
+    },
+    "Content de te revoir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good to see you again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Content de te revoir"
+          }
+        }
+      }
+    },
+    "Continuer sans, je fixerai mon objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without, I'll set my own goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer sans, je fixerai mon objectif"
+          }
+        }
+      }
+    },
+    "Créer mon compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create my account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer mon compte"
+          }
+        }
+      }
+    },
+    "Créer un compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create an account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer un compte"
+          }
+        }
+      }
+    },
+    "Document" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document"
+          }
+        }
+      }
+    },
+    "Email ou mot de passe incorrect" : {
+      "comment" : "Bandeau d'erreur de la connexion (RG04), sans point final comme dans la maquette.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incorrect email or password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email ou mot de passe incorrect"
+          }
+        }
+      }
+    },
+    "En créant un compte, tu acceptes les [conditions d'utilisation](zakfit-legal://terms) et la [politique de confidentialité](zakfit-legal://privacy)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By creating an account, you accept the [Terms of Use](zakfit-legal://terms) and the [Privacy Policy](zakfit-legal://privacy)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En créant un compte, tu acceptes les [conditions d'utilisation](zakfit-legal://terms) et la [politique de confidentialité](zakfit-legal://privacy)."
+          }
+        }
+      }
+    },
+    "Fin du compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closing your account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin du compte"
+          }
+        }
+      }
+    },
+    "Format attendu : nom@domaine.fr" : {
+      "comment" : "Erreur sous le champ email : format invalide. Texte de la maquette, sans point final.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expected format: name@domain.com"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format attendu : nom@domaine.fr"
+          }
+        }
+      }
+    },
+    "Historique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historique"
+          }
+        }
+      }
+    },
+    "Il faut au moins 8 caractères." : {
+      "comment" : "Erreur sous le mot de passe : moins de 8 caractères.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least 8 characters are needed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faut au moins 8 caractères."
+          }
+        }
+      }
+    },
+    "Il manque au moins un chiffre." : {
+      "comment" : "Erreur sous le mot de passe : aucun chiffre. Texte de la maquette.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least one digit is missing."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque au moins un chiffre."
+          }
+        }
+      }
+    },
+    "Il manque au moins une lettre." : {
+      "comment" : "Erreur sous le mot de passe : aucune lettre.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least one letter is missing."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque au moins une lettre."
+          }
+        }
+      }
+    },
+    "Impossible d'accéder à la session enregistrée sur cet appareil." : {
+      "comment" : "Erreur : le Trousseau a refusé de lire ou d'écrire le jeton de connexion.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't access the session saved on this device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'accéder à la session enregistrée sur cet appareil."
+          }
+        }
+      }
+    },
+    "Impossible d'ouvrir ta session" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open your session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'ouvrir ta session"
+          }
+        }
+      }
+    },
+    "Indique ton nom." : {
+      "comment" : "Erreur sous le champ Nom de l'inscription, laissé vide.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your last name."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique ton nom."
+          }
+        }
+      }
+    },
+    "Indique ton prénom." : {
+      "comment" : "Erreur sous le champ Prénom de l'inscription, laissé vide.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your first name."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique ton prénom."
+          }
+        }
+      }
+    },
+    "J'accepte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I agree"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'accepte"
+          }
+        }
+      }
+    },
+    "J'ai 18 ans ou plus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm 18 or older"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'ai 18 ans ou plus"
+          }
+        }
+      }
+    },
+    "J'ai 18 ans ou plus (obligatoire)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm 18 or older (required)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'ai 18 ans ou plus (obligatoire)"
+          }
+        }
+      }
+    },
+    "J'ai déjà un compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I already have an account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'ai déjà un compte"
+          }
+        }
+      }
+    },
+    "L'inscription est réservée aux personnes de 18 ans ou plus. Ton compte est personnel. Un compte peut être bloqué ou suspendu en cas d'usage abusif." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-up is limited to people aged 18 or older. Your account is personal. An account can be blocked or suspended in case of abuse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'inscription est réservée aux personnes de 18 ans ou plus. Ton compte est personnel. Un compte peut être bloqué ou suspendu en cas d'usage abusif."
+          }
+        }
+      }
+    },
+    "Le serveur rencontre un problème. Réessaie plus tard." : {
+      "comment" : "Erreur 5xx ou réponse illisible du serveur.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server ran into a problem. Try again later."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur rencontre un problème. Réessaie plus tard."
+          }
+        }
+      }
+    },
+    "Les deux mots de passe sont différents." : {
+      "comment" : "Erreur sous la confirmation : différente du mot de passe. Texte de la maquette.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The two passwords don't match."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux mots de passe sont différents."
+          }
+        }
+      }
+    },
+    "Les données lues dans Santé sont copiées sur le serveur ZakFit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data read from Health is copied to the ZakFit server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les données lues dans Santé sont copiées sur le serveur ZakFit."
+          }
+        }
+      }
+    },
+    "Mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot de passe"
+          }
+        }
+      }
+    },
+    "Mot de passe trop long : 72 caractères au plus, une lettre accentuée compte pour 2." : {
+      "comment" : "Erreur sous le mot de passe : plus de 72 octets UTF-8 (limite de bcrypt).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password too long: 72 characters at most, an accented letter counts as 2."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot de passe trop long : 72 caractères au plus, une lettre accentuée compte pour 2."
+          }
+        }
+      }
+    },
+    "Nom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        }
+      }
+    },
+    "Objectifs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goals"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs"
+          }
+        }
+      }
+    },
+    "Partage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partage"
+          }
+        }
+      }
+    },
+    "Pas encore de compte ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account yet?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de compte ?"
+          }
+        }
+      }
+    },
+    "Pas un avis médical" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not medical advice"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas un avis médical"
+          }
+        }
+      }
+    },
+    "Plus de 300 aliments de la base CIQUAL, tes favoris, et une estimation par photo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over 300 foods from the CIQUAL database, your favorites, and an estimate from a photo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de 300 aliments de la base CIQUAL, tes favoris, et une estimation par photo."
+          }
+        }
+      }
+    },
+    "Plus tard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        }
+      }
+    },
+    "Politique de confidentialité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        }
+      }
+    },
+    "Pour calculer ton objectif, ZakFit a besoin de quelques informations. Certaines sont des données de santé : on te demande ton accord avant de les enregistrer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To calculate your goal, ZakFit needs some information. Some of it is health data: we ask for your consent before saving it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour calculer ton objectif, ZakFit a besoin de quelques informations. Certaines sont des données de santé : on te demande ton accord avant de les enregistrer."
+          }
+        }
+      }
+    },
+    "Prénom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prénom"
+          }
+        }
+      }
+    },
+    "Quelques infos pour commencer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A few details to get started."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelques infos pour commencer."
+          }
+        }
+      }
+    },
+    "Repas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meals"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repas"
+          }
+        }
+      }
+    },
+    "Retape ton mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type your password again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retape ton mot de passe"
+          }
+        }
+      }
+    },
+    "Retape ton mot de passe." : {
+      "comment" : "Erreur sous la confirmation du mot de passe, laissée vide.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type your password again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retape ton mot de passe."
+          }
+        }
+      }
+    },
+    "Rien n'est vendu ni partagé. Sans ton nom, tes données comptent dans des statistiques globales, par groupes d'au moins 5 personnes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is sold or shared. Without your name, your data counts toward overall statistics, in groups of at least 5 people."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n'est vendu ni partagé. Sans ton nom, tes données comptent dans des statistiques globales, par groupes d'au moins 5 personnes."
+          }
+        }
+      }
+    },
+    "Rien n'est vendu ni partagé. Sans ton nom, tes données comptent dans des statistiques globales, par groupes d'au moins 5 personnes. Tu peux retirer ton accord à tout moment dans les réglages : les données concernées sont alors effacées." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is sold or shared. Without your name, your data counts toward overall statistics, in groups of at least 5 people. You can withdraw your consent at any time in Settings: the data concerned is then deleted."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n'est vendu ni partagé. Sans ton nom, tes données comptent dans des statistiques globales, par groupes d'au moins 5 personnes. Tu peux retirer ton accord à tout moment dans les réglages : les données concernées sont alors effacées."
+          }
+        }
+      }
+    },
+    "Réessayer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        }
+      }
+    },
+    "Régimes et allergènes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diets and allergens"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régimes et allergènes"
+          }
+        }
+      }
+    },
+    "Saisis tes séances, ou importe-les depuis l'app Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log your workouts, or import them from the Health app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis tes séances, ou importe-les depuis l'app Santé."
+          }
+        }
+      }
+    },
+    "Se connecter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log In"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter"
+          }
+        }
+      }
+    },
+    "Se déconnecter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log Out"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecter"
+          }
+        }
+      }
+    },
+    "Session expirée. Reconnecte-toi." : {
+      "comment" : "Erreur : le jeton a expiré ou n'est plus valable, retour à la connexion.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session expired. Please log in again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session expirée. Reconnecte-toi."
+          }
+        }
+      }
+    },
+    "Séances importées de Santé, si tu l'autorises" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts imported from Health, if you allow it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances importées de Santé, si tu l'autorises"
+          }
+        }
+      }
+    },
+    "Taille, poids, niveau d'activité et orientation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height, weight, activity level and goal direction"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille, poids, niveau d'activité et orientation"
+          }
+        }
+      }
+    },
+    "Tes activités" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your activities"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes activités"
+          }
+        }
+      }
+    },
+    "Tes données de santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your health data"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données de santé"
+          }
+        }
+      }
+    },
+    "Tes données sont gardées tant que ton compte existe. Si tu retires ton accord santé, tes données de santé sont effacées. Si tu supprimes ton compte, toutes tes données sont effacées. Ce qui est dans l'app Santé reste à toi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data is kept as long as your account exists. If you withdraw your health consent, your health data is deleted. If you delete your account, all your data is deleted. What's in the Health app stays yours."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données sont gardées tant que ton compte existe. Si tu retires ton accord santé, tes données de santé sont effacées. Si tu supprimes ton compte, toutes tes données sont effacées. Ce qui est dans l'app Santé reste à toi."
+          }
+        }
+      }
+    },
+    "Tes objectifs arrivent bientôt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your goals are coming soon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes objectifs arrivent bientôt."
+          }
+        }
+      }
+    },
+    "Tes repas, simplement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your meals, made simple"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes repas, simplement"
+          }
+        }
+      }
+    },
+    "Tes saisies sont envoyées au serveur ZakFit. Les données lues dans Santé sont copiées sur le serveur ZakFit, seulement avec ton accord. Les photos de repas ne quittent jamais ton appareil. Sur ton appareil, l'app ne garde que ton jeton de connexion, dans le Trousseau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you enter is sent to the ZakFit server. Data read from Health is copied to the ZakFit server, only with your consent. Meal photos never leave your device. On your device, the app keeps only your sign-in token, in the Keychain."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes saisies sont envoyées au serveur ZakFit. Les données lues dans Santé sont copiées sur le serveur ZakFit, seulement avec ton accord. Les photos de repas ne quittent jamais ton appareil. Sur ton appareil, l'app ne garde que ton jeton de connexion, dans le Trousseau."
+          }
+        }
+      }
+    },
+    "Ton compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton compte"
+          }
+        }
+      }
+    },
+    "Ton compte n'a plus accès à ZakFit pour le moment." : {
+      "comment" : "Erreur : compte bloqué ou suspendu, sans message de l'API.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account can't access ZakFit right now."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton compte n'a plus accès à ZakFit pour le moment."
+          }
+        }
+      }
+    },
+    "Ton consentement santé est déjà enregistré." : {
+      "comment" : "Erreur 409 : un consentement santé est déjà actif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your health consent is already recorded."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton consentement santé est déjà enregistré."
+          }
+        }
+      }
+    },
+    "Ton prénom, ton nom, ton email, ton mot de passe (jamais en clair) et ce que tu saisis : repas, activités, objectifs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first name, last name, email, password (never in plain text) and what you enter: meals, activities, goals."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton prénom, ton nom, ton email, ton mot de passe (jamais en clair) et ce que tu saisis : repas, activités, objectifs."
+          }
+        }
+      }
+    },
+    "Trop de tentatives. Réessaie plus tard." : {
+      "comment" : "Erreur 429 : trop de requêtes en peu de temps.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many attempts. Try again later."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop de tentatives. Réessaie plus tard."
+          }
+        }
+      }
+    },
+    "Tu ne peux pas faire cette action." : {
+      "comment" : "Erreur 403 métier : l'action est refusée, la session continue (par exemple, modifier un aliment de base).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't do this."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ne peux pas faire cette action."
+          }
+        }
+      }
+    },
+    "Tu peux supprimer ton compte à tout moment depuis les réglages. Toutes tes données sont alors effacées du serveur ZakFit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can delete your account at any time in Settings. All your data is then deleted from the ZakFit server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peux supprimer ton compte à tout moment depuis les réglages. Toutes tes données sont alors effacées du serveur ZakFit."
+          }
+        }
+      }
+    },
+    "Un objectif à ta mesure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A goal that fits you"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objectif à ta mesure"
+          }
+        }
+      }
+    },
+    "Une app de formation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A training project app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une app de formation"
+          }
+        }
+      }
+    },
+    "Version du 6 décembre 2026." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version of December 6, 2026."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version du 6 décembre 2026."
+          }
+        }
+      }
+    },
+    "ZakFit est une application réalisée dans le cadre d'une formation. Elle aide à suivre ses repas, ses activités et un objectif calorique." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit is an app built as part of a training course. It helps you track your meals, your activities and a calorie goal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit est une application réalisée dans le cadre d'une formation. Elle aide à suivre ses repas, ses activités et un objectif calorique."
+          }
+        }
+      }
+    },
+    "ZakFit ne remplace pas un avis médical. Les valeurs calculées sont des estimations faites pour une population, pas pour une personne. Pour toute question de santé, adresse-toi à un professionnel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit doesn't replace medical advice. Calculated values are estimates made for a population, not for an individual. For any health question, talk to a professional."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit ne remplace pas un avis médical. Les valeurs calculées sont des estimations faites pour une population, pas pour une personne. Pour toute question de santé, adresse-toi à un professionnel."
+          }
+        }
+      }
+    },
+    "ZakFit ne remplace pas un avis médical. Les valeurs calculées sont des estimations." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit doesn't replace medical advice. Calculated values are estimates."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit ne remplace pas un avis médical. Les valeurs calculées sont des estimations."
+          }
+        }
+      }
+    },
+    "zak@exemple.fr" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zak@example.com"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zak@exemple.fr"
+          }
+        }
+      }
+    },
+    "Élément introuvable." : {
+      "comment" : "Erreur 404 : la ressource demandée n'existe pas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item not found."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élément introuvable."
+          }
+        }
+      }
+    },
+    "Étape %lld sur %lld" : {
+      "comment" : "Barre d'étapes du questionnaire de démarrage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape %lld sur %lld"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,5 @@
+// Réglages de construction de la cible ZakFit, sans aucune valeur secrète.
+
+// Adresse de l'API Vapor locale, reprise dans l'Info.plist (clé API_BASE_URL).
+// Dans un .xcconfig, « // » ouvre un commentaire : $() coupe les deux barres.
+API_BASE_URL = http:/$()/localhost:8080

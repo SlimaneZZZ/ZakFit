@@ -1,0 +1,172 @@
+import Foundation
+
+// Client de l'API Vapor. Il lève une AppError, ou CancellationError si la tâche est annulée.
+struct APIClient: Sendable {
+    static let baseURLKey = "API_BASE_URL"
+
+    let baseURL: URL
+    private let tokenStore: any TokenStore
+    private let session: URLSession
+
+    init(baseURL: URL, tokenStore: any TokenStore, session: URLSession = APIClient.makeSession()) {
+        self.baseURL = baseURL
+        self.tokenStore = tokenStore
+        self.session = session
+    }
+
+    // Adresse lue dans l'Info.plist, qui la reprend du .xcconfig.
+    static func baseURL(in bundle: Bundle) -> URL? {
+        guard let value = bundle.object(forInfoDictionaryKey: baseURLKey) as? String,
+              let url = URL(string: value), url.scheme != nil, url.host() != nil else { return nil }
+        return url
+    }
+
+    // Session éphémère, sans cache ni cookies : aucune réponse de l'API n'est écrite sur le disque.
+    static func makeSession(configuration: URLSessionConfiguration = .ephemeral) -> URLSession {
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.urlCredentialStorage = nil
+        return URLSession(configuration: configuration)
+    }
+
+    func send<Response: Decodable>(_ request: APIRequest, as type: Response.Type = Response.self) async throws -> Response {
+        let data = try await perform(request)
+        do {
+            return try Self.makeDecoder().decode(Response.self, from: data)
+        } catch {
+            throw AppError.server
+        }
+    }
+
+    func perform(_ request: APIRequest) async throws -> Data {
+        var urlRequest = URLRequest(url: baseURL.appending(path: request.path))
+        urlRequest.httpMethod = request.method.rawValue
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        var sentToken: String?
+        if request.access == .authenticated {
+            let token: String?
+            do {
+                token = try tokenStore.readToken()
+            } catch {
+                throw AppError.secureStorage
+            }
+            guard let token else { throw AppError.unauthorized }
+            urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            sentToken = token
+        }
+
+        if let body = request.body {
+            do {
+                urlRequest.httpBody = try Self.makeEncoder().encode(body)
+            } catch {
+                throw AppError.server
+            }
+            urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: urlRequest)
+        } catch let error as URLError where error.code == .cancelled {
+            throw CancellationError()
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw AppError.network
+        }
+
+        guard let httpResponse = response as? HTTPURLResponse else { throw AppError.server }
+        if (200..<300).contains(httpResponse.statusCode) { return data }
+
+        let error = Self.error(forStatus: httpResponse.statusCode, data: data, request: request)
+        if let sentToken, error.endsSession {
+            endSession(sentToken: sentToken)
+        }
+        throw error
+    }
+
+    // Correspondance statut → AppError. Le 401 et le 403 changent de sens selon la route (contrat du socle).
+    static func error(forStatus status: Int, data: Data, request: APIRequest) -> AppError {
+        let reason = try? JSONDecoder().decode(ErrorResponse.self, from: data).reason
+        switch status {
+        case 400:
+            return .validation(reason: reason)
+        case 401:
+            return request.access == .authenticated ? .unauthorized : .invalidCredentials
+        case 403:
+            return forbiddenError(reason: reason, request: request)
+        case 404:
+            return .notFound
+        case 409:
+            return .conflict(reason: request.conflictReason)
+        case 429:
+            return .tooManyRequests
+        default:
+            return .server
+        }
+    }
+
+    // Début des deux textes de AccountStatusMiddleware : « Ton compte est bloqué… », « Ton compte est suspendu. ».
+    // Seuls ces textes s'affichent tels quels (décision 4) ; tout autre 403 prend un message du catalogue.
+    static let accountRestrictionPrefix = "Ton compte est "
+
+    static func forbiddenError(reason: String?, request: APIRequest) -> AppError {
+        switch request.forbiddenMeaning {
+        case .actionDenied:
+            return .actionDenied
+        case .unexpected:
+            return .server
+        case .accountRestricted:
+            let accountReason = reason.flatMap { $0.hasPrefix(accountRestrictionPrefix) ? $0 : nil }
+            // Sur /auth/login, un autre 403 vient de Gatekeeper (« Unable to verify peer ») : rien à voir avec le compte.
+            if request.access == .anonymous, accountReason == nil {
+                return .server
+            }
+            return .forbidden(reason: accountReason)
+        }
+    }
+
+    // Un 401 ou un 403 « compte bloqué ou suspendu » sur une route protégée efface le jeton, sauf s'il a changé depuis l'envoi :
+    // une réponse tardive ne doit pas effacer la session d'une nouvelle connexion.
+    private func endSession(sentToken: String) {
+        guard let current = try? tokenStore.readToken(), current == sentToken else { return }
+        // Si l'effacement échoue, le prochain appel recevra le même 401 et retentera.
+        try? tokenStore.deleteToken()
+    }
+
+    // L'API envoie ses instants sans fractions de seconde ; on accepte aussi les fractions.
+    static func makeDecoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let text = try container.decode(String.self)
+            if let date = try? Date(text, strategy: .iso8601) {
+                return date
+            }
+            if let date = try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)) {
+                return date
+            }
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Instant ISO 8601 attendu : \(text)")
+        }
+        return decoder
+    }
+
+    static func makeEncoder() -> JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        return encoder
+    }
+}
+
+private extension AppError {
+    var endsSession: Bool {
+        switch self {
+        case .unauthorized, .forbidden: true
+        default: false
+        }
+    }
+}
