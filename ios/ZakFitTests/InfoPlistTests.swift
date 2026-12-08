@@ -15,4 +15,13 @@ struct InfoPlistTests {
         let ats = try #require(Bundle.main.object(forInfoDictionaryKey: "NSAppTransportSecurity") as? [String: Bool])
         #expect(ats == ["NSAllowsLocalNetworking": true])
     }
+
+    // HealthKit refuse l'autorisation sans ces deux textes (lot HealthKit du jalon 3).
+    // Ils disent que les données sont copiées sur le serveur ZakFit, avec l'accord santé, et pour rien d'autre.
+    @Test func healthUsageDescriptionsArePresent() throws {
+        let share = try #require(Bundle.main.object(forInfoDictionaryKey: "NSHealthShareUsageDescription") as? String)
+        let update = try #require(Bundle.main.object(forInfoDictionaryKey: "NSHealthUpdateUsageDescription") as? String)
+        #expect(!share.isEmpty)
+        #expect(!update.isEmpty)
+    }
 }

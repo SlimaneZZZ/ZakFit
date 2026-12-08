@@ -9,8 +9,8 @@ final class SessionOracleUITests: XCTestCase {
     private var environment: [String: String] { ProcessInfo.processInfo.environment }
     private var app: XCUIApplication!
 
-    // Mot de passe des comptes fictifs créés par ce test, sur l'API locale seulement.
-    private let password = "Oracle2026"
+    // Mot de passe des comptes jetables : jamais dans le dépôt (public). Fourni par TEST_RUNNER_ZAKFIT_ORACLE_PASSWORD.
+    private let password = ProcessInfo.processInfo.environment["ZAKFIT_ORACLE_PASSWORD"] ?? ""
 
     override func setUp() async throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["ZAKFIT_ORACLES"] == "1", "Oracles désactivés.")

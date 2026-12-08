@@ -48,6 +48,11 @@ final class GatedProfileRepository: ProfileRepository, Sendable {
     func fetchProfile() async throws -> UserProfile {
         try await gate.wait()
     }
+
+    func updateProfile(firstName: String?, lastName: String?, email: String?) async throws -> UserProfile { throw AppError.server }
+    func changePassword(current: String, new: String, confirmation: String) async throws { throw AppError.server }
+    func updateTimeZone(_ identifier: String) async throws -> UserProfile { throw AppError.server }
+    func deleteAccount(password: String) async throws { throw AppError.server }
 }
 
 final class GatedHealthConsentRepository: HealthConsentRepository, Sendable {
@@ -58,6 +63,7 @@ final class GatedHealthConsentRepository: HealthConsentRepository, Sendable {
     }
 
     func fetchConsents() async throws -> [HealthConsent] { [] }
+    func withdrawConsent() async throws -> ConsentWithdrawal { throw AppError.server }
 
     func grantConsent(textVersion: String) async throws -> HealthConsent {
         try await gate.wait()
