@@ -113,4 +113,28 @@ final class GatedFoodRepository: FoodRepository, Sendable {
 
     func food(id: UUID) async throws -> FoodDetail { throw AppError.notFound }
     func allergens() async throws -> [Allergen] { [] }
+    func foodGroups() async throws -> [FoodGroup] { [] }
+    func createFood(_ draft: CustomFoodDraft) async throws -> FoodDetail { throw AppError.server }
+    func deleteFood(id: UUID) async throws -> FoodDeletionOutcome { throw AppError.notFound }
+}
+
+// Favoris : la lecture d'un favori attend la réponse libérée par le test, même si la tâche est annulée
+// (comme une réponse déjà en route) ; le reste répond tout de suite.
+final class GatedFavoriteMealRepository: FavoriteMealRepository, Sendable {
+    private let gate = Gate<FavoriteMeal>()
+    let stored: [FavoriteMeal]
+
+    init(favorites: [FavoriteMeal]) {
+        stored = favorites
+    }
+
+    func respond(_ result: Result<FavoriteMeal, AppError>) {
+        gate.respond(result)
+    }
+
+    func favorites() async throws -> [FavoriteMeal] { stored }
+    func favorite(id: UUID) async throws -> FavoriteMeal { try await gate.wait() }
+    func createFavorite(name: String, lines: [MealLineInput]) async throws -> FavoriteMeal { throw AppError.server }
+    func renameFavorite(id: UUID, to name: String) async throws -> FavoriteMeal { throw AppError.server }
+    func deleteFavorite(id: UUID) async throws {}
 }

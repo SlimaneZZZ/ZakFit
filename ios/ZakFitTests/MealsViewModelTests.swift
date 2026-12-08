@@ -19,6 +19,7 @@ struct MealsViewModelTests {
             dayRepository: repository,
             mealRepository: repository,
             foodRepository: FakeFoodRepository(),
+            favoriteRepository: FakeFavoriteMealRepository(),
             clock: clock,
             session: session
         )

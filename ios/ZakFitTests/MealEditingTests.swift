@@ -130,6 +130,58 @@ struct MealEditingTests {
         #expect(try await repository.meal(id: meal.id).lines.count == 2)
     }
 
+    // M2 (relecture du lot 4) : un aliment personnalisé supprimé depuis sa fiche pendant la saisie quitte le brouillon
+    // (l'API répondrait 404 « Élément introuvable. »), et l'éditeur dit quelle ligne il a retirée.
+    // Une ligne déjà enregistrée du même aliment reste : l'API garde une ligne existante d'un aliment archivé (RG22).
+    @Test func deletedFoodLeavesTheDraftAndIsNamed() async throws {
+        let (meal, bananaLine, _) = savedBreakfast()
+        let repository = FakeMealRepository(clock: clock, meals: [meal])
+        let editor = MealEditorViewModel(
+            meal: meal, mealRepository: repository, foodRepository: FakeFoodRepository(),
+            clock: clock, session: MealScreenSupport.session()
+        )
+        let banana = FakeFoodCatalog.banana
+        let rice = FakeFoodCatalog.cookedWhiteRice
+        editor.addLine(food: rice, quantity: .grams(100))
+        editor.addLine(food: banana, quantity: .grams(50))
+        #expect(editor.lines.count == 4)
+
+        editor.foodWasDeleted(id: rice.id, name: rice.name)
+        #expect(!editor.lines.contains { $0.foodID == rice.id })
+        #expect(editor.removedDeletedFoods == [rice.name])
+
+        // Banane : la ligne ajoutée part, la ligne enregistrée reste.
+        editor.foodWasDeleted(id: banana.id, name: banana.name)
+        #expect(editor.lines.filter { $0.foodID == banana.id }.map(\.savedLineID) == [bananaLine.id])
+        #expect(editor.removedDeletedFoods == [rice.name, banana.name])
+
+        // Un aliment absent du brouillon ne change rien et n'est pas signalé.
+        editor.foodWasDeleted(id: FakeFoodCatalog.oatFlakes.id, name: FakeFoodCatalog.oatFlakes.name)
+        #expect(editor.removedDeletedFoods.count == 2)
+
+        #expect(await editor.save())
+        #expect(editor.error == nil)
+        #expect(try await repository.meal(id: meal.id).lines.count == 2)
+    }
+
+    // M2, nouveau repas : la seule ligne part, le repas vide ne s'enregistre pas (aucun 404 envoyé).
+    @Test func deletedFoodEmptiesANewDraft() async {
+        let repository = FakeMealRepository(clock: clock, meals: [])
+        let editor = MealEditorViewModel(
+            mealType: .lunch, eatenOn: today, mealRepository: repository, foodRepository: FakeFoodRepository(),
+            clock: clock, session: MealScreenSupport.session()
+        )
+        let rice = FakeFoodCatalog.cookedWhiteRice
+        editor.addLine(food: rice, quantity: .grams(100))
+
+        editor.foodWasDeleted(id: rice.id, name: rice.name)
+        #expect(editor.lines.isEmpty)
+        #expect(editor.removedDeletedFoods == [rice.name])
+        #expect(!editor.canSave)
+        #expect(!(await editor.save()))
+        #expect(repository.createCallCount == 0)
+    }
+
     // Oracle : supprimer → le repas disparaît du jour, rechargé depuis le dépôt.
     @Test func deletingAMealReloadsTheDay() async throws {
         let (meal, _, _) = savedBreakfast()
@@ -138,6 +190,7 @@ struct MealEditingTests {
         let repository = FakeMealRepository(clock: clock, meals: [meal, lunch])
         let viewModel = MealsViewModel(
             dayRepository: repository, mealRepository: repository, foodRepository: FakeFoodRepository(),
+            favoriteRepository: FakeFavoriteMealRepository(),
             clock: clock, session: MealScreenSupport.session()
         )
         await viewModel.load()
@@ -157,6 +210,7 @@ struct MealEditingTests {
         let repository = FakeMealRepository(clock: clock, meals: [meal])
         let viewModel = MealsViewModel(
             dayRepository: repository, mealRepository: repository, foodRepository: FakeFoodRepository(),
+            favoriteRepository: FakeFavoriteMealRepository(),
             clock: clock, session: MealScreenSupport.session()
         )
         await viewModel.load()
@@ -173,6 +227,7 @@ struct MealEditingTests {
         let repository = FakeMealRepository(clock: clock, meals: [meal])
         let viewModel = MealsViewModel(
             dayRepository: repository, mealRepository: repository, foodRepository: FakeFoodRepository(),
+            favoriteRepository: FakeFavoriteMealRepository(),
             clock: clock, session: MealScreenSupport.session()
         )
         await viewModel.load()
@@ -193,6 +248,7 @@ struct MealEditingTests {
         let repository = FakeMealRepository(clock: clock, meals: [meal, snack])
         let viewModel = MealsViewModel(
             dayRepository: repository, mealRepository: repository, foodRepository: FakeFoodRepository(),
+            favoriteRepository: FakeFavoriteMealRepository(),
             clock: clock, session: MealScreenSupport.session()
         )
         await viewModel.load()

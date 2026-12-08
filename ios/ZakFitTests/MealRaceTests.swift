@@ -13,7 +13,7 @@ struct MealRaceTests {
         let repository = GatedDayRepository()
         let viewModel = MealsViewModel(
             dayRepository: repository, mealRepository: FakeMealRepository(clock: clock, meals: []),
-            foodRepository: FakeFoodRepository(), clock: clock, session: MealScreenSupport.session()
+            foodRepository: FakeFoodRepository(), favoriteRepository: FakeFavoriteMealRepository(), clock: clock, session: MealScreenSupport.session()
         )
         let today = LocalDate("2026-12-07")!
         let yesterday = LocalDate("2026-12-06")!
