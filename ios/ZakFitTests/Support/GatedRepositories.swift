@@ -68,3 +68,49 @@ final class GatedHealthConsentRepository: HealthConsentRepository, Sendable {
 func letTaskStart() async {
     for _ in 0..<20 { await Task.yield() }
 }
+
+// Une porte par clé (jour, ou texte et page) : le test libère les réponses dans l'ordre de son choix,
+// par exemple la réponse d'une ancienne requête après celle de la plus récente.
+final class KeyedGates<Value: Sendable>: Sendable {
+    private let gates = Mutex<[String: Gate<Value>]>([:])
+
+    func gate(_ key: String) -> Gate<Value> {
+        gates.withLock { all in
+            if let gate = all[key] { return gate }
+            let gate = Gate<Value>()
+            all[key] = gate
+            return gate
+        }
+    }
+}
+
+final class GatedDayRepository: DayRepository, Sendable {
+    let gates = KeyedGates<MealDay>()
+
+    func day(_ date: LocalDate) async throws -> MealDay {
+        try await gates.gate(date.description).wait()
+    }
+}
+
+final class GatedFoodRepository: FoodRepository, Sendable {
+    let gates = KeyedGates<Page<FoodSummary>>()
+
+    static func key(_ text: String, page: Int = 1, per: Int, incompatible: Bool = false, onlyCustom: Bool = false) -> String {
+        "\(text)|\(page)|\(per)|\(incompatible)|\(onlyCustom)"
+    }
+
+    func respond(_ key: String, _ page: Page<FoodSummary>) {
+        gates.gate(key).respond(.success(page))
+    }
+
+    func searchFoods(_ query: FoodSearchQuery) async throws -> Page<FoodSummary> {
+        let key = Self.key(
+            query.text ?? "", page: query.page, per: query.per,
+            incompatible: query.includeIncompatible, onlyCustom: query.onlyCustom
+        )
+        return try await gates.gate(key).wait()
+    }
+
+    func food(id: UUID) async throws -> FoodDetail { throw AppError.notFound }
+    func allergens() async throws -> [Allergen] { [] }
+}
