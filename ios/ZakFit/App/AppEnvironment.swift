@@ -11,6 +11,7 @@ struct AppEnvironment: Sendable {
     let mealRepository: any MealRepository
     let dayRepository: any DayRepository
     let favoriteMealRepository: any FavoriteMealRepository
+    let healthService: any HealthService
     let clock: any Clock
     let session: SessionStore
 
@@ -24,6 +25,7 @@ struct AppEnvironment: Sendable {
         mealRepository: any MealRepository,
         dayRepository: any DayRepository,
         favoriteMealRepository: any FavoriteMealRepository,
+        healthService: any HealthService = UnavailableHealthService(),
         clock: any Clock,
         sessionState: SessionState = .launching,
         onTokenSaved: @escaping @MainActor () -> Void = {}
@@ -36,6 +38,7 @@ struct AppEnvironment: Sendable {
         self.mealRepository = mealRepository
         self.dayRepository = dayRepository
         self.favoriteMealRepository = favoriteMealRepository
+        self.healthService = healthService
         self.clock = clock
         self.session = SessionStore(
             tokenStore: tokenStore,
