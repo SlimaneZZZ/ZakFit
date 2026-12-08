@@ -7,6 +7,9 @@ struct AppEnvironment: Sendable {
     let authRepository: any AuthRepository
     let profileRepository: any ProfileRepository
     let healthConsentRepository: any HealthConsentRepository
+    let foodRepository: any FoodRepository
+    let mealRepository: any MealRepository
+    let dayRepository: any DayRepository
     let clock: any Clock
     let session: SessionStore
 
@@ -16,6 +19,9 @@ struct AppEnvironment: Sendable {
         authRepository: any AuthRepository,
         profileRepository: any ProfileRepository,
         healthConsentRepository: any HealthConsentRepository,
+        foodRepository: any FoodRepository,
+        mealRepository: any MealRepository,
+        dayRepository: any DayRepository,
         clock: any Clock,
         sessionState: SessionState = .launching,
         onTokenSaved: @escaping @MainActor () -> Void = {}
@@ -24,6 +30,9 @@ struct AppEnvironment: Sendable {
         self.authRepository = authRepository
         self.profileRepository = profileRepository
         self.healthConsentRepository = healthConsentRepository
+        self.foodRepository = foodRepository
+        self.mealRepository = mealRepository
+        self.dayRepository = dayRepository
         self.clock = clock
         self.session = SessionStore(
             tokenStore: tokenStore,
@@ -47,6 +56,9 @@ struct AppEnvironment: Sendable {
             authRepository: APIAuthRepository(client: client, tokenStore: tokenStore),
             profileRepository: APIProfileRepository(client: client),
             healthConsentRepository: APIHealthConsentRepository(client: client),
+            foodRepository: APIFoodRepository(client: client),
+            mealRepository: APIMealRepository(client: client),
+            dayRepository: APIDayRepository(client: client),
             clock: SystemClock(),
             onTokenSaved: { FirstLaunchTokenPurge.markDone(defaults: .standard) }
         )
@@ -61,6 +73,9 @@ struct AppEnvironment: Sendable {
         sessionState: SessionState = .launching
     ) -> AppEnvironment {
         let tokenStore = InMemoryTokenStore(token: signedIn ? FakeAuthRepository.fakeToken : nil)
+        let clock = SystemClock()
+        // Un seul faux pour les repas et le jour : un repas créé apparaît dans la journée.
+        let meals = FakeMealRepository(clock: clock, timeZone: TimeZone(identifier: profile.timeZone) ?? .current)
         return AppEnvironment(
             tokenStore: tokenStore,
             authRepository: FakeAuthRepository(
@@ -70,7 +85,10 @@ struct AppEnvironment: Sendable {
             ),
             profileRepository: FakeProfileRepository(result: .success(profile)),
             healthConsentRepository: FakeHealthConsentRepository(),
-            clock: SystemClock(),
+            foodRepository: FakeFoodRepository(),
+            mealRepository: meals,
+            dayRepository: meals,
+            clock: clock,
             sessionState: sessionState
         )
     }

@@ -8,11 +8,26 @@ enum AppTab: Hashable {
     case history
 }
 
-// Arrivée : la barre à 5 onglets en verre de Figma (6:115), écrans provisoires.
+// Arrivée : la barre à 5 onglets en verre de Figma (6:115). L'onglet Repas est branché, les autres sont provisoires.
 struct MainTabView: View {
-    let session: SessionStore
+    let environment: AppEnvironment
     @State private var selection: AppTab = .today
+    // Créé une fois par session ouverte : la journée affichée reste la même en changeant d'onglet.
+    @State private var mealsViewModel: MealsViewModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    init(environment: AppEnvironment) {
+        self.environment = environment
+        self.mealsViewModel = MealsViewModel(
+            dayRepository: environment.dayRepository,
+            mealRepository: environment.mealRepository,
+            foodRepository: environment.foodRepository,
+            clock: environment.clock,
+            session: environment.session
+        )
+    }
+
+    private var session: SessionStore { environment.session }
 
     var body: some View {
         TabView(selection: $selection) {
@@ -22,7 +37,7 @@ struct MainTabView: View {
             }
             .accessibilityIdentifier("tab.today")
             Tab("Repas", systemImage: "fork.knife", value: AppTab.meals) {
-                PlaceholderTabView(title: "Repas", systemImage: "fork.knife")
+                MealsView(viewModel: mealsViewModel)
                     .environment(\.horizontalSizeClass, horizontalSizeClass)
             }
             .accessibilityIdentifier("tab.meals")
@@ -103,11 +118,11 @@ private struct GoalsPlaceholderView: View {
 
 #if DEBUG
 #Preview("Tabs, light") {
-    MainTabView(session: AppEnvironment.preview(signedIn: true, sessionState: .signedIn(.sample)).session)
+    MainTabView(environment: AppEnvironment.preview(signedIn: true, sessionState: .signedIn(.sample)))
 }
 
 #Preview("Tabs, dark") {
-    MainTabView(session: AppEnvironment.preview(signedIn: true, sessionState: .signedIn(.sample)).session)
+    MainTabView(environment: AppEnvironment.preview(signedIn: true, sessionState: .signedIn(.sample)))
         .preferredColorScheme(.dark)
 }
 #endif

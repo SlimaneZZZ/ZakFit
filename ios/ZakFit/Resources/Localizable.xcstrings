@@ -13,6 +13,194 @@
       },
       "shouldTranslate" : false
     },
+    "%@ / %@ kcal" : {
+      "comment" : "Bandeau du jour : consommé / cible.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / %@ kcal"
+          }
+        }
+      }
+    },
+    "%@ et ses aliments seront supprimés. Cette action est définitive." : {
+      "comment" : "Confirmation de suppression d'un repas : type du repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ and its foods will be deleted. This can't be undone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ et ses aliments seront supprimés. Cette action est définitive."
+          }
+        }
+      }
+    },
+    "%@ g" : {
+      "comment" : "Quantité en grammes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g"
+          }
+        }
+      }
+    },
+    "%@ kcal" : {
+      "comment" : "Énergie, en kilocalories.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        }
+      }
+    },
+    "%@ · %@ g" : {
+      "comment" : "Ligne en unités : libellé de l'unité · grammes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ g"
+          }
+        }
+      }
+    },
+    "%@ · ton allergie" : {
+      "comment" : "Badge : l'aliment contient un allergène du profil (« Arachides · ton allergie »).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · your allergy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · ton allergie"
+          }
+        }
+      }
+    },
+    "%@ × %@ · %@ g" : {
+      "comment" : "Ligne en unités : nombre × libellé de l'unité · grammes.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × %2$@ · %3$@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ × %@ · %@ g"
+          }
+        }
+      }
+    },
+    "%lld aliments incompatibles affichés pour « %@ », signalés par un badge." : {
+      "comment" : "Recherche, interrupteur allumé : nombre d'aliments incompatibles affichés.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld incompatible foods shown for “%2$@”, marked with a badge."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld aliments incompatibles affichés pour « %@ », signalés par un badge."
+          }
+        }
+      }
+    },
+    "%lld aliments masqués pour « %@ » avec ton profil." : {
+      "comment" : "Recherche : nombre d'aliments incompatibles masqués (RG21).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld foods hidden for “%2$@” with your profile."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld aliments masqués pour « %@ » avec ton profil."
+          }
+        }
+      }
+    },
+    "1 aliment incompatible affiché pour « %@ », signalé par un badge." : {
+      "comment" : "Recherche, interrupteur allumé : un aliment incompatible affiché.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 incompatible food shown for “%@”, marked with a badge."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 aliment incompatible affiché pour « %@ », signalé par un badge."
+          }
+        }
+      }
+    },
+    "1 aliment masqué pour « %@ » avec ton profil." : {
+      "comment" : "Recherche : un aliment incompatible masqué (RG21).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 food hidden for “%@” with your profile."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 aliment masqué pour « %@ » avec ton profil."
+          }
+        }
+      }
+    },
     "50 caractères au plus." : {
       "comment" : "Erreur sous le champ Prénom ou Nom : trop long.",
       "localizations" : {
@@ -42,6 +230,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "8 caractères minimum, dont au moins une lettre et un chiffre."
+          }
+        }
+      }
+    },
+    "Abandonner" : {
+      "comment" : "Éditeur d'un repas : ferme le brouillon modifié sans l'enregistrer (bouton destructif).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner"
+          }
+        }
+      }
+    },
+    "Abandonner ce repas ?" : {
+      "comment" : "Éditeur d'un repas : titre de la confirmation quand on ferme un brouillon modifié (décision D1).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard this meal?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner ce repas ?"
+          }
+        }
+      }
+    },
+    "Actions du repas" : {
+      "comment" : "Bouton ellipsis d'une carte de repas (VoiceOver).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meal actions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions du repas"
           }
         }
       }
@@ -78,6 +317,193 @@
         }
       }
     },
+    "Afficher les incompatibles" : {
+      "comment" : "Interrupteur de la recherche (RG21) : affiche les aliments incompatibles avec le profil.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show incompatible foods"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les incompatibles"
+          }
+        }
+      }
+    },
+    "Ajouter" : {
+      "comment" : "Bouton de la carte d'un type de repas vide.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter"
+          }
+        }
+      }
+    },
+    "Ajouter au déjeuner" : {
+      "comment" : "Bouton : ajoute l'aliment au repas en cours.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to lunch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter au déjeuner"
+          }
+        }
+      }
+    },
+    "Ajouter au dîner" : {
+      "comment" : "Bouton : ajoute l'aliment au repas en cours.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to dinner"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter au dîner"
+          }
+        }
+      }
+    },
+    "Ajouter au petit-déjeuner" : {
+      "comment" : "Bouton : ajoute l'aliment au repas en cours.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to breakfast"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter au petit-déjeuner"
+          }
+        }
+      }
+    },
+    "Ajouter un aliment" : {
+      "comment" : "Éditeur de repas : ouvre la recherche ; titre de la recherche.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a food"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un aliment"
+          }
+        }
+      }
+    },
+    "Ajouter un repas" : {
+      "comment" : "Bouton + de l'écran Repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a meal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un repas"
+          }
+        }
+      }
+    },
+    "Ajouter à la collation" : {
+      "comment" : "Bouton : ajoute l'aliment au repas en cours.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to snack"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à la collation"
+          }
+        }
+      }
+    },
+    "Aliment personnalisé · visible par toi seul" : {
+      "comment" : "Fiche : source d'un aliment personnalisé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom food · visible only to you"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aliment personnalisé · visible par toi seul"
+          }
+        }
+      }
+    },
+    "Aliments" : {
+      "comment" : "Titre de la liste des aliments d'un repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foods"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aliments"
+          }
+        }
+      }
+    },
+    "Annuler" : {
+      "comment" : "Alerte de suppression d'un repas : annule la suppression.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
+    },
     "Année de naissance et sexe, pour le calcul seulement" : {
       "localizations" : {
         "en" : {
@@ -110,6 +536,40 @@
         }
       }
     },
+    "Arachides" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peanuts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arachides"
+          }
+        }
+      }
+    },
+    "Aucun aliment masqué pour « %@ » avec ton profil." : {
+      "comment" : "Recherche : aucun aliment incompatible pour ce texte.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No food hidden for “%@” with your profile."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun aliment masqué pour « %@ » avec ton profil."
+          }
+        }
+      }
+    },
     "Aujourd'hui" : {
       "localizations" : {
         "en" : {
@@ -122,6 +582,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd'hui"
+          }
+        }
+      }
+    },
+    "Base CIQUAL 2025 · aliment générique" : {
+      "comment" : "Fiche : source d'un aliment de base (Figma).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CIQUAL 2025 database · generic food"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base CIQUAL 2025 · aliment générique"
           }
         }
       }
@@ -223,6 +700,23 @@
         }
       }
     },
+    "Certification non connue" : {
+      "comment" : "Avis (RG21) : viande dont la certification halal ou casher n'est pas connue.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certification unknown"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certification non connue"
+          }
+        }
+      }
+    },
     "Cet email est déjà utilisé" : {
       "comment" : "Erreur sous le champ email de l'inscription (409), sans point final.",
       "localizations" : {
@@ -269,6 +763,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette action n'est pas possible pour le moment."
+          }
+        }
+      }
+    },
+    "Collation" : {
+      "comment" : "Type de repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snack"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collation"
           }
         }
       }
@@ -370,6 +881,40 @@
         }
       }
     },
+    "Contient de l'alcool" : {
+      "comment" : "Avis : l'aliment contient de l'alcool.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contains alcohol"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contient de l'alcool"
+          }
+        }
+      }
+    },
+    "Continuer la saisie" : {
+      "comment" : "Éditeur d'un repas : garde le brouillon ouvert après « Fermer ».",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Editing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer la saisie"
+          }
+        }
+      }
+    },
     "Continuer sans, je fixerai mon objectif" : {
       "localizations" : {
         "en" : {
@@ -382,6 +927,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer sans, je fixerai mon objectif"
+          }
+        }
+      }
+    },
+    "Crustacés" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crustaceans"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crustacés"
           }
         }
       }
@@ -418,6 +980,23 @@
         }
       }
     },
+    "Céleri" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celery"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Céleri"
+          }
+        }
+      }
+    },
     "Document" : {
       "localizations" : {
         "en" : {
@@ -430,6 +1009,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Document"
+          }
+        }
+      }
+    },
+    "Déjeuner" : {
+      "comment" : "Type de repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjeuner"
+          }
+        }
+      }
+    },
+    "Dîner" : {
+      "comment" : "Type de repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinner"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dîner"
           }
         }
       }
@@ -467,6 +1080,57 @@
         }
       }
     },
+    "Enregistrer" : {
+      "comment" : "Bouton : enregistre le repas ou la quantité.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
+        }
+      }
+    },
+    "Entre 1 et 5 000 g." : {
+      "comment" : "Erreur de quantité d'un aliment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between 1 and 5,000 g."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre 1 et 5 000 g."
+          }
+        }
+      }
+    },
+    "Fermer" : {
+      "comment" : "Ferme la feuille.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        }
+      }
+    },
     "Fin du compte" : {
       "localizations" : {
         "en" : {
@@ -496,6 +1160,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Format attendu : nom@domaine.fr"
+          }
+        }
+      }
+    },
+    "Fruits à coque" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tree nuts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fruits à coque"
+          }
+        }
+      }
+    },
+    "Glucides" : {
+      "comment" : "Macronutriment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carbs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glucides"
+          }
+        }
+      }
+    },
+    "Glucides %@ g" : {
+      "comment" : "Macronutriment, en grammes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carbs %@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glucides %@ g"
+          }
+        }
+      }
+    },
+    "Gluten" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gluten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gluten"
+          }
+        }
+      }
+    },
+    "Grammes" : {
+      "comment" : "Champ de la quantité en grammes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grams"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grammes"
           }
         }
       }
@@ -634,6 +1383,23 @@
         }
       }
     },
+    "Informations indicatives pour un aliment générique. Vérifie toujours la liste des ingrédients du produit." : {
+      "comment" : "Avertissement RG51 de la recherche d'aliments.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indicative information for a generic food. Always check the product's ingredient list."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informations indicatives pour un aliment générique. Vérifie toujours la liste des ingrédients du produit."
+          }
+        }
+      }
+    },
     "J'accepte" : {
       "localizations" : {
         "en" : {
@@ -698,6 +1464,40 @@
         }
       }
     },
+    "Jour précédent" : {
+      "comment" : "Barre du jour de l'écran Repas (VoiceOver).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour précédent"
+          }
+        }
+      }
+    },
+    "Jour suivant" : {
+      "comment" : "Barre du jour de l'écran Repas (VoiceOver).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour suivant"
+          }
+        }
+      }
+    },
     "L'inscription est réservée aux personnes de 18 ans ou plus. Ton compte est personnel. Un compte peut être bloqué ou suspendu en cas d'usage abusif." : {
       "localizations" : {
         "en" : {
@@ -710,6 +1510,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'inscription est réservée aux personnes de 18 ans ou plus. Ton compte est personnel. Un compte peut être bloqué ou suspendu en cas d'usage abusif."
+          }
+        }
+      }
+    },
+    "La recherche compte 100 caractères au plus." : {
+      "comment" : "Recherche : le texte est trop long.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A search has 100 characters at most."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche compte 100 caractères au plus."
+          }
+        }
+      }
+    },
+    "Lait" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lait"
           }
         }
       }
@@ -764,6 +1598,125 @@
         }
       }
     },
+    "Lipides" : {
+      "comment" : "Macronutriment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lipides"
+          }
+        }
+      }
+    },
+    "Lipides %@ g" : {
+      "comment" : "Macronutriment, en grammes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fat %@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lipides %@ g"
+          }
+        }
+      }
+    },
+    "Lupin" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lupin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lupin"
+          }
+        }
+      }
+    },
+    "Mes aliments" : {
+      "comment" : "Pastille de la recherche : seulement les aliments personnalisés.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My foods"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes aliments"
+          }
+        }
+      }
+    },
+    "Modifier" : {
+      "comment" : "Menu d'un repas : ouvre l'éditeur prérempli.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier"
+          }
+        }
+      }
+    },
+    "Moins" : {
+      "comment" : "Bouton − de la quantité (VoiceOver).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins"
+          }
+        }
+      }
+    },
+    "Mollusques" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molluscs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mollusques"
+          }
+        }
+      }
+    },
     "Mot de passe" : {
       "localizations" : {
         "en" : {
@@ -797,6 +1750,23 @@
         }
       }
     },
+    "Moutarde" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mustard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moutarde"
+          }
+        }
+      }
+    },
     "Nom" : {
       "localizations" : {
         "en" : {
@@ -809,6 +1779,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "comment" : "Bouton du clavier : ferme le clavier.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -877,6 +1864,40 @@
         }
       }
     },
+    "Petit-déjeuner" : {
+      "comment" : "Type de repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breakfast"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit-déjeuner"
+          }
+        }
+      }
+    },
+    "Plus" : {
+      "comment" : "Bouton + de la quantité (VoiceOver).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus"
+          }
+        }
+      }
+    },
     "Plus de 300 aliments de la base CIQUAL, tes favoris, et une estimation par photo." : {
       "localizations" : {
         "en" : {
@@ -909,6 +1930,23 @@
         }
       }
     },
+    "Poisson" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poisson"
+          }
+        }
+      }
+    },
     "Politique de confidentialité" : {
       "localizations" : {
         "en" : {
@@ -921,6 +1959,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Politique de confidentialité"
+          }
+        }
+      }
+    },
+    "Porc · ton régime casher" : {
+      "comment" : "Badge : l'aliment contient du porc, le profil est casher.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pork · your kosher diet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porc · ton régime casher"
+          }
+        }
+      }
+    },
+    "Porc · ton régime halal" : {
+      "comment" : "Badge : l'aliment contient du porc, le profil est halal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pork · your halal diet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porc · ton régime halal"
+          }
+        }
+      }
+    },
+    "Porc · ton régime sans porc" : {
+      "comment" : "Badge : l'aliment contient du porc, le profil est sans porc.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pork · your no-pork diet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porc · ton régime sans porc"
+          }
+        }
+      }
+    },
+    "Pour %@ g" : {
+      "comment" : "Valeurs pour la quantité choisie.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For %@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour %@ g"
+          }
+        }
+      }
+    },
+    "Pour 100 g" : {
+      "comment" : "Résultat de recherche : valeurs pour 100 g.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per 100 g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour 100 g"
           }
         }
       }
@@ -941,6 +2064,57 @@
         }
       }
     },
+    "Produit animal · ton régime végan" : {
+      "comment" : "Badge : l'aliment contient un produit animal, le profil est végan.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animal product · your vegan diet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produit animal · ton régime végan"
+          }
+        }
+      }
+    },
+    "Protéines" : {
+      "comment" : "Macronutriment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protéines"
+          }
+        }
+      }
+    },
+    "Protéines %@ g" : {
+      "comment" : "Macronutriment, en grammes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein %@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protéines %@ g"
+          }
+        }
+      }
+    },
     "Prénom" : {
       "localizations" : {
         "en" : {
@@ -953,6 +2127,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prénom"
+          }
+        }
+      }
+    },
+    "Quand" : {
+      "comment" : "Jour du repas dans l'éditeur.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand"
+          }
+        }
+      }
+    },
+    "Quantité" : {
+      "comment" : "Quantité d'un aliment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantité"
           }
         }
       }
@@ -1022,6 +2230,23 @@
         }
       }
     },
+    "Retirer du repas" : {
+      "comment" : "Retire l'aliment du brouillon du repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from meal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer du repas"
+          }
+        }
+      }
+    },
     "Rien n'est vendu ni partagé. Sans ton nom, tes données comptent dans des statistiques globales, par groupes d'au moins 5 personnes." : {
       "localizations" : {
         "en" : {
@@ -1054,6 +2279,23 @@
         }
       }
     },
+    "Rien pour l'instant" : {
+      "comment" : "Carte d'un type de repas vide.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien pour l'instant"
+          }
+        }
+      }
+    },
     "Réessayer" : {
       "localizations" : {
         "en" : {
@@ -1082,6 +2324,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Régimes et allergènes"
+          }
+        }
+      }
+    },
+    "Saisie" : {
+      "comment" : "Fiche : choix de la saisie de la quantité (grammes ou unités).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie"
           }
         }
       }
@@ -1151,6 +2410,91 @@
         }
       }
     },
+    "Soja" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soja"
+          }
+        }
+      }
+    },
+    "Sulfites" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulphites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulfites"
+          }
+        }
+      }
+    },
+    "Supprimer" : {
+      "comment" : "Alerte de suppression d'un repas : confirme la suppression (bouton destructif, décision D2).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        }
+      }
+    },
+    "Supprimer ce repas ?" : {
+      "comment" : "Titre de la confirmation de suppression d'un repas (US16).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this meal?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer ce repas ?"
+          }
+        }
+      }
+    },
+    "Supprimer le repas" : {
+      "comment" : "Menu d'un repas : demande la suppression du repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete meal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le repas"
+          }
+        }
+      }
+    },
     "Séances importées de Santé, si tu l'autorises" : {
       "localizations" : {
         "en" : {
@@ -1167,6 +2511,23 @@
         }
       }
     },
+    "Sésame" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesame"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sésame"
+          }
+        }
+      }
+    },
     "Taille, poids, niveau d'activité et orientation" : {
       "localizations" : {
         "en" : {
@@ -1179,6 +2540,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taille, poids, niveau d'activité et orientation"
+          }
+        }
+      }
+    },
+    "Tape au moins 2 caractères." : {
+      "comment" : "Recherche : le texte est trop court.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type at least 2 characters."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tape au moins 2 caractères."
           }
         }
       }
@@ -1345,6 +2723,40 @@
         }
       }
     },
+    "Total du repas" : {
+      "comment" : "Carte des totaux de l'éditeur.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meal total"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total du repas"
+          }
+        }
+      }
+    },
+    "Tous" : {
+      "comment" : "Pastille de la recherche : tous les aliments.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous"
+          }
+        }
+      }
+    },
     "Trop de tentatives. Réessaie plus tard." : {
       "comment" : "Erreur 429 : trop de requêtes en peu de temps.",
       "localizations" : {
@@ -1395,6 +2807,23 @@
         }
       }
     },
+    "Un aliment de ce repas a été archivé : il ne s'ajoute plus. Retire-le pour enregistrer." : {
+      "comment" : "Erreur 409 : un aliment du repas est archivé (RG22) et ne peut plus être ajouté.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A food in this meal has been archived and can't be added anymore. Remove it to save."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aliment de ce repas a été archivé : il ne s'ajoute plus. Retire-le pour enregistrer."
+          }
+        }
+      }
+    },
     "Un objectif à ta mesure" : {
       "localizations" : {
         "en" : {
@@ -1427,6 +2856,40 @@
         }
       }
     },
+    "Unité" : {
+      "comment" : "Fiche : choix de l'unité de l'aliment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unité"
+          }
+        }
+      }
+    },
+    "Unités" : {
+      "comment" : "Fiche : saisie de la quantité en unités de l'aliment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unités"
+          }
+        }
+      }
+    },
     "Version du 6 décembre 2026." : {
       "localizations" : {
         "en" : {
@@ -1439,6 +2902,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version du 6 décembre 2026."
+          }
+        }
+      }
+    },
+    "Viande ou poisson · ton régime végétarien" : {
+      "comment" : "Badge : l'aliment n'est pas végétarien, le profil l'est.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meat or fish · your vegetarian diet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viande ou poisson · ton régime végétarien"
           }
         }
       }
@@ -1491,6 +2971,40 @@
         }
       }
     },
+    "kcal" : {
+      "comment" : "Unité d'énergie.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        }
+      }
+    },
+    "soit %@ g" : {
+      "comment" : "Grammes d'une quantité saisie en unités.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "that is %@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "soit %@ g"
+          }
+        }
+      }
+    },
     "zak@exemple.fr" : {
       "localizations" : {
         "en" : {
@@ -1537,6 +3051,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étape %lld sur %lld"
+          }
+        }
+      }
+    },
+    "Étiquettes non vérifiées" : {
+      "comment" : "Avis (RG21) : les étiquettes de l'aliment ne sont pas vérifiées.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labels not verified"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquettes non vérifiées"
+          }
+        }
+      }
+    },
+    "Œufs" : {
+      "comment" : "Allergène, libellé court d'une puce.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eggs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Œufs"
           }
         }
       }

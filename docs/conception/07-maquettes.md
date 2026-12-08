@@ -67,6 +67,20 @@ Ce document relie chaque cas d'utilisation (voir `01-analyse-fonctionnelle.md`) 
 
 **Mode sombre :** Dashboard, Meals, Food detail, Activities et Goals and settings existent en sombre. Les autres écrans utilisent les mêmes variables et passent en sombre sans retouche.
 
+### Écarts décidés le 07/12 (écran Repas)
+
+Ces écarts viennent des décisions de Slimane du 07/12, complétées le 08/12. L'app les suit. Figma n'est pas encore corrigé.
+
+- **Pas d'heure de repas (Q1).** L'API ne garde que le jour. Une carte affiche « Petit-déjeuner · 427 kcal ». L'éditeur affiche « Quand : Aujourd'hui ».
+- **Recherche (Q5) :**
+  - deux pastilles seulement : « Tous » et « Mes aliments ». Pas de « Récents » ni de « Base CIQUAL » ;
+  - un résultat affiche « Pour 100 g », sans unité ;
+  - l'app compte les aliments masqués par un 2e appel à l'API, et affiche ce nombre ;
+  - l'interrupteur des incompatibles est placé au-dessus des résultats.
+- **Puces de la fiche aliment :** pas de puce « Végétarien ». Seuls s'affichent les allergènes, les conflits avec le profil et les avis.
+- **Menu d'un repas :** seulement « Modifier » et « Supprimer le repas ». « Enregistrer comme favori » arrive le 08/12.
+- **Unités :** l'unité se choisit dans un menu, et non par un libellé fixe comme « Tranche (32 g) ».
+
 ## 3. Back-office web
 
 | Cas d'utilisation | Priorité | Écrans |

@@ -59,6 +59,8 @@ enum AppError: Error, Equatable, Sendable {
 enum ConflictReason: Equatable, Sendable {
     case emailTaken
     case healthConsentAlreadyActive
+    // POST ou PUT d'un repas : un aliment de la liste est archivé (RG22).
+    case archivedFood
     case other
 
     var message: LocalizedStringResource {
@@ -67,6 +69,8 @@ enum ConflictReason: Equatable, Sendable {
             LocalizedStringResource("Cet email est déjà utilisé", comment: "Erreur sous le champ email de l'inscription (409), sans point final.")
         case .healthConsentAlreadyActive:
             LocalizedStringResource("Ton consentement santé est déjà enregistré.", comment: "Erreur 409 : un consentement santé est déjà actif.")
+        case .archivedFood:
+            LocalizedStringResource("Un aliment de ce repas a été archivé : il ne s'ajoute plus. Retire-le pour enregistrer.", comment: "Erreur 409 : un aliment du repas est archivé (RG22) et ne peut plus être ajouté.")
         case .other:
             LocalizedStringResource("Cette action n'est pas possible pour le moment.", comment: "Erreur 409 générique : l'état du compte ne permet pas l'action.")
         }

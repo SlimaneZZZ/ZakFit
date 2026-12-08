@@ -55,7 +55,7 @@ struct RootView: View {
                 Color.bgGrouped.ignoresSafeArea()
             }
         case .signedIn:
-            MainTabView(session: session)
+            MainTabView(environment: environment)
         }
     }
 }

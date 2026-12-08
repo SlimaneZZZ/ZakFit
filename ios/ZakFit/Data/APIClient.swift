@@ -41,7 +41,7 @@ struct APIClient: Sendable {
     }
 
     func perform(_ request: APIRequest) async throws -> Data {
-        var urlRequest = URLRequest(url: baseURL.appending(path: request.path))
+        var urlRequest = URLRequest(url: try url(for: request))
         urlRequest.httpMethod = request.method.rawValue
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
 
@@ -89,6 +89,26 @@ struct APIClient: Sendable {
         throw error
     }
 
+    // Chemin et paramètres réunis par URLComponents. Chaque nom et chaque valeur sont encodés à part :
+    // « + », « & » ou « = » dans un texte cherché restent du texte, et les accents passent en UTF-8.
+    func url(for request: APIRequest) throws -> URL {
+        let url = baseURL.appending(path: request.path)
+        guard !request.query.isEmpty else { return url }
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { throw AppError.server }
+        components.percentEncodedQueryItems = request.query.map { item in
+            URLQueryItem(name: Self.encodeQueryComponent(item.name), value: item.value.map(Self.encodeQueryComponent))
+        }
+        guard let result = components.url else { throw AppError.server }
+        return result
+    }
+
+    // Seuls les caractères non réservés (RFC 3986) restent tels quels.
+    private static let queryAllowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+
+    private static func encodeQueryComponent(_ text: String) -> String {
+        text.addingPercentEncoding(withAllowedCharacters: queryAllowed) ?? ""
+    }
+
     // Correspondance statut → AppError. Le 401 et le 403 changent de sens selon la route (contrat du socle).
     static func error(forStatus status: Int, data: Data, request: APIRequest) -> AppError {
         let reason = try? JSONDecoder().decode(ErrorResponse.self, from: data).reason
@@ -117,6 +137,10 @@ struct APIClient: Sendable {
     static func forbiddenError(reason: String?, request: APIRequest) -> AppError {
         switch request.forbiddenMeaning {
         case .actionDenied:
+            // AccountStatusMiddleware passe avant la route : un compte bloqué reçoit son 403 ici aussi, et la session prend fin.
+            if let reason, reason.hasPrefix(accountRestrictionPrefix) {
+                return .forbidden(reason: reason)
+            }
             return .actionDenied
         case .unexpected:
             return .server
