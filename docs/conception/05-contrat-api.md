@@ -391,7 +391,7 @@ Le reste passe par Fluent. Ces requêtes sont des agrégats que Fluent exprime m
 | Âge des répartitions | Année en cours UTC moins l'année de naissance | Choix accepté par Slimane le 04/12 : l'administrateur n'a pas de fuseau |
 | Export CSV | RFC 4180 (guillemets, guillemets doublés), lignes terminées par CRLF ; apostrophe devant une cellule qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot | Décision de Slimane du 04/12 (tabulation et retour chariot ajoutés d'après l'OWASP). L'exemple YAML de l'OpenAPI montre des LF |
 
-## 6. Table de correspondance des séances de Santé (proposition)
+## 6. Table de correspondance des séances de Santé (validée le 08/12)
 
 RG33 demande une table fixe dans l'API, qui associe un type de séance de Santé (`HKWorkoutActivityType`) à un code du Compendium du référentiel. **Proposition, à valider par Slimane** :
 
@@ -420,6 +420,7 @@ Tout autre type est écarté et compté dans `skippedUnmapped`.
 
 ## 7. Points à valider et limites
 
-- **Table de Santé** : la correspondance de la section 6 est une proposition, à valider par Slimane. Elle ramène la course, le vélo et la marche à une seule intensité, et écarte des types fréquents (`coreTraining`, `flexibility`, `stairClimbing`, `mixedCardio`) ; choisir l'intensité d'après la vitesse moyenne reste possible.
+- **Table de Santé** : la correspondance de la section 6 a été validée telle quelle par Slimane le 08/12. Elle ramène la course, le vélo et la marche à une seule intensité, et écarte des types fréquents (`coreTraining`, `flexibility`, `stairClimbing`, `mixedCardio`) ; choisir l'intensité d'après la vitesse moyenne reste possible.
+- **Taille des lots d'import** : les 3 routes d'import de Santé acceptent un corps de 256 Ko au plus (`HealthImportBody.maxSize`). La limite par défaut de Vapor, 16 Ko, refusait en 413 un lot d'environ 100 séances, bien en dessous des 500 permis (relecture du 08/12, décision de Slimane).
 - **Statistique « objectif calorique atteint »** : tranché le 30/11 par Slimane. Un jour compte comme atteint quand le consommé est compris entre 90 et 110 % de la cible du jour, bornes incluses (par exemple de 2 196 à 2 684 kcal pour 2 440). La même règle sert à l'historique de l'app (« jours dans l'objectif »).
 - **Limite de RG47** : les répartitions sont calculées sur les comptes au consentement actif, à l'instant de la requête. Avec peu de comptes, un administrateur qui compare deux appels, avant et après le consentement d'une personne qu'il voit dans la liste, peut déduire sa tranche d'âge, son sexe et son orientation (attaque par différence). Le masquage ne l'empêche pas. Parade possible : calculer les répartitions sur un instantané hebdomadaire.

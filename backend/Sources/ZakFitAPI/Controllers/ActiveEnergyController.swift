@@ -7,7 +7,7 @@ struct ActiveEnergyController: RouteCollection {
     func boot(routes: any RoutesBuilder) throws {
         let days = routes.grouped("active-energy-days")
         days.get(use: index)
-        days.post("import", use: importDays)
+        days.on(.POST, "import", body: .collect(maxSize: HealthImportBody.maxSize), use: importDays)
     }
 
     // MARK: - Fonctions appios seules

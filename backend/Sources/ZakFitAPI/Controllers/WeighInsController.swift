@@ -8,7 +8,7 @@ struct WeighInsController: RouteCollection {
         let weighIns = routes.grouped("weigh-ins")
         weighIns.get(use: index)
         weighIns.post(use: create)
-        weighIns.post("import", use: importWeighIns)
+        weighIns.on(.POST, "import", body: .collect(maxSize: HealthImportBody.maxSize), use: importWeighIns)
         weighIns.delete(":weighInID", use: delete)
     }
 

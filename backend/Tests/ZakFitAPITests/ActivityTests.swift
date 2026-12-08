@@ -539,6 +539,47 @@ extension ZakFitAPITests {
         }
     }
 
+    @Test("Lots de 500 séances et de 500 pesées acceptés par un vrai serveur, sans 413 (relecture lot C, C1)")
+    func healthImportFullBatchBodySize() async throws {
+        try await withAuthApp { app in
+            let user = try await makeUser(app, email: "import-batch@example.com")
+            let t = try token(app, for: user)
+            try await grantConsent(app, token: t)
+            // Golf n'a pas d'équivalent : chaque séance est écartée sans écrire en base, le lot reste valide.
+            let workouts = (0..<500).map { i in
+                #"{"healthUUID":"\#(UUID())","healthWorkoutType":"golf","performedAt":"2026-11-25T07:00:00Z","durationMin":\#(30 + i % 60),"kcal":250.5}"#
+            }
+            let workoutBody = #"{"workouts":[\#(workouts.joined(separator: ","))]}"#
+            let weighIns = (0..<500).map { i in
+                let day = LocalDate("2026-11-30")!.adding(days: -i)
+                return #"{"healthUUID":"\#(UUID())","weighedOn":"\#(day)","weightKg":72.4}"#
+            }
+            let weighInBody = #"{"weighIns":[\#(weighIns.joined(separator: ","))]}"#
+            // La limite par défaut de Vapor (16 Ko) aurait refusé ces deux corps.
+            #expect(workoutBody.utf8.count > 16_384 && weighInBody.utf8.count > 16_384)
+
+            let tester = try app.testing(method: .running(port: 0))
+            func post(_ path: String, _ body: String) async throws -> (HTTPStatus, String) {
+                var outcome: (HTTPStatus, String) = (.internalServerError, "")
+                try await tester.test(.POST, path, beforeRequest: { req in
+                    req.headers.contentType = .json
+                    req.body = ByteBuffer(string: body)
+                    req.headers.bearerAuthorization = .init(token: t)
+                }, afterResponse: { res in
+                    outcome = (res.status, res.body.string)
+                })
+                return outcome
+            }
+            let (workoutStatus, workoutResponse) = try await post("appios/activities/import", workoutBody)
+            #expect(workoutStatus == .ok, "\(workoutResponse)")
+            #expect(workoutResponse.contains(#""received":500"#) && workoutResponse.contains(#""skippedUnmapped":500"#), "\(workoutResponse)")
+
+            let (weighInStatus, weighInResponse) = try await post("appios/weigh-ins/import", weighInBody)
+            #expect(weighInStatus == .ok, "\(weighInResponse)")
+            #expect(weighInResponse.contains(#""received":500"#), "\(weighInResponse)")
+        }
+    }
+
     @Test("Deux imports simultanés du même lot : chaque séance n'est importée qu'une fois, sans erreur 500")
     func activityConcurrentImports() async throws {
         try await withAuthApp { app in

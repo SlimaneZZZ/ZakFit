@@ -9,7 +9,7 @@ struct ActivitiesController: RouteCollection {
         activities.get(use: index)
         activities.post(use: create)
         activities.post("estimate", use: estimate)
-        activities.post("import", use: importWorkouts)
+        activities.on(.POST, "import", body: .collect(maxSize: HealthImportBody.maxSize), use: importWorkouts)
         activities.get(":activityID", use: show)
         activities.patch(":activityID", use: update)
         activities.delete(":activityID", use: delete)
