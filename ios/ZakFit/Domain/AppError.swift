@@ -61,6 +61,11 @@ enum ConflictReason: Equatable, Sendable {
     case healthConsentAlreadyActive
     // POST ou PUT d'un repas : un aliment de la liste est archivé (RG22).
     case archivedFood
+    // POST ou PATCH d'un favori : l'utilisateur a déjà un favori de ce nom (RG27). Sens par défaut de ces routes.
+    case favoriteNameTaken
+    // POST ou PATCH d'un favori : une ligne porte un aliment archivé depuis l'affichage (RG22).
+    // Seul le texte de l'API le distingue du nom pris : voir APIClient.conflictReason.
+    case favoriteArchivedFood
     case other
 
     var message: LocalizedStringResource {
@@ -71,6 +76,10 @@ enum ConflictReason: Equatable, Sendable {
             LocalizedStringResource("Ton consentement santé est déjà enregistré.", comment: "Erreur 409 : un consentement santé est déjà actif.")
         case .archivedFood:
             LocalizedStringResource("Un aliment de ce repas a été archivé : il ne s'ajoute plus. Retire-le pour enregistrer.", comment: "Erreur 409 : un aliment du repas est archivé (RG22) et ne peut plus être ajouté.")
+        case .favoriteNameTaken:
+            LocalizedStringResource("Tu as déjà un favori de ce nom.", comment: "Erreur 409 : le nom du favori est déjà pris (RG27).")
+        case .favoriteArchivedFood:
+            LocalizedStringResource("Un aliment de ce repas a été archivé entre-temps : il ne peut plus entrer dans un favori. Annule, tire l'écran Repas vers le bas pour le mettre à jour, puis enregistre de nouveau le favori.", comment: "Erreur 409 d'un favori : un aliment du repas a été archivé depuis l'affichage de la journée (RG22). Dit quoi faire : recharger la journée, puis réessayer.")
         case .other:
             LocalizedStringResource("Cette action n'est pas possible pour le moment.", comment: "Erreur 409 générique : l'état du compte ne permet pas l'action.")
         }

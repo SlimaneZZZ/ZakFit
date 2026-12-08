@@ -122,7 +122,7 @@ struct APIClient: Sendable {
         case 404:
             return .notFound
         case 409:
-            return .conflict(reason: request.conflictReason)
+            return .conflict(reason: conflictReason(reason: reason, request: request))
         case 429:
             return .tooManyRequests
         default:
@@ -152,6 +152,22 @@ struct APIClient: Sendable {
             }
             return .forbidden(reason: accountReason)
         }
+    }
+
+    // Le 409 d'un favori (POST, PATCH) a deux causes, et l'API n'envoie aucun code : FavoriteMealsError.takenName
+    // (« Tu as déjà un favori de ce nom. ») et LinesError.archivedFood, levé par NutritionLines.resolve
+    // (« L'aliment « <nom> » est archivé : il ne s'ajoute plus à un repas ni à un favori. »).
+    // Lecture étroite, comme forbiddenError : seul ce texte exact (début et fin, nom entre les deux) donne
+    // `.favoriteArchivedFood`. Tout autre 409, texte absent ou différent, garde le sens de la route.
+    static let archivedFoodReasonPrefix = "L'aliment « "
+    static let archivedFoodReasonSuffix = " » est archivé : il ne s'ajoute plus à un repas ni à un favori."
+
+    static func conflictReason(reason: String?, request: APIRequest) -> ConflictReason {
+        if request.conflictReason == .favoriteNameTaken, let reason,
+           reason.hasPrefix(archivedFoodReasonPrefix), reason.hasSuffix(archivedFoodReasonSuffix) {
+            return .favoriteArchivedFood
+        }
+        return request.conflictReason
     }
 
     // Un 401 ou un 403 « compte bloqué ou suspendu » sur une route protégée efface le jeton, sauf s'il a changé depuis l'envoi :

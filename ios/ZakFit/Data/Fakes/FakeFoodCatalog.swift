@@ -21,6 +21,18 @@ enum FakeFoodCatalog {
         allergen("f6ddc92d-e05a-5dbf-b8f5-2024eb30a660", "mollusques", "Mollusques", "Molluscs"),
     ]
 
+    // Quelques groupes de CIQUAL (codes et noms de la base), pour le formulaire d'aliment personnalisé.
+    static let foodGroups: [FoodGroup] = [
+        FoodGroup(id: UUID(uuidString: "6a000000-0000-4000-8000-000000000001")!, ciqualGroupCode: "01",
+                  name: LocalizedName(fr: "entrées et plats composés", en: "starters and dishes")),
+        FoodGroup(id: UUID(uuidString: "6a000000-0000-4000-8000-000000000002")!, ciqualGroupCode: "02",
+                  name: LocalizedName(fr: "fruits, légumes, légumineuses et oléagineux", en: "fruits, vegetables, legumes and nuts")),
+        FoodGroup(id: UUID(uuidString: "6a000000-0000-4000-8000-000000000003")!, ciqualGroupCode: "03",
+                  name: LocalizedName(fr: "produits céréaliers", en: "cereal products")),
+        FoodGroup(id: UUID(uuidString: "6a000000-0000-4000-8000-000000000004")!, ciqualGroupCode: "04",
+                  name: LocalizedName(fr: "viandes, œufs, poissons et assimilés", en: "meat, egg and fish")),
+    ]
+
     static let oatFlakes = food(
         "32140", "Flocons d'avoine", "Oat flakes", kcal: "369", protein: "11.4", carbs: "57.7", fat: "7.82",
         fiber: "11.2", allergens: ["gluten"],

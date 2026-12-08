@@ -10,6 +10,7 @@ struct AppEnvironment: Sendable {
     let foodRepository: any FoodRepository
     let mealRepository: any MealRepository
     let dayRepository: any DayRepository
+    let favoriteMealRepository: any FavoriteMealRepository
     let clock: any Clock
     let session: SessionStore
 
@@ -22,6 +23,7 @@ struct AppEnvironment: Sendable {
         foodRepository: any FoodRepository,
         mealRepository: any MealRepository,
         dayRepository: any DayRepository,
+        favoriteMealRepository: any FavoriteMealRepository,
         clock: any Clock,
         sessionState: SessionState = .launching,
         onTokenSaved: @escaping @MainActor () -> Void = {}
@@ -33,6 +35,7 @@ struct AppEnvironment: Sendable {
         self.foodRepository = foodRepository
         self.mealRepository = mealRepository
         self.dayRepository = dayRepository
+        self.favoriteMealRepository = favoriteMealRepository
         self.clock = clock
         self.session = SessionStore(
             tokenStore: tokenStore,
@@ -59,6 +62,7 @@ struct AppEnvironment: Sendable {
             foodRepository: APIFoodRepository(client: client),
             mealRepository: APIMealRepository(client: client),
             dayRepository: APIDayRepository(client: client),
+            favoriteMealRepository: APIFavoriteMealRepository(client: client),
             clock: SystemClock(),
             onTokenSaved: { FirstLaunchTokenPurge.markDone(defaults: .standard) }
         )
@@ -88,6 +92,7 @@ struct AppEnvironment: Sendable {
             foodRepository: FakeFoodRepository(),
             mealRepository: meals,
             dayRepository: meals,
+            favoriteMealRepository: FakeFavoriteMealRepository(),
             clock: clock,
             sessionState: sessionState
         )

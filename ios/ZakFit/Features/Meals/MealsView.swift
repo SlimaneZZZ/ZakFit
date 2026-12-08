@@ -2,12 +2,20 @@ import SwiftUI
 
 // Écran Repas (Figma Meals 23:123, sombre 32:123) : barre du jour, une carte par repas, dans l'ordre de la journée.
 // Pas d'heure de repas (décision Q1) : l'API ne garde que le jour. Menu d'un repas (Meal actions 40:1373) :
-// « Modifier » et « Supprimer le repas » ; « Enregistrer comme favori » viendra le 08/12.
+// « Modifier », « Enregistrer comme favori » (nom prérempli, décision Q10) et « Supprimer le repas ».
+// Le « + » ouvre un menu : « Nouveau repas » ou « Partir d'un favori » (décision Q4).
 struct MealsView: View {
     @State private var viewModel: MealsViewModel
     @State private var editor: MealEditorViewModel?
     // Repas dont la suppression attend la confirmation (US16).
     @State private var pendingDeletion: Meal?
+    // « Partir d'un favori » : la feuille des favoris, puis l'éditeur choisi, ouvert une fois la feuille fermée.
+    @State private var favorites: FavoriteMealsViewModel?
+    @State private var chosenFavoriteEditor: MealEditorViewModel?
+    // « Enregistrer comme favori » : alerte du nom, puis confirmation discrète.
+    @State private var favoriteNameEditor: FavoriteNameEditor?
+    @State private var showsFavoriteNameAlert = false
+    @State private var savedFavoriteName: String?
 
     init(viewModel: MealsViewModel) {
         self.viewModel = viewModel
@@ -29,9 +37,24 @@ struct MealsView: View {
             .navigationTitle("Repas")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Ajouter un repas", systemImage: "plus") {
-                        editor = viewModel.makeEditor()
+                    Menu {
+                        Button("Nouveau repas", systemImage: "square.and.pencil") {
+                            savedFavoriteName = nil
+                            editor = viewModel.makeEditor()
+                        }
+                        .accessibilityIdentifier("meals.add.new")
+                        Button("Partir d'un favori", systemImage: "star") {
+                            savedFavoriteName = nil
+                            // Un éditeur resté d'une feuille précédente ne doit pas s'ouvrir à la fermeture de celle-ci.
+                            chosenFavoriteEditor = nil
+                            favorites = viewModel.makeFavorites()
+                        }
+                        .accessibilityIdentifier("meals.add.favorite")
+                    } label: {
+                        Label("Ajouter un repas", systemImage: "plus")
                     }
+                    // Un menu ne prend le style d'un bouton qu'en style « bouton » : sans lui, le « + » perd son orange.
+                    .menuStyle(.button)
                     .buttonStyle(.glassProminent)
                     .tint(.accentDefault)
                     .accessibilityIdentifier("meals.add")
@@ -45,6 +68,24 @@ struct MealsView: View {
             }
             .sheet(item: $editor) { editor in
                 MealEditorView(viewModel: editor)
+            }
+            // L'éditeur choisi s'ouvre une fois la feuille des favoris fermée (deux feuilles ne se superposent pas).
+            .sheet(item: $favorites, onDismiss: {
+                if let chosen = chosenFavoriteEditor {
+                    chosenFavoriteEditor = nil
+                    editor = chosen
+                }
+            }) { favorites in
+                FavoriteMealsView(viewModel: favorites) { chosen in
+                    chosenFavoriteEditor = chosen
+                }
+            }
+            .favoriteNameAlert(
+                title: Text("Enregistrer comme favori"),
+                editor: $favoriteNameEditor,
+                isPresented: $showsFavoriteNameAlert
+            ) { favorite in
+                savedFavoriteName = favorite.name
             }
             // Alerte centrée (décision D2) : « Annuler » toujours visible, « Supprimer » en rouge.
             .alert(
@@ -87,6 +128,20 @@ struct MealsView: View {
             if let error = viewModel.actionError {
                 ErrorBanner(error: error)
             }
+            if let name = savedFavoriteName {
+                Label {
+                    Text("« \(name) » est dans tes favoris.", comment: "Confirmation : le repas est enregistré comme favori.")
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "star.fill")
+                }
+                .font(AppFont.footnote)
+                .foregroundStyle(.statusSuccessText)
+                .padding(Spacing.sm)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.statusSuccessSoft, in: .rect(cornerRadius: Radius.banner, style: .continuous))
+                .accessibilityIdentifier("meals.favoriteSaved")
+            }
             ForEach(viewModel.displayedSections) { section in
                 if section.meals.isEmpty {
                     EmptyMealCard(mealType: section.mealType) {
@@ -98,6 +153,11 @@ struct MealsView: View {
                             meal: meal,
                             isDeleting: viewModel.deletingMealID == meal.id,
                             onEdit: { editor = viewModel.makeEditor(for: meal) },
+                            onSaveAsFavorite: {
+                                savedFavoriteName = nil
+                                favoriteNameEditor = viewModel.makeFavoriteNameEditor(for: meal)
+                                showsFavoriteNameAlert = true
+                            },
                             onDelete: {
                                 viewModel.clearActionError()
                                 pendingDeletion = meal
@@ -202,6 +262,7 @@ private struct MealCard: View {
     let meal: Meal
     let isDeleting: Bool
     let onEdit: () -> Void
+    let onSaveAsFavorite: () -> Void
     let onDelete: () -> Void
 
     var body: some View {
@@ -228,6 +289,8 @@ private struct MealCard: View {
                     Menu {
                         Button("Modifier", systemImage: "pencil", action: onEdit)
                             .accessibilityIdentifier("meals.action.edit")
+                        Button("Enregistrer comme favori", systemImage: "star", action: onSaveAsFavorite)
+                            .accessibilityIdentifier("meals.action.favorite")
                         Button("Supprimer le repas", systemImage: "trash", role: .destructive, action: onDelete)
                             .accessibilityIdentifier("meals.action.delete")
                     } label: {
@@ -337,6 +400,7 @@ private struct EmptyMealCard: View {
         dayRepository: environment.dayRepository,
         mealRepository: environment.mealRepository,
         foodRepository: environment.foodRepository,
+        favoriteRepository: environment.favoriteMealRepository,
         clock: environment.clock,
         session: environment.session
     ))
@@ -348,6 +412,7 @@ private struct EmptyMealCard: View {
         dayRepository: environment.dayRepository,
         mealRepository: environment.mealRepository,
         foodRepository: environment.foodRepository,
+        favoriteRepository: environment.favoriteMealRepository,
         clock: environment.clock,
         session: environment.session
     ))

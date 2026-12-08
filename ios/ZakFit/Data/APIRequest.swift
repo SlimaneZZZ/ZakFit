@@ -169,6 +169,63 @@ extension APIRequest {
         APIRequest(method: .delete, path: "/appios/meals/\(id.uuidString.lowercased())", access: .authenticated)
     }
 
+    static func foodGroups() -> APIRequest {
+        APIRequest(method: .get, path: "/appios/food-groups", access: .authenticated)
+    }
+
+    // Aliment personnalisé (UC13). 400 : un contrôle RG18 ou RG21 a échoué, avec un `reason` précis.
+    static func createFood(_ body: CreateCustomFoodRequest) -> APIRequest {
+        APIRequest(method: .post, path: "/appios/foods", access: .authenticated, body: body, forbiddenMeaning: .actionDenied)
+    }
+
+    // 200 { id, outcome } : supprimé, ou archivé s'il sert déjà (RG22). 403 métier sur un aliment de base.
+    static func deleteFood(id: UUID) -> APIRequest {
+        APIRequest(
+            method: .delete,
+            path: "/appios/foods/\(id.uuidString.lowercased())",
+            access: .authenticated,
+            forbiddenMeaning: .actionDenied
+        )
+    }
+
+    // Favoris (UC15, UC17) : triés par nom.
+    static func favoriteMeals() -> APIRequest {
+        APIRequest(method: .get, path: "/appios/favorite-meals", access: .authenticated)
+    }
+
+    // Lignes recalculées avec les valeurs actuelles, pour préremplir un repas.
+    static func favoriteMeal(id: UUID) -> APIRequest {
+        APIRequest(method: .get, path: "/appios/favorite-meals/\(id.uuidString.lowercased())", access: .authenticated)
+    }
+
+    // 409 : nom déjà pris. L'autre cause, un aliment archivé depuis l'affichage (les lignes déjà connues comme
+    // archivées sont retirées avant l'envoi), se lit dans le texte : APIClient.conflictReason.
+    static func createFavoriteMeal(_ body: CreateFavoriteMealRequest) -> APIRequest {
+        APIRequest(
+            method: .post,
+            path: "/appios/favorite-meals",
+            access: .authenticated,
+            body: body,
+            conflictReason: .favoriteNameTaken
+        )
+    }
+
+    // 409 : nom déjà pris. L'app n'envoie que le nom : l'aliment archivé ne peut pas répondre ici, mais il serait lu pareil.
+    static func renameFavoriteMeal(id: UUID, _ body: RenameFavoriteMealRequest) -> APIRequest {
+        APIRequest(
+            method: .patch,
+            path: "/appios/favorite-meals/\(id.uuidString.lowercased())",
+            access: .authenticated,
+            body: body,
+            conflictReason: .favoriteNameTaken
+        )
+    }
+
+    // 204 sans corps.
+    static func deleteFavoriteMeal(id: UUID) -> APIRequest {
+        APIRequest(method: .delete, path: "/appios/favorite-meals/\(id.uuidString.lowercased())", access: .authenticated)
+    }
+
     // Jour futur : 400. L'app borne le jour à aujourd'hui dans le fuseau du profil.
     static func historyDay(_ date: LocalDate) -> APIRequest {
         APIRequest(method: .get, path: "/appios/history/days/\(date.description)", access: .authenticated)

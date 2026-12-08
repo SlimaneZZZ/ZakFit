@@ -33,6 +33,7 @@ final class MealsViewModel {
     @ObservationIgnored private let dayRepository: any DayRepository
     @ObservationIgnored private let mealRepository: any MealRepository
     @ObservationIgnored private let foodRepository: any FoodRepository
+    @ObservationIgnored private let favoriteRepository: any FavoriteMealRepository
     @ObservationIgnored private let clock: any Clock
     @ObservationIgnored private let session: SessionStore
     // Numéro du dernier chargement lancé : la réponse d'un chargement dépassé est ignorée.
@@ -42,12 +43,14 @@ final class MealsViewModel {
         dayRepository: any DayRepository,
         mealRepository: any MealRepository,
         foodRepository: any FoodRepository,
+        favoriteRepository: any FavoriteMealRepository,
         clock: any Clock,
         session: SessionStore
     ) {
         self.dayRepository = dayRepository
         self.mealRepository = mealRepository
         self.foodRepository = foodRepository
+        self.favoriteRepository = favoriteRepository
         self.clock = clock
         self.session = session
         day = LocalDate(clock.now(), in: session.profileTimeZone)
@@ -156,6 +159,28 @@ final class MealsViewModel {
                 await self?.mealSaved(meal)
             }
         )
+    }
+
+    // « Partir d'un favori » (menu du « + », décision Q4) : un nouveau repas pour le jour affiché.
+    func makeFavorites() -> FavoriteMealsViewModel {
+        FavoriteMealsViewModel(
+            repository: favoriteRepository,
+            mealRepository: mealRepository,
+            foodRepository: foodRepository,
+            clock: clock,
+            session: session,
+            mealType: suggestedMealType,
+            eatenOn: day,
+            onMealSaved: { [weak self] meal in
+                await self?.mealSaved(meal)
+            }
+        )
+    }
+
+    // « Enregistrer comme favori » (menu d'un repas, décision Q10) : alerte de nom préremplie.
+    func makeFavoriteNameEditor(for meal: Meal) -> FavoriteNameEditor {
+        actionError = nil
+        return FavoriteNameEditor(meal: meal, repository: favoriteRepository, session: session)
     }
 
     // Suppression réelle d'un repas, après la confirmation de l'écran (US16), puis rechargement du jour.

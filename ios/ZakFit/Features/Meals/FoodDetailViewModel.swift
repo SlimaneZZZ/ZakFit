@@ -35,6 +35,10 @@ final class FoodDetailViewModel: Identifiable {
     }
     private(set) var unitCount: Decimal
     private(set) var portionID: UUID?
+    // Suppression d'un aliment personnalisé depuis sa fiche (RG22) : résultat ou échec.
+    private(set) var isDeleting = false
+    private(set) var deletionOutcome: FoodDeletionOutcome?
+    private(set) var deletionError: AppError?
 
     @ObservationIgnored private let repository: any FoodRepository
     @ObservationIgnored private let session: SessionStore
@@ -233,6 +237,34 @@ final class FoodDetailViewModel: Identifiable {
         NSDecimalRound(&rounded, &source, 0, up ? .up : .down)
         if (rounded - tens).isZero { rounded += up ? 1 : -1 }
         return rounded * gramsStep
+    }
+
+    // Seul un aliment personnalisé se supprime depuis l'app (un aliment de base répondrait 403 : aucun bouton).
+    // Pas depuis la fiche d'une ligne du repas en cours : on la retire du repas.
+    var canDelete: Bool {
+        guard let food else { return false }
+        return food.isCustom && !food.isArchived && !isEditingLine
+    }
+
+    // DELETE /appios/foods/{id}, après la confirmation de l'écran : supprimé, ou archivé s'il sert déjà (RG22).
+    func deleteFood() async {
+        guard canDelete, !isDeleting else { return }
+        isDeleting = true
+        defer { isDeleting = false }
+        deletionError = nil
+        let generation = session.generation
+        do {
+            let outcome = try await repository.deleteFood(id: foodID)
+            guard generation == session.generation else { return }
+            deletionOutcome = outcome
+        } catch let error as AppError {
+            guard generation == session.generation else { return }
+            if !session.handle(error, from: generation) {
+                deletionError = error
+            }
+        } catch {
+            // Tâche annulée.
+        }
     }
 
     // Puces : allergènes de l'aliment (en alerte s'ils sont dans le profil), autres conflits, puis avis (RG21).

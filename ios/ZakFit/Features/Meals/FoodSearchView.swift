@@ -3,18 +3,21 @@ import SwiftUI
 // Recherche d'un aliment (Figma Food search 24:409) : champ, pastilles « Tous » et « Mes aliments » (décision Q5),
 // avertissement RG51, interrupteur des incompatibles et nombre de masqués, résultats « Pour 100 g » avec badges,
 // pages au défilement. Une ligne ouvre la fiche (Food detail), poussée par l'éditeur dans sa pile de navigation.
-// Écarts : « Récents », « Base CIQUAL » et « Créer un aliment personnalisé » absents ; l'interrupteur est au-dessus des
-// résultats (la liste se charge au défilement).
+// « Créer un aliment personnalisé » ouvre le formulaire (Custom food), après les résultats comme dans Figma.
+// Écarts : « Récents » et « Base CIQUAL » absents ; l'interrupteur est au-dessus des résultats (la liste se charge au
+// défilement).
 struct FoodSearchView: View {
     @State private var viewModel: FoodSearchViewModel
     @State private var isSearchPresented = false
     @State private var hasFocusedOnce = false
     @FocusState private var searchFocused: Bool
     private let onOpen: (FoodSummary) -> Void
+    private let onCreateFood: (() -> Void)?
 
-    init(viewModel: FoodSearchViewModel, onOpen: @escaping (FoodSummary) -> Void) {
+    init(viewModel: FoodSearchViewModel, onOpen: @escaping (FoodSummary) -> Void, onCreateFood: (() -> Void)? = nil) {
         self.viewModel = viewModel
         self.onOpen = onOpen
+        self.onCreateFood = onCreateFood
     }
 
     var body: some View {
@@ -26,6 +29,23 @@ struct FoodSearchView: View {
                 incompatibleCard
                 textHint
                 results
+                if let onCreateFood {
+                    Button {
+                        searchFocused = false
+                        isSearchPresented = false
+                        onCreateFood()
+                    } label: {
+                        Label("Créer un aliment personnalisé", systemImage: "plus")
+                            .font(AppFont.body)
+                            .foregroundStyle(.textTint)
+                            .frame(maxWidth: .infinity, minHeight: Metrics.fieldHeight, alignment: .leading)
+                            .padding(.horizontal, Spacing.md)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .card(padding: 0)
+                    .accessibilityIdentifier("search.createFood")
+                }
             }
             .padding(.horizontal, Spacing.screenMargin)
             .padding(.vertical, Spacing.md)

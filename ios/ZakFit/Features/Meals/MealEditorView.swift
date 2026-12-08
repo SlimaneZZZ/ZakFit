@@ -24,6 +24,18 @@ struct MealEditorView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     MealTypePicker(selection: $viewModel.mealType)
+                    if !viewModel.removedArchivedFoods.isEmpty {
+                        RemovedFoodsNotice(
+                            text: Text("Retiré du favori, car archivé : \(viewModel.removedArchivedFoods.listText).", comment: "Repas depuis un favori : aliments archivés retirés (RG22)."),
+                            identifier: "editor.archivedNotice"
+                        )
+                    }
+                    if !viewModel.removedDeletedFoods.isEmpty {
+                        RemovedFoodsNotice(
+                            text: Text("Retiré du repas, car tu l'as supprimé : \(viewModel.removedDeletedFoods.listText).", comment: "Éditeur de repas : lignes d'un aliment personnalisé supprimé pendant la saisie, retirées du brouillon."),
+                            identifier: "editor.deletedNotice"
+                        )
+                    }
                     whenCard
                     Text("Aliments")
                         .font(AppFont.headline)
@@ -75,13 +87,38 @@ struct MealEditorView: View {
             .navigationDestination(for: EditorRoute.self) { route in
                 switch route {
                 case .search(let search):
-                    FoodSearchView(viewModel: search) { food in
-                        path.append(.detail(viewModel.makeFoodDetail(for: food)))
-                    }
+                    FoodSearchView(
+                        viewModel: search,
+                        onOpen: { food in
+                            path.append(.detail(viewModel.makeFoodDetail(for: food)))
+                        },
+                        onCreateFood: {
+                            path.append(.customFood(viewModel.makeCustomFoodForm()))
+                        }
+                    )
                 case .detail(let detail):
-                    FoodDetailView(viewModel: detail, confirmTitle: viewModel.mealType.addTitle) { food, quantity in
-                        viewModel.addLine(food: food, quantity: quantity)
-                        path = []
+                    FoodDetailView(
+                        viewModel: detail,
+                        confirmTitle: viewModel.mealType.addTitle,
+                        onConfirm: { food, quantity in
+                            viewModel.addLine(food: food, quantity: quantity)
+                            path = []
+                        },
+                        onDeleted: {
+                            // Aliment personnalisé supprimé ou archivé : ses lignes ajoutées quittent le brouillon,
+                            // puis retour à la recherche, relancée sans lui.
+                            viewModel.foodWasDeleted(id: detail.foodID, name: detail.food?.name ?? detail.previewName)
+                            path.removeLast()
+                            if case .search(let search)? = path.last {
+                                Task { await search.searchNow() }
+                            }
+                        }
+                    )
+                case .customFood(let form):
+                    // Après la création, la fiche du nouvel aliment remplace le formulaire, pour l'ajouter au repas.
+                    CustomFoodFormView(viewModel: form) { food in
+                        path.removeLast()
+                        path.append(.detail(viewModel.makeFoodDetail(for: food)))
                     }
                 }
             }
@@ -226,10 +263,38 @@ struct MealEditorView: View {
     }
 }
 
+// Aliments retirés du brouillon, et signalés : archivés depuis l'enregistrement du favori (RG22), ou supprimés
+// depuis leur fiche pendant la saisie.
+private struct RemovedFoodsNotice: View {
+    let text: Text
+    let identifier: String
+
+    var body: some View {
+        Label {
+            text
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "archivebox")
+        }
+        .font(AppFont.footnote)
+        .foregroundStyle(.statusWarningText)
+        .padding(Spacing.sm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.statusWarningSoft, in: .rect(cornerRadius: Radius.banner, style: .continuous))
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+private extension [LocalizedName] {
+    // « Banane et Biscuit four », dans la langue de l'app.
+    var listText: String { map(\.localized).formatted(.list(type: .and)) }
+}
+
 // Écrans poussés par l'éditeur.
 private enum EditorRoute: Hashable {
     case search(FoodSearchViewModel)
     case detail(FoodDetailViewModel)
+    case customFood(CustomFoodFormViewModel)
 }
 
 // Ligne en cours de modification et sa fiche.

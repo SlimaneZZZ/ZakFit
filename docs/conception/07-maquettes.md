@@ -78,8 +78,17 @@ Ces écarts viennent des décisions de Slimane du 07/12, complétées le 08/12. 
   - l'app compte les aliments masqués par un 2e appel à l'API, et affiche ce nombre ;
   - l'interrupteur des incompatibles est placé au-dessus des résultats.
 - **Puces de la fiche aliment :** pas de puce « Végétarien ». Seuls s'affichent les allergènes, les conflits avec le profil et les avis.
-- **Menu d'un repas :** seulement « Modifier » et « Supprimer le repas ». « Enregistrer comme favori » arrive le 08/12.
 - **Unités :** l'unité se choisit dans un menu, et non par un libellé fixe comme « Tranche (32 g) ».
+- **Favoris (08/12, Q4 et Q10) :**
+  - « Partir d'un favori » s'ouvre par le menu du « + » de l'écran Repas, à côté de « Nouveau repas ». Figma n'a pas de lien vers Favorite meals ;
+  - « Enregistrer comme favori » (menu d'un repas) ouvre une alerte de nom, préremplie « <Type> du <JJ/MM> ». Elle n'est pas maquettée ;
+  - renommer et supprimer un favori passent par un menu « … » sur chaque favori. Ils ne sont pas maquettés.
+- **Aliment personnalisé (08/12, Q3) :**
+  - « Créer un aliment personnalisé » est sous les résultats de la recherche, comme dans Figma ; « Créer » ouvre ensuite la fiche du nouvel aliment ;
+  - le formulaire ajoute les fibres, l'alcool et le groupe, tous facultatifs ;
+  - les étiquettes sont des interrupteurs sur l'écran, et les allergènes se choisissent dans une feuille. Figma n'a qu'une rangée pour chacun ;
+  - le contrôle RG18 affiche aussi un texte d'échec, avec l'écart toléré ;
+  - un aliment personnalisé se supprime depuis sa fiche. Ce n'est pas maquetté.
 
 ## 3. Back-office web
 

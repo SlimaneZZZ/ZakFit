@@ -54,6 +54,21 @@ struct MealEditorLine: Equatable, Identifiable, Sendable {
         savedValues = line.values
     }
 
+    // Ligne d'un favori (RG27) : ligne nouvelle (sans id), aux valeurs actuelles tant que sa saisie ne change pas.
+    init(favorite line: FavoriteMealLine) {
+        id = UUID()
+        savedLineID = nil
+        foodID = line.foodID
+        ciqualCode = line.ciqualCode
+        name = line.foodName
+        per100g = nil
+        quantity = line.quantity
+        grams = line.quantityG
+        portionLabel = line.portion?.label
+        savedQuantity = line.quantity
+        savedValues = line.currentValues
+    }
+
     // Saisie inchangée : valeurs figées (RG25). Sinon, comme l'API : valeur pour 100 g × grammes / 100, arrondie.
     var values: NutritionTotals {
         if let savedValues, let savedQuantity, quantity.hasSameValue(as: savedQuantity) { return savedValues }
@@ -132,6 +147,13 @@ final class MealEditorViewModel: Identifiable {
     }
 
     let mode: Mode
+    // Origine envoyée à la création (RG28) : `favorite` pour un repas parti d'un favori.
+    let origin: MealOrigin
+    // Aliments archivés d'un favori, retirés du brouillon avant l'envoi (l'API répondrait 409) : signalés à l'écran.
+    let removedArchivedFoods: [LocalizedName]
+    // Aliments personnalisés supprimés (ou archivés) depuis leur fiche pendant la saisie : leurs lignes nouvelles
+    // sont retirées du brouillon (l'API répondrait 404 ou 409), et signalées à l'écran.
+    private(set) var removedDeletedFoods: [LocalizedName] = []
     var mealType: MealType
     private(set) var eatenOn: LocalDate
     private(set) var lines: [MealEditorLine] = []
@@ -158,6 +180,8 @@ final class MealEditorViewModel: Identifiable {
         onSaved: @escaping @MainActor (Meal) async -> Void = { _ in }
     ) {
         mode = .create
+        origin = .manual
+        removedArchivedFoods = []
         let day = min(eatenOn, LocalDate(clock.now(), in: session.profileTimeZone))
         self.mealType = mealType
         self.mealRepository = mealRepository
@@ -181,6 +205,8 @@ final class MealEditorViewModel: Identifiable {
         onSaved: @escaping @MainActor (Meal) async -> Void = { _ in }
     ) {
         mode = .edit(mealID: meal.id)
+        origin = meal.origin
+        removedArchivedFoods = []
         let savedLines = meal.lines.map(MealEditorLine.init(saved:))
         mealType = meal.mealType
         eatenOn = meal.eatenOn
@@ -192,6 +218,38 @@ final class MealEditorViewModel: Identifiable {
         self.locale = locale
         self.onSaved = onSaved
         initialDraft = MealDraft(mealType: meal.mealType, eatenOn: meal.eatenOn, lines: savedLines.map(\.input))
+    }
+
+    // Nouveau repas parti d'un favori (UC15) : lignes et quantités du favori, aux valeurs actuelles (RG27).
+    // Les lignes d'aliments archivés sont retirées et signalées. Enregistré par POST avec `origin = favorite`.
+    init(
+        favorite: FavoriteMeal,
+        mealType: MealType,
+        eatenOn: LocalDate,
+        mealRepository: any MealRepository,
+        foodRepository: any FoodRepository,
+        clock: any Clock,
+        session: SessionStore,
+        locale: Locale = .autoupdatingCurrent,
+        onSaved: @escaping @MainActor (Meal) async -> Void = { _ in }
+    ) {
+        mode = .create
+        origin = .favorite
+        let kept = favorite.lines.filter { !$0.foodIsArchived }.prefix(Self.maximumLineCount)
+        removedArchivedFoods = favorite.lines.filter(\.foodIsArchived).map(\.foodName)
+        let day = min(eatenOn, LocalDate(clock.now(), in: session.profileTimeZone))
+        let lines = kept.map(MealEditorLine.init(favorite:))
+        self.mealType = mealType
+        self.eatenOn = day
+        self.lines = lines
+        self.mealRepository = mealRepository
+        self.foodRepository = foodRepository
+        self.clock = clock
+        self.session = session
+        self.locale = locale
+        self.onSaved = onSaved
+        // Le favori prérempli n'est pas une saisie : le fermer sans changement ne demande rien.
+        initialDraft = MealDraft(mealType: mealType, eatenOn: day, lines: lines.map(\.input))
     }
 
     var isEditingMeal: Bool { mode != .create }
@@ -247,6 +305,17 @@ final class MealEditorViewModel: Identifiable {
         lines.removeAll { $0.id == id }
     }
 
+    // L'aliment `foodID` vient d'être supprimé depuis sa fiche (DELETE /appios/foods, `outcome` deleted ou archived).
+    // Ses lignes ajoutées pendant cette saisie sont retirées : supprimé, il répondrait 404 ; archivé, 409.
+    // Les lignes déjà enregistrées d'un repas modifié restent : l'API garde une ligne existante d'un aliment archivé (RG22).
+    func foodWasDeleted(id foodID: UUID, name: LocalizedName) {
+        let count = lines.count
+        lines.removeAll { $0.foodID == foodID && $0.savedLineID == nil }
+        guard lines.count < count else { return }
+        if !removedDeletedFoods.contains(name) { removedDeletedFoods.append(name) }
+        error = nil
+    }
+
     // Saisie envoyée à l'API : type, jour et lignes (avec leur id si elles sont enregistrées), sans valeur nutritionnelle.
     var draft: MealDraft {
         MealDraft(mealType: mealType, eatenOn: eatenOn, lines: lines.map(\.input))
@@ -263,6 +332,19 @@ final class MealEditorViewModel: Identifiable {
             foodID: food.id, name: food.name, ciqualCode: food.ciqualCode,
             repository: foodRepository, session: session, locale: locale
         )
+    }
+
+    // Fiche d'un aliment personnalisé qui vient d'être créé, pour l'ajouter au repas.
+    func makeFoodDetail(for food: FoodDetail) -> FoodDetailViewModel {
+        FoodDetailViewModel(
+            foodID: food.id, name: food.name, ciqualCode: food.ciqualCode,
+            repository: foodRepository, session: session, locale: locale
+        )
+    }
+
+    // Formulaire d'un aliment personnalisé (UC13), ouvert depuis la recherche.
+    func makeCustomFoodForm() -> CustomFoodFormViewModel {
+        CustomFoodFormViewModel(repository: foodRepository, session: session)
     }
 
     // Fiche d'une ligne du brouillon, pour modifier sa quantité.
@@ -291,7 +373,7 @@ final class MealEditorViewModel: Identifiable {
             let meal: Meal
             switch mode {
             case .create:
-                meal = try await mealRepository.createMeal(draft, origin: .manual)
+                meal = try await mealRepository.createMeal(draft, origin: origin)
             case .edit(let mealID):
                 meal = try await mealRepository.updateMeal(id: mealID, with: draft)
             }

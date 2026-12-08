@@ -8,6 +8,9 @@ struct FoodDetailView: View {
     private let confirmTitle: LocalizedStringResource
     private let onConfirm: (FoodDetail, LineQuantity) -> Void
     private let onRemove: (() -> Void)?
+    // Aliment personnalisé supprimé ou archivé depuis la fiche : l'appelant la ferme.
+    private let onDeleted: (() -> Void)?
+    @State private var confirmsDeletion = false
     @FocusState private var gramsFocused: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -15,12 +18,14 @@ struct FoodDetailView: View {
         viewModel: FoodDetailViewModel,
         confirmTitle: LocalizedStringResource,
         onConfirm: @escaping (FoodDetail, LineQuantity) -> Void,
-        onRemove: (() -> Void)? = nil
+        onRemove: (() -> Void)? = nil,
+        onDeleted: (() -> Void)? = nil
     ) {
         self.viewModel = viewModel
         self.confirmTitle = confirmTitle
         self.onConfirm = onConfirm
         self.onRemove = onRemove
+        self.onDeleted = onDeleted
     }
 
     // Aux tailles d'accessibilité, les boutons défilent avec le contenu au lieu de manger l'écran.
@@ -72,6 +77,36 @@ struct FoodDetailView: View {
         .task {
             if viewModel.food == nil { await viewModel.load() }
         }
+        // Suppression d'un aliment personnalisé (RG22) : confirmation, puis le résultat (supprimé ou archivé).
+        .alert(Text("Supprimer cet aliment ?"), isPresented: $confirmsDeletion) {
+            Button("Annuler", role: .cancel) {}
+                .accessibilityIdentifier("detail.cancelDeleteFood")
+            Button("Supprimer", role: .destructive) {
+                Task { await viewModel.deleteFood() }
+            }
+            .accessibilityIdentifier("detail.confirmDeleteFood")
+        } message: {
+            Text("S'il sert déjà à un repas ou à un favori, il sera archivé : ces repas restent lisibles, mais il ne s'ajoute plus.")
+        }
+        .alert(
+            deletionTitle,
+            isPresented: Binding(get: { viewModel.deletionOutcome != nil }, set: { _ in }),
+            presenting: viewModel.deletionOutcome
+        ) { _ in
+            Button("OK") { onDeleted?() }
+                .accessibilityIdentifier("detail.deletedOK")
+        } message: { outcome in
+            switch outcome {
+            case .deleted:
+                Text("Il n'apparaît plus dans « Mes aliments ».")
+            case .archived:
+                Text("Il sert déjà à un repas ou à un favori : il est archivé. Il disparaît de la recherche, l'historique reste lisible.")
+            }
+        }
+    }
+
+    private var deletionTitle: Text {
+        viewModel.deletionOutcome == .archived ? Text("Aliment archivé") : Text("Aliment supprimé")
     }
 
     private var header: some View {
@@ -260,6 +295,19 @@ struct FoodDetailView: View {
                 }
                 .buttonStyle(.destructiveAction)
                 .accessibilityIdentifier("detail.remove")
+            }
+
+            if viewModel.canDelete {
+                if let error = viewModel.deletionError {
+                    ErrorBanner(error: error)
+                }
+                Button("Supprimer cet aliment", role: .destructive) {
+                    gramsFocused = false
+                    confirmsDeletion = true
+                }
+                .buttonStyle(.destructiveAction)
+                .disabled(viewModel.isDeleting)
+                .accessibilityIdentifier("detail.deleteFood")
             }
         }
     }

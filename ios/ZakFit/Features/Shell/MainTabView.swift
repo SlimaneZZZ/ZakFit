@@ -22,6 +22,7 @@ struct MainTabView: View {
             dayRepository: environment.dayRepository,
             mealRepository: environment.mealRepository,
             foodRepository: environment.foodRepository,
+            favoriteRepository: environment.favoriteMealRepository,
             clock: environment.clock,
             session: environment.session
         )
