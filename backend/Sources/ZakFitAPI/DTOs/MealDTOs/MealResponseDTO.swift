@@ -5,6 +5,8 @@ import Vapor
 struct MealItemResponseDTO: Content {
     let id: UUID
     let foodID: UUID
+    /// Code CIQUAL de l'aliment de base, null pour un aliment personnalisé
+    let ciqualCode: String?
     let foodNameFr: String
     let foodNameEn: String?
     let foodIsArchived: Bool
@@ -26,6 +28,7 @@ struct MealItemResponseDTO: Content {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id)
         try c.encode(foodID, forKey: .foodID)
+        try c.encode(ciqualCode, forKey: .ciqualCode)
         try c.encode(foodNameFr, forKey: .foodNameFr)
         try c.encode(foodNameEn, forKey: .foodNameEn)
         try c.encode(foodIsArchived, forKey: .foodIsArchived)

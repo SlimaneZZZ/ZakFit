@@ -4,6 +4,8 @@ import Vapor
 /// Un résultat de la recherche d'aliments, valeurs pour 100 g
 struct FoodSummaryDTO: Content {
     let id: UUID
+    /// Code CIQUAL de l'aliment de base, null pour un aliment personnalisé
+    let ciqualCode: String?
     let nameFr: String
     let nameEn: String?
     let kcal100g: Decimal
@@ -19,6 +21,7 @@ struct FoodSummaryDTO: Content {
     func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id)
+        try c.encode(ciqualCode, forKey: .ciqualCode)
         try c.encode(nameFr, forKey: .nameFr)
         try c.encode(nameEn, forKey: .nameEn)
         try c.encode(kcal100g, forKey: .kcal100g)

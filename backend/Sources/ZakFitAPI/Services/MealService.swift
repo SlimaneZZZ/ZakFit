@@ -193,7 +193,7 @@ enum MealService {
         let rows = try await (db as! any SQLDatabase).raw("""
             SELECT mi.id_meal, mi.id_meal_item, mi.id_food, mi.quantity_g, mi.id_food_portion, mi.portion_count,
                    mi.kcal, mi.protein_g, mi.carbs_g, mi.fat_g, mi.estimated_g,
-                   f.name_fr, f.name_en, f.is_archived, fp.label_fr AS portion_label_fr, fp.label_en AS portion_label_en
+                   f.ciqual_code, f.name_fr, f.name_en, f.is_archived, fp.label_fr AS portion_label_fr, fp.label_en AS portion_label_en
             FROM meal m
             JOIN meal_item mi ON mi.id_meal = m.id_meal
             JOIN food f ON f.id_food = mi.id_food
@@ -206,6 +206,7 @@ enum MealService {
             let item = MealItemResponseDTO(
                 id: try row.decode(column: "id_meal_item", as: UUID.self),
                 foodID: try row.decode(column: "id_food", as: UUID.self),
+                ciqualCode: try row.decode(column: "ciqual_code", as: String?.self),
                 foodNameFr: try row.decode(column: "name_fr", as: String.self),
                 foodNameEn: try row.decode(column: "name_en", as: String?.self),
                 foodIsArchived: try row.decode(column: "is_archived", as: Bool.self),

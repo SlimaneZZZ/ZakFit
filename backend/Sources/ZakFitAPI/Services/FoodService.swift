@@ -56,7 +56,7 @@ enum FoodService {
         order += "\(name), f.id_food"
 
         let rows = try await sql.raw("""
-            SELECT f.id_food, f.name_fr, f.name_en, f.kcal_100g, f.protein_100g, f.carbs_100g, f.fat_100g,
+            SELECT f.id_food, f.ciqual_code, f.name_fr, f.name_en, f.kcal_100g, f.protein_100g, f.carbs_100g, f.fat_100g,
                    f.id_food_group, f.id_user, f.is_archived, f.contains_meat, f.contains_pork,
                    f.contains_animal_product, f.contains_alcohol, f.labels_verified
             FROM food f WHERE \(conditions)
@@ -77,6 +77,7 @@ enum FoodService {
                 allergens: allergens[id] ?? [])
             return FoodSummaryDTO(
                 id: id,
+                ciqualCode: try row.decode(column: "ciqual_code", as: String?.self),
                 nameFr: try row.decode(column: "name_fr", as: String.self),
                 nameEn: try row.decode(column: "name_en", as: String?.self),
                 kcal100g: try row.decode(column: "kcal_100g", as: Decimal.self),

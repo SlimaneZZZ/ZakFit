@@ -139,7 +139,7 @@ enum FavoriteMealService {
     private static func itemsByFavorite(where condition: SQLQueryString, on db: any Database) async throws -> [UUID: [FavoriteItemResponseDTO]] {
         let rows = try await (db as! any SQLDatabase).raw("""
             SELECT fi.id_favorite_meal, fi.id_favorite_item, fi.id_food, fi.quantity_g, fi.id_food_portion, fi.portion_count,
-                   f.name_fr, f.name_en, f.is_archived, f.kcal_100g, f.protein_100g, f.carbs_100g, f.fat_100g,
+                   f.ciqual_code, f.name_fr, f.name_en, f.is_archived, f.kcal_100g, f.protein_100g, f.carbs_100g, f.fat_100g,
                    fp.label_fr AS portion_label_fr, fp.label_en AS portion_label_en, fp.grams AS portion_grams
             FROM favorite_meal fm
             JOIN favorite_item fi ON fi.id_favorite_meal = fm.id_favorite_meal
@@ -161,6 +161,7 @@ enum FavoriteMealService {
             let item = FavoriteItemResponseDTO(
                 id: try row.decode(column: "id_favorite_item", as: UUID.self),
                 foodID: try row.decode(column: "id_food", as: UUID.self),
+                ciqualCode: try row.decode(column: "ciqual_code", as: String?.self),
                 foodNameFr: try row.decode(column: "name_fr", as: String.self),
                 foodNameEn: try row.decode(column: "name_en", as: String?.self),
                 foodIsArchived: try row.decode(column: "is_archived", as: Bool.self),

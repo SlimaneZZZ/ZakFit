@@ -651,6 +651,7 @@ paths:
               example:
                 items:
                   - id: 1574251b-58e4-5550-8303-43da54e6be07
+                    ciqualCode: '36005'
                     nameFr: Poulet, viande et peau rôties/cuites au four
                     nameEn: Chicken, meat and skin, roasted/baked
                     kcal100g: 204
@@ -929,6 +930,7 @@ paths:
                         items:
                           - id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
                             foodID: f3341a55-848d-579a-babf-d98c9f06b7e5
+                            ciqualCode: '22000'
                             foodNameFr: Oeuf cru
                             foodNameEn: Egg, raw
                             foodIsArchived: false
@@ -1026,6 +1028,7 @@ paths:
                 items:
                   - id: 3d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a
                     foodID: 1574251b-58e4-5550-8303-43da54e6be07
+                    ciqualCode: '36005'
                     foodNameFr: Poulet, viande et peau rôties/cuites au four
                     foodNameEn: Chicken, meat and skin, roasted/baked
                     foodIsArchived: false
@@ -1041,6 +1044,7 @@ paths:
                     estimatedG: null
                   - id: 4e5f6a7b-8c9d-4e0f-9a1b-2c3d4e5f6a7b
                     foodID: bb59e421-6784-57cb-9c15-ad0de0d7b5d5
+                    ciqualCode: '9104'
                     foodNameFr: Riz blanc, cuit, sans sel ajouté
                     foodNameEn: Rice, white, cooked, no added salt
                     foodIsArchived: false
@@ -1191,6 +1195,7 @@ paths:
                 items:
                   - id: 7b8c9d0e-1f2a-4b3c-9d4e-5f6a7b8c9d0e
                     foodID: 1574251b-58e4-5550-8303-43da54e6be07
+                    ciqualCode: '36005'
                     foodNameFr: Poulet, viande et peau rôties/cuites au four
                     foodNameEn: Chicken, meat and skin, roasted/baked
                     foodIsArchived: false
@@ -1202,6 +1207,7 @@ paths:
                     currentValues: { kcal: 306.00, proteinG: 43.35, carbsG: 0.00, fatG: 14.82 }
                   - id: 8c9d0e1f-2a3b-4c4d-8e5f-6a7b8c9d0e1f
                     foodID: bb59e421-6784-57cb-9c15-ad0de0d7b5d5
+                    ciqualCode: '9104'
                     foodNameFr: Riz blanc, cuit, sans sel ajouté
                     foodNameEn: Rice, white, cooked, no added salt
                     foodIsArchived: false
@@ -3501,9 +3507,10 @@ components:
         code: { type: string, description: "Code de l'allergène, ou rappel du régime contredit." }
     FoodSummary:
       type: object
-      required: [id, nameFr, nameEn, kcal100g, protein100g, carbs100g, fat100g, foodGroupID, isCustom, isArchived, compatibility]
+      required: [id, ciqualCode, nameFr, nameEn, kcal100g, protein100g, carbs100g, fat100g, foodGroupID, isCustom, isArchived, compatibility]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
+        ciqualCode: { type: [string, 'null'], maxLength: 10, description: "Code CIQUAL de l'aliment de base (nom de l'illustration dans l'app), null pour un aliment personnalisé." }
         nameFr: { type: string, maxLength: 150 }
         nameEn: { type: [string, 'null'], maxLength: 150 }
         kcal100g: { type: number, minimum: 0, maximum: 900 }
@@ -3740,10 +3747,11 @@ components:
     MealItem:
       type: object
       description: Ligne de repas, valeurs figées à l'enregistrement (RG25).
-      required: [id, foodID, foodNameFr, foodNameEn, foodIsArchived, quantityG, foodPortionID, portionLabelFr, portionLabelEn, portionCount, kcal, proteinG, carbsG, fatG, estimatedG]
+      required: [id, foodID, ciqualCode, foodNameFr, foodNameEn, foodIsArchived, quantityG, foodPortionID, portionLabelFr, portionLabelEn, portionCount, kcal, proteinG, carbsG, fatG, estimatedG]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         foodID: { $ref: '#/components/schemas/Uuid' }
+        ciqualCode: { type: [string, 'null'], maxLength: 10, description: "Code CIQUAL de l'aliment de base (nom de l'illustration dans l'app), null pour un aliment personnalisé." }
         foodNameFr: { type: string }
         foodNameEn: { type: [string, 'null'] }
         foodIsArchived: { type: boolean }
@@ -3796,10 +3804,11 @@ components:
         totals: { $ref: '#/components/schemas/NutritionTotals' }
     FavoriteItem:
       type: object
-      required: [id, foodID, foodNameFr, foodNameEn, foodIsArchived, quantityG, foodPortionID, portionLabelFr, portionLabelEn, portionCount, currentValues]
+      required: [id, foodID, ciqualCode, foodNameFr, foodNameEn, foodIsArchived, quantityG, foodPortionID, portionLabelFr, portionLabelEn, portionCount, currentValues]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         foodID: { $ref: '#/components/schemas/Uuid' }
+        ciqualCode: { type: [string, 'null'], maxLength: 10, description: "Code CIQUAL de l'aliment de base (nom de l'illustration dans l'app), null pour un aliment personnalisé." }
         foodNameFr: { type: string }
         foodNameEn: { type: [string, 'null'] }
         foodIsArchived: { type: boolean }

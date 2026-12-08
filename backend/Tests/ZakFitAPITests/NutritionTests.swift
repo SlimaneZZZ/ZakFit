@@ -637,6 +637,78 @@ extension ZakFitAPITests {
         }
     }
 
+    // MARK: - Code CIQUAL dans les listes (illustrations de l'app)
+
+    /// Poulet rôti (02-referentiels.sql) : code CIQUAL 36005
+    static let chickenCiqual = "36005"
+
+    @Test("Recherche : ciqualCode présent pour un aliment de base, null pour un aliment personnalisé")
+    func ciqualCodeInSearch() async throws {
+        try await withAuthApp { app in
+            let t = try token(app, for: try await makeUser(app, email: "ciqual-search@example.com"))
+            let soup = try await call(app, .POST, "appios/foods", customFood("Soupe de poulet maison", kcal: "40", protein: "1", carbs: "8", fat: "0.5"), token: t)
+                .content.decode(FoodDetailResponseDTO.self)
+
+            let page = try await call(app, .GET, "appios/foods?search=poulet&per=100", token: t).content.decode(PageDTO<FoodSummaryDTO>.self)
+            #expect(page.items.first { $0.id == Ref.chicken }?.ciqualCode == Self.chickenCiqual)
+            let custom = try #require(page.items.first { $0.id == soup.id })
+            #expect(custom.isCustom && custom.ciqualCode == nil)
+            // Le champ vide est présent dans le JSON, à null (contrat)
+            let onlyCustom = try await call(app, .GET, "appios/foods?onlyCustom=true", token: t).body.string
+            #expect(onlyCustom.contains(#""ciqualCode":null"#))
+        }
+    }
+
+    @Test("Repas : ciqualCode dans chaque ligne, aussi dans la liste et l'historique du jour ; null pour un aliment personnalisé")
+    func ciqualCodeInMealItems() async throws {
+        try await withAuthApp { app in
+            let t = try token(app, for: try await makeUser(app, email: "ciqual-meal@example.com"))
+            let soup = try await call(app, .POST, "appios/foods", customFood("Soupe maison", kcal: "40", protein: "1", carbs: "8", fat: "0.5"), token: t)
+                .content.decode(FoodDetailResponseDTO.self)
+            let created = try await call(app, .POST, "appios/meals", #"""
+                {"mealType":"lunch","eatenOn":"2026-12-01","origin":"manual","items":[
+                  {"foodID":"\#(Ref.chicken)","quantityG":150},{"foodID":"\#(soup.id)","quantityG":300}]}
+                """#, token: t)
+            #expect(created.status == .created)
+            #expect(created.body.string.contains(#""ciqualCode":"\#(Self.chickenCiqual)""#) && created.body.string.contains(#""ciqualCode":null"#))
+
+            func check(_ items: [MealItemResponseDTO]) {
+                #expect(items.first { $0.foodID == Ref.chicken }?.ciqualCode == Self.chickenCiqual)
+                #expect(items.contains { $0.foodID == soup.id && $0.ciqualCode == nil })
+            }
+            let meal = try created.content.decode(MealResponseDTO.self)
+            check(meal.items)
+            check(try await call(app, .GET, "appios/meals/\(meal.id)", token: t).content.decode(MealResponseDTO.self).items)
+            let days = try await call(app, .GET, "appios/meals?date=2026-12-01", token: t).content.decode(MealDaysResponseDTO.self)
+            check(try #require(days.days.first?.meals.first).items)
+            // L'historique du jour reprend les mêmes lignes
+            let history = try await call(app, .GET, "appios/history/days/2026-12-01", token: t).body.string
+            #expect(history.contains(#""ciqualCode":"\#(Self.chickenCiqual)""#) && history.contains(#""ciqualCode":null"#))
+        }
+    }
+
+    @Test("Favori : ciqualCode dans chaque ligne, null pour un aliment personnalisé")
+    func ciqualCodeInFavoriteItems() async throws {
+        try await withAuthApp { app in
+            let t = try token(app, for: try await makeUser(app, email: "ciqual-fav@example.com"))
+            let soup = try await call(app, .POST, "appios/foods", customFood("Soupe maison", kcal: "40", protein: "1", carbs: "8", fat: "0.5"), token: t)
+                .content.decode(FoodDetailResponseDTO.self)
+            let created = try await call(app, .POST, "appios/favorite-meals",
+                                         #"{"name":"Poulet et soupe","items":[{"foodID":"\#(Ref.chicken)","quantityG":150},{"foodID":"\#(soup.id)","quantityG":300}]}"#, token: t)
+            #expect(created.status == .created)
+            #expect(created.body.string.contains(#""ciqualCode":"\#(Self.chickenCiqual)""#) && created.body.string.contains(#""ciqualCode":null"#))
+
+            func check(_ items: [FavoriteItemResponseDTO]) {
+                #expect(items.first { $0.foodID == Ref.chicken }?.ciqualCode == Self.chickenCiqual)
+                #expect(items.contains { $0.foodID == soup.id && $0.ciqualCode == nil })
+            }
+            let favorite = try created.content.decode(FavoriteMealResponseDTO.self)
+            check(favorite.items)
+            check(try await call(app, .GET, "appios/favorite-meals/\(favorite.id)", token: t).content.decode(FavoriteMealResponseDTO.self).items)
+            check(try #require(try await call(app, .GET, "appios/favorite-meals", token: t).content.decode([FavoriteMealResponseDTO].self).first).items)
+        }
+    }
+
     @Test("Deux favoris du même nom envoyés en même temps : un seul est créé, l'autre reçoit 409")
     func nutritionConcurrentFavoriteNames() async throws {
         try await withAuthApp { app in
