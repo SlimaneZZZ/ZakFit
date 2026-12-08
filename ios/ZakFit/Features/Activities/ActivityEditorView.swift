@@ -405,6 +405,7 @@ private struct ActivityTypePicker: View {
                             onSelect(type)
                         } label: {
                             HStack(spacing: Spacing.sm) {
+                                ActivityPicture(compendiumCode: type.compendiumCode, categoryCode: category.code)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: type.name.localized)
                                         .font(AppFont.body)

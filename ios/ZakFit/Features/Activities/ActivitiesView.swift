@@ -132,7 +132,7 @@ struct ActivitiesView: View {
                 ForEach(section.activities) { activity in
                     ActivityRow(
                         activity: activity,
-                        difficulty: viewModel.categories.type(id: activity.typeID)?.difficulty,
+                        type: viewModel.categories.type(id: activity.typeID),
                         isDeleting: viewModel.deletingActivityID == activity.id
                     )
                     .plainCardRow()
@@ -330,20 +330,16 @@ private struct FilterMenu<Content: View>: View {
     }
 }
 
-// Une séance : pictogramme de la catégorie, nom, « 45 min · Difficile · Santé » (cœur si Santé, RG33), kcal.
+// Une séance : illustration du type (pictogramme de la catégorie à défaut), nom, « 45 min · Difficile · Santé » (cœur si Santé, RG33), kcal.
 struct ActivityRow: View {
     let activity: Activity
-    let difficulty: ActivityDifficulty?
+    // Type du référentiel chargé, nil si archivé : difficulté et illustration.
+    let type: ActivityType?
     let isDeleting: Bool
 
     var body: some View {
         HStack(spacing: Spacing.sm) {
-            Image(systemName: ActivityIcon.name(categoryCode: activity.categoryCode))
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.accentStrong)
-                .frame(width: 40, height: 40)
-                .background(.accentSoft, in: .rect(cornerRadius: Radius.iconTile, style: .continuous))
-                .accessibilityHidden(true)
+            ActivityPicture(compendiumCode: type?.compendiumCode, categoryCode: activity.categoryCode)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: activity.typeName.localized)
@@ -393,7 +389,7 @@ struct ActivityRow: View {
     // « 45 min · Difficile · Santé », « 50 min · Modérée · estimé » ; « sans calories » si inconnues.
     private var detail: String {
         var parts = [String(localized: "\(activity.durationMin) min", comment: "Durée d'une séance, en minutes.")]
-        if let difficulty { parts.append(String(localized: difficulty.title)) }
+        if let difficulty = type?.difficulty { parts.append(String(localized: difficulty.title)) }
         if activity.source == .health {
             parts.append(String(localized: "Santé", comment: "Séance importée de l'app Santé (RG33)."))
         }
