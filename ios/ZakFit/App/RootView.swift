@@ -6,6 +6,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     // Créé une fois à l'entrée dans le consentement, et non à chaque évaluation du corps.
     @State private var consentViewModel: ConsentViewModel?
+    // Questionnaire qui suit le consentement accordé (lot Profil), créé une fois par passage.
+    @State private var questionnaireViewModel: QuestionnaireViewModel?
 
     private var session: SessionStore { environment.session }
 
@@ -18,6 +20,13 @@ struct RootView: View {
             }
             .onChange(of: session.state, initial: true) { _, state in
                 updateConsentViewModel(for: state)
+                // Hors session : plus aucun rappel programmé (déconnexion, compte supprimé, session expirée).
+                if case .signedOut = state {
+                    Task { await environment.notificationScheduler.cancelAll() }
+                }
+            }
+            .onChange(of: session.isQuestionnairePending, initial: true) { _, pending in
+                updateQuestionnaireViewModel(pending: pending)
             }
     }
 
@@ -32,6 +41,26 @@ struct RootView: View {
                 repository: environment.healthConsentRepository,
                 session: session
             )
+        }
+    }
+
+    private func updateQuestionnaireViewModel(pending: Bool) {
+        guard pending, case .signedIn(let profile) = session.state else {
+            questionnaireViewModel = nil
+            return
+        }
+        if questionnaireViewModel == nil {
+            let generation = session.generation
+            questionnaireViewModel = QuestionnaireViewModel(
+                mode: .onboarding,
+                environment: environment,
+                consentActive: profile.healthConsentActive
+            ) { [session] goal in
+                if goal != nil, case .signedIn(let current) = session.state {
+                    session.updateProfile(current.replacing(calorieGoalDefined: true), from: generation)
+                }
+                session.finishQuestionnaire(from: generation)
+            }
         }
     }
 
@@ -55,7 +84,11 @@ struct RootView: View {
                 Color.bgGrouped.ignoresSafeArea()
             }
         case .signedIn:
-            MainTabView(environment: environment)
+            if session.isQuestionnairePending, let questionnaireViewModel {
+                QuestionnaireView(viewModel: questionnaireViewModel)
+            } else {
+                MainTabView(environment: environment)
+            }
         }
     }
 }

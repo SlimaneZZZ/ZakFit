@@ -66,6 +66,18 @@ enum ConflictReason: Equatable, Sendable {
     // POST ou PATCH d'un favori : une ligne porte un aliment archivé depuis l'affichage (RG22).
     // Seul le texte de l'API le distingue du nom pris : voir APIClient.conflictReason.
     case favoriteArchivedFood
+    // POST ou PATCH d'une séance : le type d'activité est archivé (RG29).
+    case archivedActivityType
+    // Route de données de santé (import Santé compris) sans consentement actif (RG10). Sert aussi quand l'app le constate avant l'envoi.
+    case healthConsentRequired
+    // POST d'une pesée : une pesée existe déjà ce jour-là, le remplacement n'était pas confirmé (RG39).
+    case weighInDayTaken
+    // PUT de l'objectif calculé : consentement, profil complet et une pesée sont nécessaires (RG34).
+    case computedGoalUnavailable
+    // POST d'un objectif d'activité : un objectif en cours existe pour ce trio (RG37).
+    case activityGoalAlreadyCurrent
+    // Retrait du consentement alors qu'aucun n'est actif.
+    case noActiveHealthConsent
     case other
 
     var message: LocalizedStringResource {
@@ -80,6 +92,18 @@ enum ConflictReason: Equatable, Sendable {
             LocalizedStringResource("Tu as déjà un favori de ce nom.", comment: "Erreur 409 : le nom du favori est déjà pris (RG27).")
         case .favoriteArchivedFood:
             LocalizedStringResource("Un aliment de ce repas a été archivé entre-temps : il ne peut plus entrer dans un favori. Annule, tire l'écran Repas vers le bas pour le mettre à jour, puis enregistre de nouveau le favori.", comment: "Erreur 409 d'un favori : un aliment du repas a été archivé depuis l'affichage de la journée (RG22). Dit quoi faire : recharger la journée, puis réessayer.")
+        case .archivedActivityType:
+            LocalizedStringResource("Ce type d'activité est archivé : choisis-en un autre.", comment: "Erreur 409 : le type d'activité de la séance est archivé (RG29).")
+        case .weighInDayTaken:
+            LocalizedStringResource("Tu as déjà une pesée ce jour-là.", comment: "Erreur 409 : une pesée existe déjà ce jour-là (RG39).")
+        case .healthConsentRequired:
+            LocalizedStringResource("Cette action demande ton accord pour les données de santé.", comment: "Erreur 409 : consentement santé nécessaire (RG10).")
+        case .computedGoalUnavailable:
+            LocalizedStringResource("Le calcul demande ton accord santé, un profil complet et une pesée.", comment: "Erreur 409 : l'objectif calculé n'est pas possible (RG34).")
+        case .activityGoalAlreadyCurrent:
+            LocalizedStringResource("Tu as déjà un objectif en cours pour cette mesure et cette période.", comment: "Erreur 409 : un objectif d'activité en cours existe déjà (RG37).")
+        case .noActiveHealthConsent:
+            LocalizedStringResource("Ton accord santé est déjà retiré.", comment: "Erreur 409 : aucun consentement santé actif à retirer.")
         case .other:
             LocalizedStringResource("Cette action n'est pas possible pour le moment.", comment: "Erreur 409 générique : l'état du compte ne permet pas l'action.")
         }

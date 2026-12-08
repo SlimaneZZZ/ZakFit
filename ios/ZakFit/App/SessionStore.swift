@@ -43,6 +43,9 @@ enum SessionState: Equatable, Sendable {
 final class SessionStore {
     private(set) var state: SessionState = .launching
     private(set) var logOutError: AppError?
+    // Lot Profil : le questionnaire (20:208 à 22:431) suit le consentement accordé. Gardé en mémoire seulement :
+    // ensuite, la carte « Ton objectif » de l'onglet Objectifs le propose tant qu'aucun objectif n'est défini.
+    private(set) var isQuestionnairePending = false
     @ObservationIgnored private(set) var generation = SessionGeneration(value: 0)
 
     @ObservationIgnored private let tokenStore: any TokenStore
@@ -102,6 +105,7 @@ final class SessionStore {
         startNewGeneration()
         logOutError = nil
         state = Self.destination(for: profile)
+        isQuestionnairePending = false
         onTokenSaved()
     }
 
@@ -111,6 +115,31 @@ final class SessionStore {
     func finishConsent(granted: Bool, from generation: SessionGeneration) {
         guard generation == self.generation, case .needsConsent(let profile) = state else { return }
         state = .signedIn(granted ? profile.withHealthConsent() : profile)
+        isQuestionnairePending = granted
+    }
+
+    // Fin du questionnaire : « C'est parti » ou « Plus tard ». Le questionnaire reste accessible depuis Objectifs.
+    func finishQuestionnaire(from generation: SessionGeneration) {
+        guard generation == self.generation else { return }
+        isQuestionnairePending = false
+    }
+
+    // Profil changé par un écran (compte, fuseau, consentement retiré, objectif défini). Ignoré s'il vient
+    // d'une session close ou d'un autre compte.
+    func updateProfile(_ profile: UserProfile, from generation: SessionGeneration) {
+        guard generation == self.generation, case .signedIn(let current) = state, current.id == profile.id else { return }
+        state = .signedIn(profile)
+    }
+
+    // Compte supprimé (204) : le jeton est effacé et l'app revient à l'accueil (RG43).
+    func didDeleteAccount(from generation: SessionGeneration) {
+        guard generation == self.generation else { return }
+        // Le jeton ne vaut plus rien côté serveur : un échec d'effacement local sera rattrapé par le 401 suivant.
+        try? authRepository.logOut()
+        startNewGeneration()
+        logOutError = nil
+        isQuestionnairePending = false
+        state = .signedOut(.welcome)
     }
 
     // Un 401 ou un 403 « compte » reçu par un écran : retour à la connexion avec le message.
@@ -133,6 +162,7 @@ final class SessionStore {
             try authRepository.logOut()
             startNewGeneration()
             logOutError = nil
+            isQuestionnairePending = false
             state = .signedOut(.logIn(notice: nil))
         } catch {
             logOutError = (error as? AppError) ?? .secureStorage
@@ -190,10 +220,12 @@ final class SessionStore {
     private func endSessionIfNeeded(_ error: AppError) -> Bool {
         switch error {
         case .unauthorized:
+            isQuestionnairePending = false
             startNewGeneration()
             state = .signedOut(.logIn(notice: .sessionExpired))
             return true
         case .forbidden(let reason):
+            isQuestionnairePending = false
             startNewGeneration()
             state = .signedOut(.logIn(notice: .accountRestricted(reason: reason)))
             return true

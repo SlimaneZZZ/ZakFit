@@ -47,6 +47,23 @@
         }
       }
     },
+    "%@ en %@" : {
+      "comment" : "Écart de poids sur la plage, par exemple « −1,6 kg en 1 mois ».",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en %@"
+          }
+        }
+      }
+    },
     "%@ et ses aliments seront supprimés. Cette action est définitive." : {
       "comment" : "Confirmation de suppression d'un repas : type du repas.",
       "localizations" : {
@@ -94,6 +111,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ kcal"
+          }
+        }
+      }
+    },
+    "%@ kg" : {
+      "comment" : "Poids d'une pesée.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kg"
+          }
+        }
+      }
+    },
+    "%@ · %@ MET" : {
+      "comment" : "Puce : difficulté · MET du type d'activité.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ MET"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ MET"
           }
         }
       }
@@ -146,6 +197,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ × %@ · %@ g"
+          }
+        }
+      }
+    },
+    "%lld %%" : {
+      "comment" : "Part de l'énergie d'une macro.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
           }
         }
       }
@@ -252,6 +320,91 @@
         }
       }
     },
+    "%lld g" : {
+      "comment" : "Grammes d'une macro.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld g"
+          }
+        }
+      }
+    },
+    "%lld h" : {
+      "comment" : "Heure des rappels, heure pile.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        }
+      }
+    },
+    "%lld h %@" : {
+      "comment" : "Heure des rappels, heure et minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld:%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h %@"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "comment" : "Durée d'une séance, en minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "(%@ − 1) MET × %@ kg × %@ h, avec ta dernière pesée. Affichée « estimé » dans tes séances." : {
+      "comment" : "Formule de l'estimation : MET, poids, heures (02-formules §6).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(%1$@ − 1) MET × %2$@ kg × %3$@ h, with your latest weigh-in. Shown as “estimated” in your workouts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(%@ − 1) MET × %@ kg × %@ h, avec ta dernière pesée. Affichée « estimé » dans tes séances."
+          }
+        }
+      }
+    },
     "1 aliment incompatible affiché pour « %@ », signalé par un badge." : {
       "comment" : "Recherche, interrupteur allumé : un aliment incompatible affiché.",
       "localizations" : {
@@ -320,6 +473,23 @@
         }
       }
     },
+    "1 an" : {
+      "comment" : "Plage de la courbe des pesées.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 year"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 an"
+          }
+        }
+      }
+    },
     "1 archivé" : {
       "comment" : "Favori : une ligne porte un aliment archivé (RG22).",
       "localizations" : {
@@ -333,6 +503,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 archivé"
+          }
+        }
+      }
+    },
+    "1 h et plus" : {
+      "comment" : "Filtre des séances : durée minimale.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 h or more"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 h et plus"
+          }
+        }
+      }
+    },
+    "1 mois" : {
+      "comment" : "Plage de la courbe des pesées.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 month"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mois"
+          }
+        }
+      }
+    },
+    "15 min et plus" : {
+      "comment" : "Filtre des séances : durée minimale.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 min or more"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 min et plus"
+          }
+        }
+      }
+    },
+    "150" : {
+      "comment" : "Exemple de valeur visée d'un objectif d'activité.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "150"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "150"
+          }
+        }
+      }
+    },
+    "180" : {
+      "comment" : "Exemple de taille en centimètres.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "180"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "180"
+          }
+        }
+      }
+    },
+    "1994" : {
+      "comment" : "Exemple d'année de naissance.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1994"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1994"
           }
         }
       }
@@ -354,6 +626,74 @@
         }
       }
     },
+    "2000" : {
+      "comment" : "Exemple d'objectif calorique saisi.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2000"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2000"
+          }
+        }
+      }
+    },
+    "3 mois" : {
+      "comment" : "Plage de la courbe des pesées.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 months"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 mois"
+          }
+        }
+      }
+    },
+    "30 derniers jours" : {
+      "comment" : "Filtre des séances : période.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 30 days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 derniers jours"
+          }
+        }
+      }
+    },
+    "30 min et plus" : {
+      "comment" : "Filtre des séances : durée minimale.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 min or more"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 min et plus"
+          }
+        }
+      }
+    },
     "4 × protéines + 4 × glucides + 9 × lipides" : {
       "comment" : "Formule de l'énergie (RG18).",
       "localizations" : {
@@ -371,6 +711,23 @@
         }
       }
     },
+    "45" : {
+      "comment" : "Exemple de durée dans le champ, en minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "45"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "45"
+          }
+        }
+      }
+    },
     "50 caractères au plus." : {
       "comment" : "Erreur sous le champ Prénom ou Nom : trop long.",
       "localizations" : {
@@ -384,6 +741,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "50 caractères au plus."
+          }
+        }
+      }
+    },
+    "7 derniers jours" : {
+      "comment" : "Filtre des séances : période.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 7 days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 derniers jours"
           }
         }
       }
@@ -421,6 +795,40 @@
         }
       }
     },
+    "86,4" : {
+      "comment" : "Exemple de poids en kilogrammes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "86.4"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "86,4"
+          }
+        }
+      }
+    },
+    "90 derniers jours" : {
+      "comment" : "Filtre des séances : période.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 90 days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 derniers jours"
+          }
+        }
+      }
+    },
     "Abandonner" : {
       "comment" : "Éditeur d'un repas : ferme le brouillon modifié sans l'enregistrer (bouton destructif).",
       "localizations" : {
@@ -451,6 +859,121 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abandonner ce repas ?"
+          }
+        }
+      }
+    },
+    "Abandonner cette séance ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard this workout?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner cette séance ?"
+          }
+        }
+      }
+    },
+    "Accord donné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consent given"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accord donné"
+          }
+        }
+      }
+    },
+    "Accord retiré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consent withdrawn"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accord retiré"
+          }
+        }
+      }
+    },
+    "Accord santé" : {
+      "comment" : "App Santé : ligne de l'état du consentement santé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health consent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accord santé"
+          }
+        }
+      }
+    },
+    "Accord santé requis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health consent required"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accord santé requis"
+          }
+        }
+      }
+    },
+    "Accordé" : {
+      "comment" : "App Santé : le consentement santé est actif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granted"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accordé"
+          }
+        }
+      }
+    },
+    "Actif" : {
+      "comment" : "Niveau d'activité (RG14), PAL 1,8.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actif"
           }
         }
       }
@@ -537,6 +1060,22 @@
         }
       }
     },
+    "Ajoute une pesée dans Objectifs pour estimer les calories de tes séances." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a weigh-in in Goals to estimate the calories of your workouts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute une pesée dans Objectifs pour estimer les calories de tes séances."
+          }
+        }
+      }
+    },
     "Ajouter" : {
       "comment" : "Bouton de la carte d'un type de repas vide.",
       "localizations" : {
@@ -605,6 +1144,22 @@
         }
       }
     },
+    "Ajouter la pesée du jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add today's weigh-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter la pesée du jour"
+          }
+        }
+      }
+    },
     "Ajouter un aliment" : {
       "comment" : "Éditeur de repas : ouvre la recherche ; titre de la recherche.",
       "localizations" : {
@@ -622,6 +1177,22 @@
         }
       }
     },
+    "Ajouter un objectif d'activité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an activity goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un objectif d'activité"
+          }
+        }
+      }
+    },
     "Ajouter un repas" : {
       "comment" : "Bouton + de l'écran Repas.",
       "localizations" : {
@@ -635,6 +1206,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter un repas"
+          }
+        }
+      }
+    },
+    "Ajouter une séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a Workout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une séance"
           }
         }
       }
@@ -754,6 +1341,22 @@
         }
       }
     },
+    "Allergènes à éviter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allergens to avoid"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allergènes à éviter"
+          }
+        }
+      }
+    },
     "Annuler" : {
       "comment" : "Alerte de suppression d'un repas : annule la suppression.",
       "localizations" : {
@@ -767,6 +1370,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "Année de naissance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year of birth"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Année de naissance"
           }
         }
       }
@@ -803,6 +1422,39 @@
         }
       }
     },
+    "Aperçu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu"
+          }
+        }
+      }
+    },
+    "App Santé" : {
+      "comment" : "Titre de l'écran App Santé et ligne de disponibilité.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Santé"
+          }
+        }
+      }
+    },
     "Arachides" : {
       "comment" : "Allergène, libellé court d'une puce.",
       "localizations" : {
@@ -816,6 +1468,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arachides"
+          }
+        }
+      }
+    },
+    "Arrondi à la dizaine supérieure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rounded up to the nearest ten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrondi à la dizaine supérieure"
+          }
+        }
+      }
+    },
+    "Au moins 8 caractères, dont une lettre et un chiffre." : {
+      "comment" : "Erreur : mot de passe trop faible (RG02).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least 8 characters, including a letter and a number."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au moins 8 caractères, dont une lettre et un chiffre."
           }
         }
       }
@@ -869,6 +1554,54 @@
         }
       }
     },
+    "Aucune pesée sur cette période." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No weigh-ins in this period."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune pesée sur cette période."
+          }
+        }
+      }
+    },
+    "Aucune séance pour ces filtres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No workouts for these filters."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune séance pour ces filtres."
+          }
+        }
+      }
+    },
+    "Aucune séance pour l'instant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No workouts yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune séance pour l'instant."
+          }
+        }
+      }
+    },
     "Aujourd'hui" : {
       "localizations" : {
         "en" : {
@@ -881,6 +1614,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd'hui"
+          }
+        }
+      }
+    },
+    "Autorisation" : {
+      "comment" : "App Santé : ligne de l'état de l'autorisation HealthKit.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authorization"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisation"
+          }
+        }
+      }
+    },
+    "Autorise d'abord ZakFit à accéder à Santé." : {
+      "comment" : "Import Santé : la feuille d'autorisation n'a jamais été montrée.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First allow ZakFit to access Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorise d'abord ZakFit à accéder à Santé."
+          }
+        }
+      }
+    },
+    "Autoriser l'accès à Santé" : {
+      "comment" : "Bouton qui ouvre la feuille d'autorisation de Santé (22:431 et App Santé).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to Health"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l'accès à Santé"
+          }
+        }
+      }
+    },
+    "Autoriser les notifications" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les notifications"
+          }
+        }
+      }
+    },
+    "Autorisée" : {
+      "comment" : "App Santé : ZakFit peut écrire ce type dans Santé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisée"
           }
         }
       }
@@ -902,6 +1719,89 @@
         }
       }
     },
+    "Belle journée ! Jette un œil à ton bilan avant de dormir." : {
+      "comment" : "Notification : encouragement du soir.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nice day! Take a look at your summary before bed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belle journée ! Jette un œil à ton bilan avant de dormir."
+          }
+        }
+      }
+    },
+    "C'est définitif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is permanent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est définitif"
+          }
+        }
+      }
+    },
+    "C'est parti" : {
+      "comment" : "Dernier bouton du questionnaire (22:431).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's go"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est parti"
+          }
+        }
+      }
+    },
+    "C'est une estimation, pas une prescription. Tu peux la changer à tout moment dans Objectifs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's an estimate, not a prescription. You can change it anytime in Goals."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est une estimation, pas une prescription. Tu peux la changer à tout moment dans Objectifs."
+          }
+        }
+      }
+    },
+    "Calculé" : {
+      "comment" : "Puce de l'objectif calorique : calculé par ZakFit (RG34).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculated"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculé"
+          }
+        }
+      }
+    },
     "Calculé selon ton profil, ou fixé par toi." : {
       "localizations" : {
         "en" : {
@@ -914,6 +1814,55 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calculé selon ton profil, ou fixé par toi."
+          }
+        }
+      }
+    },
+    "Calories (facultatif)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories (optional)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories (facultatif)"
+          }
+        }
+      }
+    },
+    "Casher" : {
+      "comment" : "Préférence de viande (RG16).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kosher"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casher"
+          }
+        }
+      }
+    },
+    "Catégorie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catégorie"
           }
         }
       }
@@ -950,6 +1899,55 @@
         }
       }
     },
+    "Ce que tu manges" : {
+      "comment" : "Titre du questionnaire, étape Régime (21:276).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you eat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que tu manges"
+          }
+        }
+      }
+    },
+    "Ce qui est dans l'app Santé n'est pas touché" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's in the Health app isn't touched"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est dans l'app Santé n'est pas touché"
+          }
+        }
+      }
+    },
+    "Ce qui est dans l'app Santé n'est pas touché." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's in the Health app isn't touched."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est dans l'app Santé n'est pas touché."
+          }
+        }
+      }
+    },
     "Ce qui est enregistré" : {
       "localizations" : {
         "en" : {
@@ -978,6 +1976,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce qui sort de ton appareil"
+          }
+        }
+      }
+    },
+    "Ce type d'activité est archivé : choisis-en un autre." : {
+      "comment" : "Erreur 409 : le type d'activité de la séance est archivé (RG29).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This activity type is archived: choose another one."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce type d'activité est archivé : choisis-en un autre."
           }
         }
       }
@@ -1033,6 +2048,23 @@
         }
       }
     },
+    "Cet objectif est sous ta dépense de repos estimée." : {
+      "comment" : "Avertissement de l'objectif calorique (RG35).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This goal is below your estimated resting energy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet objectif est sous ta dépense de repos estimée."
+          }
+        }
+      }
+    },
     "Cet écran arrive bientôt." : {
       "localizations" : {
         "en" : {
@@ -1045,6 +2077,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cet écran arrive bientôt."
+          }
+        }
+      }
+    },
+    "Cette action demande ton accord pour les données de santé." : {
+      "comment" : "Erreur 409 : consentement santé nécessaire (RG10).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action requires your consent for health data."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette action demande ton accord pour les données de santé."
+          }
+        }
+      }
+    },
+    "Cette action est définitive." : {
+      "comment" : "Suppression d'une séance saisie dans ZakFit.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can’t be undone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette action est définitive."
           }
         }
       }
@@ -1066,6 +2132,71 @@
         }
       }
     },
+    "Cette semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette semaine"
+          }
+        }
+      }
+    },
+    "Changer le mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer le mot de passe"
+          }
+        }
+      }
+    },
+    "Chaque repas noté te rapproche de ton objectif." : {
+      "comment" : "Notification : motivation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every meal you log brings you closer to your goal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque repas noté te rapproche de ton objectif."
+          }
+        }
+      }
+    },
+    "Choisir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir"
+          }
+        }
+      }
+    },
     "Collation" : {
       "comment" : "Type de repas.",
       "localizations" : {
@@ -1079,6 +2210,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Collation"
+          }
+        }
+      }
+    },
+    "Compte et mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account and password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte et mot de passe"
           }
         }
       }
@@ -1099,6 +2246,22 @@
         }
       }
     },
+    "Confirmation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmation"
+          }
+        }
+      }
+    },
     "Confirmation du mot de passe" : {
       "localizations" : {
         "en" : {
@@ -1115,6 +2278,22 @@
         }
       }
     },
+    "Confirme avec ton mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm with your password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirme avec ton mot de passe"
+          }
+        }
+      }
+    },
     "Connecte-toi pour retrouver tes données sur tous tes appareils." : {
       "localizations" : {
         "en" : {
@@ -1127,6 +2306,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecte-toi pour retrouver tes données sur tous tes appareils."
+          }
+        }
+      }
+    },
+    "Connectée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectée"
           }
         }
       }
@@ -1229,6 +2424,23 @@
         }
       }
     },
+    "Continuer" : {
+      "comment" : "Bouton d'une étape du questionnaire.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        }
+      }
+    },
     "Continuer la saisie" : {
       "comment" : "Éditeur d'un repas : garde le brouillon ouvert après « Fermer ».",
       "localizations" : {
@@ -1308,6 +2520,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contrôle : l'énergie doit rester proche de 4 × protéines + 4 × glucides + 9 × lipides."
+          }
+        }
+      }
+    },
+    "Coupés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupés"
+          }
+        }
+      }
+    },
+    "Courbe des pesées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight chart"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courbe des pesées"
           }
         }
       }
@@ -1426,6 +2670,22 @@
         }
       }
     },
+    "Date" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
     "De 0 à 100 g pour 100 g." : {
       "comment" : "Aliment personnalisé : valeur hors bornes (RG18).",
       "localizations" : {
@@ -1439,6 +2699,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De 0 à 100 g pour 100 g."
+          }
+        }
+      }
+    },
+    "De 0 à 5 000 kcal." : {
+      "comment" : "Erreur : calories hors bornes (RG31).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From 0 to 5,000 kcal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 0 à 5 000 kcal."
           }
         }
       }
@@ -1460,6 +2737,72 @@
         }
       }
     },
+    "De 1 200 à 6 000 kcal. Les macros suivent les repères de l'ANSES." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From 1,200 to 6,000 kcal. Macros follow the ANSES guidelines."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 1 200 à 6 000 kcal. Les macros suivent les repères de l'ANSES."
+          }
+        }
+      }
+    },
+    "De 1 à 50 caractères." : {
+      "comment" : "Erreur : longueur d'un nom.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From 1 to 50 characters."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 1 à 50 caractères."
+          }
+        }
+      }
+    },
+    "De 1 à 600 minutes." : {
+      "comment" : "Erreur : durée hors bornes (RG30).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From 1 to 600 minutes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 1 à 600 minutes."
+          }
+        }
+      }
+    },
+    "De 1 à 600 minutes. La date ne peut pas être dans le futur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From 1 to 600 minutes. The date can’t be in the future."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 1 à 600 minutes. La date ne peut pas être dans le futur."
+          }
+        }
+      }
+    },
     "De 1 à 80 caractères." : {
       "comment" : "Aide du nom d'un favori.",
       "localizations" : {
@@ -1473,6 +2816,140 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De 1 à 80 caractères."
+          }
+        }
+      }
+    },
+    "Debout souvent, sport 3 à 5 fois par semaine" : {
+      "comment" : "Aide du niveau d'activité Actif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Often on your feet, exercise 3 to 5 times a week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debout souvent, sport 3 à 5 fois par semaine"
+          }
+        }
+      }
+    },
+    "Demande envoyée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request sent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande envoyée"
+          }
+        }
+      }
+    },
+    "Demandée" : {
+      "comment" : "App Santé : la feuille d'autorisation de Santé a déjà été montrée.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requested"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandée"
+          }
+        }
+      }
+    },
+    "Dernier import" : {
+      "comment" : "App Santé : titre du bilan du dernier import.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last import"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier import"
+          }
+        }
+      }
+    },
+    "Dernière pesée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last weigh-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière pesée"
+          }
+        }
+      }
+    },
+    "Dernière étape" : {
+      "comment" : "Titre du questionnaire, étape Permissions (22:431).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last step"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière étape"
+          }
+        }
+      }
+    },
+    "Difficile" : {
+      "comment" : "Difficulté d'un type d'activité (RG29).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difficile"
+          }
+        }
+      }
+    },
+    "Disponible" : {
+      "comment" : "App Santé : HealthKit existe sur l'appareil.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible"
           }
         }
       }
@@ -1510,6 +2987,120 @@
         }
       }
     },
+    "Donner mon accord" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give my consent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donner mon accord"
+          }
+        }
+      }
+    },
+    "Données de santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health data"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données de santé"
+          }
+        }
+      }
+    },
+    "Durée" : {
+      "comment" : "Tri des séances : les plus longues d'abord.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée"
+          }
+        }
+      }
+    },
+    "Durée (minutes)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration (minutes)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée (minutes)"
+          }
+        }
+      }
+    },
+    "Durée : toutes" : {
+      "comment" : "Filtre des séances : pas de durée minimale.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration: any"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée : toutes"
+          }
+        }
+      }
+    },
+    "Durée minimale" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum duration"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée minimale"
+          }
+        }
+      }
+    },
+    "Définir mon objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set my goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir mon objectif"
+          }
+        }
+      }
+    },
     "Déjeuner" : {
       "comment" : "Type de repas.",
       "localizations" : {
@@ -1527,6 +3118,39 @@
         }
       }
     },
+    "Déjà là" : {
+      "comment" : "Bilan de l'import : doublons écartés (même UUID Santé).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already there"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà là"
+          }
+        }
+      }
+    },
+    "Dépense de repos (Mifflin-St Jeor)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting energy (Mifflin-St Jeor)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépense de repos (Mifflin-St Jeor)"
+          }
+        }
+      }
+    },
     "Dîner" : {
       "comment" : "Type de repas.",
       "localizations" : {
@@ -1540,6 +3164,55 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dîner"
+          }
+        }
+      }
+    },
+    "Effacé tout de suite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erased right away"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacé tout de suite"
+          }
+        }
+      }
+    },
+    "Elle est aussi écrite dans l'app Santé si tu l'as autorisé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's also written to the Health app if you allowed it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle est aussi écrite dans l'app Santé si tu l'as autorisé."
+          }
+        }
+      }
+    },
+    "Elle reste dans l'app Santé, mais ZakFit l'ignorera : elle ne sera plus importée." : {
+      "comment" : "Suppression d'une séance importée de Santé : elle devient ignorée (RG33).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stays in the Health app, but ZakFit will ignore it: it won’t be imported again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle reste dans l'app Santé, mais ZakFit l'ignorera : elle ne sera plus importée."
           }
         }
       }
@@ -1573,6 +3246,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En créant un compte, tu acceptes les [conditions d'utilisation](zakfit-legal://terms) et la [politique de confidentialité](zakfit-legal://privacy)."
+          }
+        }
+      }
+    },
+    "Encouragement du soir" : {
+      "comment" : "Type de rappel (RG42).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evening encouragement"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encouragement du soir"
           }
         }
       }
@@ -1626,6 +3316,40 @@
         }
       }
     },
+    "Entre %@ et %@ : ZakFit est réservé aux 18 ans et plus." : {
+      "comment" : "Erreur : année de naissance hors bornes (RG12). Bornes : 1900 et l'année d'il y a 18 ans.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between %@ and %@: ZakFit is for people aged 18 and over."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre %@ et %@ : ZakFit est réservé aux 18 ans et plus."
+          }
+        }
+      }
+    },
+    "Entre 1 200 et 6 000 kcal." : {
+      "comment" : "Erreur : objectif saisi hors bornes (RG35).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between 1,200 and 6,000 kcal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre 1 200 et 6 000 kcal."
+          }
+        }
+      }
+    },
     "Entre 1 et 5 000 g." : {
       "comment" : "Erreur de quantité d'un aliment.",
       "localizations" : {
@@ -1639,6 +3363,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entre 1 et 5 000 g."
+          }
+        }
+      }
+    },
+    "Entre 100 et 250 cm." : {
+      "comment" : "Erreur : taille hors bornes (RG13).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between 100 and 250 cm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre 100 et 250 cm."
+          }
+        }
+      }
+    },
+    "Entre 30 et 300 kg." : {
+      "comment" : "Erreur : poids hors bornes (RG13).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between 30 and 300 kg."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre 30 et 300 kg."
+          }
+        }
+      }
+    },
+    "Estimation : ≈ %@ kcal" : {
+      "comment" : "Carte d'estimation d'une séance (27:713).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate: ≈ %@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation : ≈ %@ kcal"
+          }
+        }
+      }
+    },
+    "Estimation…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimating…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation…"
+          }
+        }
+      }
+    },
+    "Facile" : {
+      "comment" : "Difficulté d'un type d'activité (RG29).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facile"
+          }
+        }
+      }
+    },
+    "Femme" : {
+      "comment" : "Sexe, pour le calcul de l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Female"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Femme"
           }
         }
       }
@@ -1692,6 +3517,39 @@
         }
       }
     },
+    "Fixe ton objectif" : {
+      "comment" : "Titre du questionnaire, objectif saisi (22:367).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixe ton objectif"
+          }
+        }
+      }
+    },
+    "Fixer mon objectif moi-même" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set my own goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixer mon objectif moi-même"
+          }
+        }
+      }
+    },
     "Format attendu : nom@domaine.fr" : {
       "comment" : "Erreur sous le champ email : format invalide. Texte de la maquette, sans point final.",
       "localizations" : {
@@ -1722,6 +3580,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fruits à coque"
+          }
+        }
+      }
+    },
+    "Gardé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardé"
           }
         }
       }
@@ -1826,6 +3700,39 @@
         }
       }
     },
+    "Halal" : {
+      "comment" : "Préférence de viande (RG16).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halal"
+          }
+        }
+      }
+    },
+    "Heure des rappels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder time"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure des rappels"
+          }
+        }
+      }
+    },
     "Historique" : {
       "localizations" : {
         "en" : {
@@ -1838,6 +3745,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Historique"
+          }
+        }
+      }
+    },
+    "Homme" : {
+      "comment" : "Sexe, pour le calcul de l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Male"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homme"
+          }
+        }
+      }
+    },
+    "Ignorées" : {
+      "comment" : "Bilan de l'import : éléments supprimés dans ZakFit, donc ignorés (RG33).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignored"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorées"
+          }
+        }
+      }
+    },
+    "Il devient ta première pesée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It becomes your first weigh-in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il devient ta première pesée."
           }
         }
       }
@@ -1925,6 +3882,90 @@
         }
       }
     },
+    "Import" : {
+      "comment" : "App Santé : titre de la carte d'import.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        }
+      }
+    },
+    "Import en cours…" : {
+      "comment" : "App Santé : bouton pendant l'import.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import en cours…"
+          }
+        }
+      }
+    },
+    "Importe tes séances et tes pesées, et écris dans Santé celles que tu notes ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import your workouts and weigh-ins, and write the ones you log here to Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importe tes séances et tes pesées, et écris dans Santé celles que tu notes ici."
+          }
+        }
+      }
+    },
+    "Importer maintenant" : {
+      "comment" : "App Santé : bouton qui lance l'import.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import now"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer maintenant"
+          }
+        }
+      }
+    },
+    "Importées" : {
+      "comment" : "Bilan de l'import : éléments ajoutés.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importées"
+          }
+        }
+      }
+    },
     "Impossible d'accéder à la session enregistrée sur cet appareil." : {
       "comment" : "Erreur : le Trousseau a refusé de lire ou d'écrire le jeton de connexion.",
       "localizations" : {
@@ -1954,6 +3995,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d'ouvrir ta session"
+          }
+        }
+      }
+    },
+    "Inconnue" : {
+      "comment" : "App Santé : état de l'autorisation pas encore lu.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inconnue"
           }
         }
       }
@@ -2005,6 +4063,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indique ton prénom."
+          }
+        }
+      }
+    },
+    "Indisponible sur cet appareil" : {
+      "comment" : "App Santé : HealthKit absent.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available on this device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible sur cet appareil"
           }
         }
       }
@@ -2090,6 +4165,22 @@
         }
       }
     },
+    "Jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour"
+          }
+        }
+      }
+    },
     "Jour précédent" : {
       "comment" : "Barre du jour de l'écran Repas (VoiceOver).",
       "localizations" : {
@@ -2124,6 +4215,142 @@
         }
       }
     },
+    "Jours ajoutés" : {
+      "comment" : "Bilan de l'import : jours d'énergie active ajoutés.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days added"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours ajoutés"
+          }
+        }
+      }
+    },
+    "Jours mis à jour" : {
+      "comment" : "Bilan de l'import : jours d'énergie active mis à jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days updated"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours mis à jour"
+          }
+        }
+      }
+    },
+    "Kcal brûlées" : {
+      "comment" : "Métrique d'un objectif d'activité (RG37).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories burned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kcal brûlées"
+          }
+        }
+      }
+    },
+    "Kcal brûlées par jour" : {
+      "comment" : "Objectif d'activité : kcal par jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories burned per day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kcal brûlées par jour"
+          }
+        }
+      }
+    },
+    "Kcal brûlées par semaine" : {
+      "comment" : "Objectif d'activité : kcal par semaine.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories burned per week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kcal brûlées par semaine"
+          }
+        }
+      }
+    },
+    "Kcal brûlées par séance" : {
+      "comment" : "Objectif d'activité : kcal par séance.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories burned per session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kcal brûlées par séance"
+          }
+        }
+      }
+    },
+    "L'app Santé n'est pas disponible sur cet appareil." : {
+      "comment" : "Import Santé : HealthKit absent (iPad sans Santé, par exemple).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Health app is not available on this device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app Santé n'est pas disponible sur cet appareil."
+          }
+        }
+      }
+    },
+    "L'import depuis Santé demande ton accord santé. Sans lui, ZakFit ne lit rien dans Santé." : {
+      "comment" : "Erreur 409 de l'import Santé : le consentement santé n'est pas actif (RG10).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing from Health needs your health consent. Without it, ZakFit reads nothing from Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'import depuis Santé demande ton accord santé. Sans lui, ZakFit ne lit rien dans Santé."
+          }
+        }
+      }
+    },
     "L'inscription est réservée aux personnes de 18 ans ou plus. Ton compte est personnel. Un compte peut être bloqué ou suspendu en cas d'usage abusif." : {
       "localizations" : {
         "en" : {
@@ -2136,6 +4363,105 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'inscription est réservée aux personnes de 18 ans ou plus. Ton compte est personnel. Un compte peut être bloqué ou suspendu en cas d'usage abusif."
+          }
+        }
+      }
+    },
+    "L'énergie active s'affiche à part : elle n'entre pas dans les calories brûlées des séances." : {
+      "comment" : "Bilan de l'import : RG40.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active energy is shown separately: it is not counted in the calories burned by workouts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'énergie active s'affiche à part : elle n'entre pas dans les calories brûlées des séances."
+          }
+        }
+      }
+    },
+    "La date ne peut pas être dans le futur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The date can’t be in the future."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La date ne peut pas être dans le futur."
+          }
+        }
+      }
+    },
+    "La demande d'autorisation à Santé a échoué. Réessaie plus tard." : {
+      "comment" : "App Santé : requestAuthorization a échoué.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Health authorization request failed. Try again later."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La demande d'autorisation à Santé a échoué. Réessaie plus tard."
+          }
+        }
+      }
+    },
+    "La formule de Mifflin-St Jeor en a besoin pour estimer ta dépense de repos. Il ne sert qu'au calcul." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mifflin-St Jeor formula needs it to estimate your resting energy. It's only used for the calculation."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La formule de Mifflin-St Jeor en a besoin pour estimer ta dépense de repos. Il ne sert qu'au calcul."
+          }
+        }
+      }
+    },
+    "La lecture dans Santé a échoué. Réessaie plus tard." : {
+      "comment" : "Import Santé : une requête HealthKit a échoué.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading from Health failed. Try again later."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lecture dans Santé a échoué. Réessaie plus tard."
+          }
+        }
+      }
+    },
+    "La nouvelle valeur vaut à partir d'aujourd'hui. Les jours passés gardent l'ancienne." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new value applies from today. Past days keep the old one."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nouvelle valeur vaut à partir d'aujourd'hui. Les jours passés gardent l'ancienne."
           }
         }
       }
@@ -2157,6 +4483,40 @@
         }
       }
     },
+    "La répartition sort des repères de l'ANSES." : {
+      "comment" : "Avertissement de l'objectif calorique (RG36).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This split is outside the ANSES guidelines."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La répartition sort des repères de l'ANSES."
+          }
+        }
+      }
+    },
+    "Laisse vide pour une estimation" : {
+      "comment" : "Invite du champ des calories d'une séance.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave empty for an estimate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisse vide pour une estimation"
+          }
+        }
+      }
+    },
     "Lait" : {
       "comment" : "Allergène, libellé court d'une puce.",
       "localizations" : {
@@ -2174,6 +4534,57 @@
         }
       }
     },
+    "Le %@, texte %@" : {
+      "comment" : "Date et version de l'accord santé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On %@, text %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le %@, texte %@"
+          }
+        }
+      }
+    },
+    "Le calcul demande ton accord santé, un profil complet et une pesée." : {
+      "comment" : "Erreur 409 : l'objectif calculé n'est pas possible (RG34).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The calculation requires your health consent, a complete profile and a weigh-in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le calcul demande ton accord santé, un profil complet et une pesée."
+          }
+        }
+      }
+    },
+    "Le mot de passe est incorrect." : {
+      "comment" : "Erreur sous le champ de la suppression du compte (400).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The password is incorrect."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mot de passe est incorrect."
+          }
+        }
+      }
+    },
     "Le nom d'un favori compte de 1 à 80 caractères." : {
       "comment" : "Nom d'un favori vide ou trop long (RG27).",
       "localizations" : {
@@ -2187,6 +4598,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le nom d'un favori compte de 1 à 80 caractères."
+          }
+        }
+      }
+    },
+    "Le profil, le régime et les pesées demandent ton accord santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile, diet and weigh-ins require your health consent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le profil, le régime et les pesées demandent ton accord santé."
           }
         }
       }
@@ -2241,6 +4668,22 @@
         }
       }
     },
+    "Les calories estimées de tes séances" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The estimated calories of your workouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les calories estimées de tes séances"
+          }
+        }
+      }
+    },
     "Les deux mots de passe sont différents." : {
       "comment" : "Erreur sous la confirmation : différente du mot de passe. Texte de la maquette.",
       "localizations" : {
@@ -2270,6 +4713,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les données lues dans Santé sont copiées sur le serveur ZakFit."
+          }
+        }
+      }
+    },
+    "Les macros ne correspondent pas à l'objectif à 10 % près." : {
+      "comment" : "Avertissement de l'objectif calorique (RG36).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The macros don't match the goal within 10%."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les macros ne correspondent pas à l'objectif à 10 % près."
+          }
+        }
+      }
+    },
+    "Les notifications sont refusées : autorise-les pour ZakFit dans Réglages, puis Notifications, pour recevoir tes rappels." : {
+      "comment" : "Rappels : les notifications sont refusées dans iOS, les rappels activés ne s'afficheront pas (RG42).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are turned off: allow them for ZakFit in Settings, then Notifications, to get your reminders."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications sont refusées : autorise-les pour ZakFit dans Réglages, puis Notifications, pour recevoir tes rappels."
+          }
+        }
+      }
+    },
+    "Les pesées sont des données de santé : elles demandent ton accord, dans Réglages › Données de santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh-ins are health data: they require your consent, in Settings › Health data."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pesées sont des données de santé : elles demandent ton accord, dans Réglages › Données de santé."
+          }
+        }
+      }
+    },
+    "Les rappels sont des notifications de l'iPhone : rien n'est envoyé par le serveur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders are iPhone notifications: nothing is sent by the server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rappels sont des notifications de l'iPhone : rien n'est envoyé par le serveur."
+          }
+        }
+      }
+    },
+    "Les séances importées de Santé et l'énergie active" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts imported from Health and active energy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les séances importées de Santé et l'énergie active"
           }
         }
       }
@@ -2341,6 +4866,23 @@
         }
       }
     },
+    "Maintien" : {
+      "comment" : "Orientation de l'objectif (RG15).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintien"
+          }
+        }
+      }
+    },
     "Mes aliments" : {
       "comment" : "Pastille de la recherche : seulement les aliments personnalisés.",
       "localizations" : {
@@ -2358,6 +4900,90 @@
         }
       }
     },
+    "Mesure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measure"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesure"
+          }
+        }
+      }
+    },
+    "Minutes" : {
+      "comment" : "Métrique d'un objectif d'activité (RG37).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes"
+          }
+        }
+      }
+    },
+    "Minutes actives par jour" : {
+      "comment" : "Objectif d'activité : minutes par jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active minutes per day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes actives par jour"
+          }
+        }
+      }
+    },
+    "Minutes actives par semaine" : {
+      "comment" : "Objectif d'activité : minutes par semaine.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active minutes per week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes actives par semaine"
+          }
+        }
+      }
+    },
+    "Mises à jour" : {
+      "comment" : "Bilan de l'import : pesées du jour remplacées par une plus récente.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mises à jour"
+          }
+        }
+      }
+    },
     "Modifier" : {
       "comment" : "Menu d'un repas : ouvre l'éditeur prérempli.",
       "localizations" : {
@@ -2371,6 +4997,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier"
+          }
+        }
+      }
+    },
+    "Modifier l'objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier l'objectif"
+          }
+        }
+      }
+    },
+    "Modifier la séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Workout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la séance"
+          }
+        }
+      }
+    },
+    "Modifier la valeur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the value"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la valeur"
+          }
+        }
+      }
+    },
+    "Modéré" : {
+      "comment" : "Niveau d'activité (RG14), PAL 1,6.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modéré"
+          }
+        }
+      }
+    },
+    "Modérée" : {
+      "comment" : "Difficulté d'un type d'activité (RG29).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modérée"
           }
         }
       }
@@ -2425,6 +5133,39 @@
         }
       }
     },
+    "Mot de passe actuel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot de passe actuel"
+          }
+        }
+      }
+    },
+    "Mot de passe actuel incorrect, ou nouveau mot de passe refusé." : {
+      "comment" : "Erreur 400 du changement de mot de passe.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current password incorrect, or new password refused."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot de passe actuel incorrect, ou nouveau mot de passe refusé."
+          }
+        }
+      }
+    },
     "Mot de passe trop long : 72 caractères au plus, une lettre accentuée compte pour 2." : {
       "comment" : "Erreur sous le mot de passe : plus de 72 octets UTF-8 (limite de bcrypt).",
       "localizations" : {
@@ -2442,6 +5183,23 @@
         }
       }
     },
+    "Motivation" : {
+      "comment" : "Type de rappel (RG42).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivation"
+          }
+        }
+      }
+    },
     "Moutarde" : {
       "comment" : "Allergène, libellé court d'une puce.",
       "localizations" : {
@@ -2455,6 +5213,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moutarde"
+          }
+        }
+      }
+    },
+    "Niveau d'activité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity level"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau d'activité"
           }
         }
       }
@@ -2525,6 +5299,104 @@
         }
       }
     },
+    "Non accordé" : {
+      "comment" : "App Santé : pas de consentement santé actif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not granted"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non accordé"
+          }
+        }
+      }
+    },
+    "Non connectée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not connected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non connectée"
+          }
+        }
+      }
+    },
+    "Non reconnues" : {
+      "comment" : "Bilan de l'import : type de séance sans équivalent dans ZakFit (RG33).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not recognised"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non reconnues"
+          }
+        }
+      }
+    },
+    "Notifications autorisées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications allowed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications autorisées"
+          }
+        }
+      }
+    },
+    "Notifications refusées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications denied"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications refusées"
+          }
+        }
+      }
+    },
+    "Nouveau mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau mot de passe"
+          }
+        }
+      }
+    },
     "Nouveau repas" : {
       "localizations" : {
         "en" : {
@@ -2557,6 +5429,38 @@
         }
       }
     },
+    "Nouvel objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvel objectif"
+          }
+        }
+      }
+    },
+    "Nouvelle séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Workout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle séance"
+          }
+        }
+      }
+    },
     "OK" : {
       "comment" : "Bouton du clavier : ferme le clavier.",
       "localizations" : {
@@ -2574,6 +5478,38 @@
         }
       }
     },
+    "Objectif (kcal par jour)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal (kcal per day)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif (kcal par jour)"
+          }
+        }
+      }
+    },
+    "Objectif calorique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorie goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif calorique"
+          }
+        }
+      }
+    },
     "Objectifs" : {
       "localizations" : {
         "en" : {
@@ -2586,6 +5522,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objectifs"
+          }
+        }
+      }
+    },
+    "Objectifs d'activité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity goals"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs d'activité"
+          }
+        }
+      }
+    },
+    "Orientation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orientation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orientation"
+          }
+        }
+      }
+    },
+    "Par jour" : {
+      "comment" : "Période d'un objectif d'activité (RG37).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par jour"
+          }
+        }
+      }
+    },
+    "Par semaine" : {
+      "comment" : "Période d'un objectif d'activité (RG37).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par semaine"
+          }
+        }
+      }
+    },
+    "Par séance" : {
+      "comment" : "Période d'un objectif d'activité, kcal seulement (RG37).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par séance"
+          }
+        }
+      }
+    },
+    "Parle-nous de toi" : {
+      "comment" : "Titre du questionnaire, étape Profil (20:208).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell us about yourself"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parle-nous de toi"
           }
         }
       }
@@ -2622,6 +5658,54 @@
         }
       }
     },
+    "Pas d'accord en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No consent in progress"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d'accord en cours"
+          }
+        }
+      }
+    },
+    "Pas d'estimation sans ton accord santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estimate without your health consent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d'estimation sans ton accord santé"
+          }
+        }
+      }
+    },
+    "Pas encore d'estimation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estimate yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore d'estimation"
+          }
+        }
+      }
+    },
     "Pas encore de compte ?" : {
       "localizations" : {
         "en" : {
@@ -2638,6 +5722,23 @@
         }
       }
     },
+    "Pas encore demandée" : {
+      "comment" : "App Santé : la feuille d'autorisation n'a jamais été montrée.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not requested yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore demandée"
+          }
+        }
+      }
+    },
     "Pas un avis médical" : {
       "localizations" : {
         "en" : {
@@ -2650,6 +5751,121 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas un avis médical"
+          }
+        }
+      }
+    },
+    "Pense à noter ta pesée du jour." : {
+      "comment" : "Notification : rappel de pesée.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember to log today's weigh-in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pense à noter ta pesée du jour."
+          }
+        }
+      }
+    },
+    "Perte" : {
+      "comment" : "Orientation de l'objectif (RG15).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lose"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perte"
+          }
+        }
+      }
+    },
+    "Pesée du jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's weigh-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesée du jour"
+          }
+        }
+      }
+    },
+    "Pesée enregistrée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh-in saved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesée enregistrée."
+          }
+        }
+      }
+    },
+    "Pesée enregistrée. Elle n'a pas pu être écrite dans Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh-in saved. It couldn't be written to Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesée enregistrée. Elle n'a pas pu être écrite dans Santé."
+          }
+        }
+      }
+    },
+    "Pesées" : {
+      "comment" : "Bilan de l'import : groupe des pesées.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh-ins"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesées"
+          }
+        }
+      }
+    },
+    "Pesées indisponibles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh-ins unavailable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesées indisponibles"
           }
         }
       }
@@ -2671,6 +5887,22 @@
         }
       }
     },
+    "Plage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Range"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage"
+          }
+        }
+      }
+    },
     "Plus" : {
       "comment" : "Bouton + de la quantité (VoiceOver).",
       "localizations" : {
@@ -2684,6 +5916,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus"
+          }
+        }
+      }
+    },
+    "Plus anciennes" : {
+      "comment" : "Tri des séances : les plus anciennes d'abord.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oldest"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus anciennes"
           }
         }
       }
@@ -2721,6 +5970,23 @@
         }
       }
     },
+    "Plus récentes" : {
+      "comment" : "Tri des séances : les plus récentes d'abord.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newest"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus récentes"
+          }
+        }
+      }
+    },
     "Plus tard" : {
       "localizations" : {
         "en" : {
@@ -2737,6 +6003,38 @@
         }
       }
     },
+    "Poids" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids"
+          }
+        }
+      }
+    },
+    "Poids (kg)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight (kg)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids (kg)"
+          }
+        }
+      }
+    },
     "Poids de l'unité (g)" : {
       "localizations" : {
         "en" : {
@@ -2749,6 +6047,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poids de l'unité (g)"
+          }
+        }
+      }
+    },
+    "Poids du jour (kg)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's weight (kg)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids du jour (kg)"
           }
         }
       }
@@ -2887,6 +6201,57 @@
         }
       }
     },
+    "Pour changer ce que ZakFit peut lire ou écrire, ouvre Réglages, puis Santé, puis Accès aux données." : {
+      "comment" : "App Santé : où changer les autorisations après la première demande.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To change what ZakFit may read or write, open Settings, then Health, then Data Access."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour changer ce que ZakFit peut lire ou écrire, ouvre Réglages, puis Santé, puis Accès aux données."
+          }
+        }
+      }
+    },
+    "Pour noter ta pesée du jour" : {
+      "comment" : "Aide du rappel de pesée.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To log today's weigh-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour noter ta pesée du jour"
+          }
+        }
+      }
+    },
+    "Prise de masse" : {
+      "comment" : "Orientation de l'objectif (RG15).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gain muscle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prise de masse"
+          }
+        }
+      }
+    },
     "Produit animal" : {
       "localizations" : {
         "en" : {
@@ -2916,6 +6281,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Produit animal · ton régime végan"
+          }
+        }
+      }
+    },
+    "Profil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        }
+      }
+    },
+    "Profil de santé : année, sexe, taille, niveau, orientation, régime et allergènes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health profile: year, sex, height, level, orientation, diet and allergens"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil de santé : année, sexe, taille, niveau, orientation, régime et allergènes"
           }
         }
       }
@@ -2950,6 +6347,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protéines %@ g"
+          }
+        }
+      }
+    },
+    "Protéines %lld g · Glucides %lld g · Lipides %lld g" : {
+      "comment" : "Macros de l'objectif calorique, en grammes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein %lld g · Carbs %lld g · Fat %lld g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protéines %lld g · Glucides %lld g · Lipides %lld g"
           }
         }
       }
@@ -3002,6 +6416,22 @@
         }
       }
     },
+    "Période" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Period"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Période"
+          }
+        }
+      }
+    },
     "Quand" : {
       "comment" : "Jour du repas dans l'éditeur.",
       "localizations" : {
@@ -3048,6 +6478,155 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelques infos pour commencer."
+          }
+        }
+      }
+    },
+    "Rappel de pesée" : {
+      "comment" : "Type de rappel (RG42).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh-in reminder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappel de pesée"
+          }
+        }
+      }
+    },
+    "Rappel de séance" : {
+      "comment" : "Type de rappel (RG42).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout reminder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappel de séance"
+          }
+        }
+      }
+    },
+    "Rappels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels"
+          }
+        }
+      }
+    },
+    "Rechercher un type" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher un type"
+          }
+        }
+      }
+    },
+    "Refusée" : {
+      "comment" : "App Santé : ZakFit ne peut pas écrire ce type dans Santé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denied"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusée"
+          }
+        }
+      }
+    },
+    "Refusées" : {
+      "comment" : "Bilan de l'import : éléments refusés par l'API (durée, date, kcal).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusées"
+          }
+        }
+      }
+    },
+    "Refusés" : {
+      "comment" : "Bilan de l'import : jours refusés par l'API.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusés"
+          }
+        }
+      }
+    },
+    "Remplacer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacer"
+          }
+        }
+      }
+    },
+    "Remplacer la pesée du jour ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace today's weigh-in?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacer la pesée du jour ?"
           }
         }
       }
@@ -3150,6 +6729,38 @@
         }
       }
     },
+    "Retirer mon accord" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw my consent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer mon accord"
+          }
+        }
+      }
+    },
+    "Retirer ton accord ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw your consent?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer ton accord ?"
+          }
+        }
+      }
+    },
     "Retiré du favori, car archivé : %@." : {
       "comment" : "Repas depuis un favori : aliments archivés retirés (RG22).",
       "localizations" : {
@@ -3180,6 +6791,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retiré du repas, car tu l'as supprimé : %@."
+          }
+        }
+      }
+    },
+    "Retour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour"
           }
         }
       }
@@ -3265,6 +6892,38 @@
         }
       }
     },
+    "Réglages" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages"
+          }
+        }
+      }
+    },
+    "Répartition proposée (repères ANSES)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested split (ANSES guidelines)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répartition proposée (repères ANSES)"
+          }
+        }
+      }
+    },
     "S'il sert déjà à un repas ou à un favori, il sera archivé : ces repas restent lisibles, mais il ne s'ajoute plus." : {
       "localizations" : {
         "en" : {
@@ -3277,6 +6936,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "S'il sert déjà à un repas ou à un favori, il sera archivé : ces repas restent lisibles, mais il ne s'ajoute plus."
+          }
+        }
+      }
+    },
+    "Sa progression passée reste dans ton historique." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its past progress stays in your history."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa progression passée reste dans ton historique."
+          }
+        }
+      }
+    },
+    "Saisi" : {
+      "comment" : "Puce de l'objectif calorique : saisi à la main (RG35).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisi"
           }
         }
       }
@@ -3298,6 +6990,23 @@
         }
       }
     },
+    "Saisie du jour gardée" : {
+      "comment" : "Bilan de l'import : une pesée saisie le même jour l'emporte (RG39).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same-day entry kept"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie du jour gardée"
+          }
+        }
+      }
+    },
     "Saisis tes séances, ou importe-les depuis l'app Santé." : {
       "localizations" : {
         "en" : {
@@ -3314,6 +7023,23 @@
         }
       }
     },
+    "Sans accord santé, ZakFit ne lit rien dans Santé et n'y écrit rien." : {
+      "comment" : "App Santé : note quand le consentement santé n'est pas actif (RG10).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without health consent, ZakFit reads nothing from Health and writes nothing to it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans accord santé, ZakFit ne lit rien dans Santé et n'y écrit rien."
+          }
+        }
+      }
+    },
     "Sans allergènes renseignés, un aliment n'est jamais présenté comme compatible. Celui-ci n'est visible que par toi." : {
       "localizations" : {
         "en" : {
@@ -3326,6 +7052,89 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans allergènes renseignés, un aliment n'est jamais présenté comme compatible. Celui-ci n'est visible que par toi."
+          }
+        }
+      }
+    },
+    "Sans données de santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without health data"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans données de santé"
+          }
+        }
+      }
+    },
+    "Sans porc" : {
+      "comment" : "Préférence de viande (RG16).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pork"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans porc"
+          }
+        }
+      }
+    },
+    "Sans ton accord, ZakFit ne calcule pas ton objectif et n'estime pas les calories de tes séances." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without your consent, ZakFit doesn't calculate your goal or estimate the calories of your workouts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans ton accord, ZakFit ne calcule pas ton objectif et n'estime pas les calories de tes séances."
+          }
+        }
+      }
+    },
+    "Santé" : {
+      "comment" : "Séance importée de l'app Santé (RG33).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Santé"
+          }
+        }
+      }
+    },
+    "Santé te demandera, type par type, ce que ZakFit peut lire et écrire : séances, poids et énergie active." : {
+      "comment" : "App Santé : explication avant la feuille d'autorisation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health will ask you, type by type, what ZakFit may read and write: workouts, weight and active energy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Santé te demandera, type par type, ce que ZakFit peut lire et écrire : séances, poids et énergie active."
           }
         }
       }
@@ -3379,6 +7188,39 @@
         }
       }
     },
+    "Sexe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sex"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sexe"
+          }
+        }
+      }
+    },
+    "Si tu n'as pas encore bougé aujourd'hui" : {
+      "comment" : "Aide du rappel de séance.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you haven't moved yet today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu n'as pas encore bougé aujourd'hui"
+          }
+        }
+      }
+    },
     "Soja" : {
       "comment" : "Allergène, libellé court d'une puce.",
       "localizations" : {
@@ -3392,6 +7234,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soja"
+          }
+        }
+      }
+    },
+    "Standard" : {
+      "comment" : "Préférence de viande (RG16).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
           }
         }
       }
@@ -3495,6 +7354,54 @@
         }
       }
     },
+    "Supprimer cet objectif ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this goal?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cet objectif ?"
+          }
+        }
+      }
+    },
+    "Supprimer cette séance ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this workout?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette séance ?"
+          }
+        }
+      }
+    },
+    "Supprimer définitivement mon compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently delete my account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer définitivement mon compte"
+          }
+        }
+      }
+    },
     "Supprimer le favori" : {
       "localizations" : {
         "en" : {
@@ -3528,6 +7435,73 @@
         }
       }
     },
+    "Supprimer mon compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete my account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer mon compte"
+          }
+        }
+      }
+    },
+    "Séance enregistrée, mais pas copiée dans Santé." : {
+      "comment" : "Note discrète : l'écriture dans Santé a échoué après l'enregistrement.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout saved, but not copied to Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance enregistrée, mais pas copiée dans Santé."
+          }
+        }
+      }
+    },
+    "Séances" : {
+      "comment" : "Bilan de l'import : groupe des séances.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances"
+          }
+        }
+      }
+    },
+    "Séances de Santé sans équivalent dans ZakFit, écartées : %lld" : {
+      "comment" : "Bilan de l'import : nombre de séances d'un type non reconnu (RG33).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health workouts with no ZakFit match, skipped: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances de Santé sans équivalent dans ZakFit, écartées : %lld"
+          }
+        }
+      }
+    },
     "Séances importées de Santé, si tu l'autorises" : {
       "localizations" : {
         "en" : {
@@ -3540,6 +7514,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Séances importées de Santé, si tu l'autorises"
+          }
+        }
+      }
+    },
+    "Séances par jour" : {
+      "comment" : "Objectif d'activité : séances par jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions per day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances par jour"
+          }
+        }
+      }
+    },
+    "Séances par semaine" : {
+      "comment" : "Objectif d'activité : séances par semaine.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions per week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances par semaine"
+          }
+        }
+      }
+    },
+    "Sédentaire" : {
+      "comment" : "Niveau d'activité (RG14), PAL 1,4.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedentary"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sédentaire"
           }
         }
       }
@@ -3557,6 +7582,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sésame"
+          }
+        }
+      }
+    },
+    "Taille (cm)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height (cm)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille (cm)"
           }
         }
       }
@@ -3626,6 +7667,22 @@
         }
       }
     },
+    "Tes données de santé sont effacées tout de suite. Ton objectif passe en saisi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your health data is erased right away. Your goal switches to entered."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données de santé sont effacées tout de suite. Ton objectif passe en saisi."
+          }
+        }
+      }
+    },
     "Tes données sont gardées tant que ton compte existe. Si tu retires ton accord santé, tes données de santé sont effacées. Si tu supprimes ton compte, toutes tes données sont effacées. Ce qui est dans l'app Santé reste à toi." : {
       "localizations" : {
         "en" : {
@@ -3674,6 +7731,22 @@
         }
       }
     },
+    "Tes repas, tes favoris et tes aliments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your meals, favorites and foods"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes repas, tes favoris et tes aliments"
+          }
+        }
+      }
+    },
     "Tes saisies sont envoyées au serveur ZakFit. Les données lues dans Santé sont copiées sur le serveur ZakFit, seulement avec ton accord. Les photos de repas ne quittent jamais ton appareil. Sur ton appareil, l'app ne garde que ton jeton de connexion, dans le Trousseau." : {
       "localizations" : {
         "en" : {
@@ -3690,6 +7763,55 @@
         }
       }
     },
+    "Tes séances, tes pesées et tes objectifs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your workouts, weigh-ins and goals"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes séances, tes pesées et tes objectifs"
+          }
+        }
+      }
+    },
+    "Ton accord santé est déjà retiré." : {
+      "comment" : "Erreur 409 : aucun consentement santé actif à retirer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your health consent is already withdrawn."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton accord santé est déjà retiré."
+          }
+        }
+      }
+    },
+    "Ton accord santé et tes réglages" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your health consent and your settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton accord santé et tes réglages"
+          }
+        }
+      }
+    },
     "Ton compte" : {
       "localizations" : {
         "en" : {
@@ -3702,6 +7824,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ton compte"
+          }
+        }
+      }
+    },
+    "Ton compte est à jour." : {
+      "comment" : "Confirmation : prénom, nom ou email enregistrés.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account is up to date."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton compte est à jour."
+          }
+        }
+      }
+    },
+    "Ton compte et ton profil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account and your profile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton compte et ton profil"
           }
         }
       }
@@ -3723,6 +7878,22 @@
         }
       }
     },
+    "Ton compte, tes repas et tes séances saisies" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account, your meals and the workouts you entered"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton compte, tes repas et tes séances saisies"
+          }
+        }
+      }
+    },
     "Ton consentement santé est déjà enregistré." : {
       "comment" : "Erreur 409 : un consentement santé est déjà actif.",
       "localizations" : {
@@ -3736,6 +7907,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ton consentement santé est déjà enregistré."
+          }
+        }
+      }
+    },
+    "Ton mot de passe est changé." : {
+      "comment" : "Confirmation : mot de passe changé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your password has been changed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton mot de passe est changé."
+          }
+        }
+      }
+    },
+    "Ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton objectif"
+          }
+        }
+      }
+    },
+    "Ton objectif calorique, qui passe en saisi à sa valeur du jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your calorie goal, which switches to entered at today's value"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton objectif calorique, qui passe en saisi à sa valeur du jour"
+          }
+        }
+      }
+    },
+    "Ton objectif du jour" : {
+      "comment" : "Titre du questionnaire, objectif calculé (22:286).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your daily goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton objectif du jour"
           }
         }
       }
@@ -3756,6 +7993,57 @@
         }
       }
     },
+    "Ton rythme de vie" : {
+      "comment" : "Titre du questionnaire, étape Activité (21:199).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your daily rhythm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton rythme de vie"
+          }
+        }
+      }
+    },
+    "Ton âge sort de la plage de la formule (19 à 78 ans) : le calcul est moins précis." : {
+      "comment" : "Avertissement de l'objectif calorique (RG12).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your age is outside the formula's range (19 to 78): the estimate is less precise."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton âge sort de la plage de la formule (19 à 78 ans) : le calcul est moins précis."
+          }
+        }
+      }
+    },
+    "Ton âge sort de la plage du Compendium adulte (19 à 59 ans) : l'estimation est indicative." : {
+      "comment" : "Estimation d'une séance hors de 19 à 59 ans (RG12).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your age is outside the adult Compendium range (19 to 59): the estimate is only a guide."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton âge sort de la plage du Compendium adulte (19 à 59 ans) : l'estimation est indicative."
+          }
+        }
+      }
+    },
     "Total du repas" : {
       "comment" : "Carte des totaux de l'éditeur.",
       "localizations" : {
@@ -3769,6 +8057,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Total du repas"
+          }
+        }
+      }
+    },
+    "Total incomplet : une séance n'a pas de calories." : {
+      "comment" : "Carte de la semaine : une séance a des kcal non renseignées (RG31).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete total: a workout has no calories."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total incomplet : une séance n'a pas de calories."
           }
         }
       }
@@ -3807,6 +8112,155 @@
         }
       }
     },
+    "Tout est effacé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything is erased"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout est effacé"
+          }
+        }
+      }
+    },
+    "Toutes" : {
+      "comment" : "Capsule de catégorie : toutes les séances.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes"
+          }
+        }
+      }
+    },
+    "Toutes les activités" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All activities"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les activités"
+          }
+        }
+      }
+    },
+    "Toutes les dates" : {
+      "comment" : "Filtre des séances : pas de période.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All dates"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les dates"
+          }
+        }
+      }
+    },
+    "Toutes tes pesées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All your weigh-ins"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes tes pesées"
+          }
+        }
+      }
+    },
+    "Travail assis, peu de marche" : {
+      "comment" : "Aide du niveau d'activité Sédentaire.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desk job, little walking"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travail assis, peu de marche"
+          }
+        }
+      }
+    },
+    "Travail physique ou sport presque tous les jours" : {
+      "comment" : "Aide du niveau d'activité Très actif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Physical work or exercise almost every day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travail physique ou sport presque tous les jours"
+          }
+        }
+      }
+    },
+    "Tri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tri"
+          }
+        }
+      }
+    },
+    "Tri : %@" : {
+      "comment" : "Menu du tri des séances : tri choisi.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tri : %@"
+          }
+        }
+      }
+    },
     "Trop de tentatives. Réessaie plus tard." : {
       "comment" : "Erreur 429 : trop de requêtes en peu de temps.",
       "localizations" : {
@@ -3824,6 +8278,23 @@
         }
       }
     },
+    "Très actif" : {
+      "comment" : "Niveau d'activité (RG14), PAL 2,0.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Very active"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Très actif"
+          }
+        }
+      }
+    },
     "Tu as déjà un favori de ce nom." : {
       "comment" : "Erreur 409 : le nom du favori est déjà pris (RG27).",
       "localizations" : {
@@ -3837,6 +8308,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu as déjà un favori de ce nom."
+          }
+        }
+      }
+    },
+    "Tu as déjà un objectif en cours pour cette mesure et cette période." : {
+      "comment" : "Erreur 409 : un objectif d'activité en cours existe déjà (RG37).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have a current goal for this measure and period."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as déjà un objectif en cours pour cette mesure et cette période."
+          }
+        }
+      }
+    },
+    "Tu as déjà une pesée aujourd'hui. Une seule pesée compte par jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have a weigh-in today. Only one weigh-in counts per day."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as déjà une pesée aujourd'hui. Une seule pesée compte par jour."
+          }
+        }
+      }
+    },
+    "Tu as déjà une pesée ce jour-là." : {
+      "comment" : "Erreur 409 : une pesée existe déjà ce jour-là (RG39).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have a weigh-in that day."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as déjà une pesée ce jour-là."
+          }
+        }
+      }
+    },
+    "Tu n'as pas encore d'objectif. Termine ton profil ou fixe-le toi-même." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have a goal yet. Finish your profile or set it yourself."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu n'as pas encore d'objectif. Termine ton profil ou fixe-le toi-même."
           }
         }
       }
@@ -3870,6 +8407,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu peux supprimer ton compte à tout moment depuis les réglages. Toutes tes données sont alors effacées du serveur ZakFit."
+          }
+        }
+      }
+    },
+    "Type" : {
+      "comment" : "Tri des séances : par nom de type.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        }
+      }
+    },
+    "Type d'activité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity Type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type d'activité"
           }
         }
       }
@@ -3908,6 +8478,40 @@
         }
       }
     },
+    "Un bilan positif en fin de journée" : {
+      "comment" : "Aide de l'encouragement du soir.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A positive wrap-up at the end of the day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bilan positif en fin de journée"
+          }
+        }
+      }
+    },
+    "Un nombre entier plus grand que 0." : {
+      "comment" : "Erreur : valeur d'un objectif d'activité (RG37).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A whole number greater than 0."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nombre entier plus grand que 0."
+          }
+        }
+      }
+    },
     "Un objectif à ta mesure" : {
       "localizations" : {
         "en" : {
@@ -3924,6 +8528,56 @@
         }
       }
     },
+    "Un petit mot pour garder le cap" : {
+      "comment" : "Aide du rappel de motivation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little nudge to stay on track"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit mot pour garder le cap"
+          }
+        }
+      }
+    },
+    "Un peu de marche, sport 1 à 2 fois par semaine" : {
+      "comment" : "Aide du niveau d'activité Modéré.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some walking, exercise 1 to 2 times a week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu de marche, sport 1 à 2 fois par semaine"
+          }
+        }
+      }
+    },
+    "Un rappel par jour à 18 h, que tu règles dans Objectifs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One reminder a day at 6 PM, which you can adjust in Goals."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rappel par jour à 18 h, que tu règles dans Objectifs."
+          }
+        }
+      }
+    },
     "Une app de formation" : {
       "localizations" : {
         "en" : {
@@ -3936,6 +8590,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une app de formation"
+          }
+        }
+      }
+    },
+    "Une petite séance aujourd'hui ? Même 15 minutes comptent." : {
+      "comment" : "Notification : rappel de séance.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A short workout today? Even 15 minutes counts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une petite séance aujourd'hui ? Même 15 minutes comptent."
           }
         }
       }
@@ -3990,6 +8661,22 @@
         }
       }
     },
+    "Valeur visée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target value"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeur visée"
+          }
+        }
+      }
+    },
     "Valeurs pour 100 g" : {
       "localizations" : {
         "en" : {
@@ -4006,6 +8693,39 @@
         }
       }
     },
+    "Valider cet objectif" : {
+      "comment" : "Bouton de l'objectif calculé (22:286).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valider cet objectif"
+          }
+        }
+      }
+    },
+    "Venue de Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From Health"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venue de Santé"
+          }
+        }
+      }
+    },
     "Version du 6 décembre 2026." : {
       "localizations" : {
         "en" : {
@@ -4018,6 +8738,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version du 6 décembre 2026."
+          }
+        }
+      }
+    },
+    "Viande" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viande"
           }
         }
       }
@@ -4039,6 +8775,55 @@
         }
       }
     },
+    "Végan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vegan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Végan"
+          }
+        }
+      }
+    },
+    "Végétarien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vegetarian"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Végétarien"
+          }
+        }
+      }
+    },
+    "ZakFit copie sur son serveur tes séances, tes pesées et ton énergie active des 30 derniers jours, puis les nouveautés à chaque ouverture. Ce que ZakFit a écrit dans Santé n'est pas relu." : {
+      "comment" : "App Santé : ce que fait l'import.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit copies your workouts, weigh-ins and active energy from the last 30 days to its server, then what is new each time you open the app. What ZakFit wrote to Health is not read back."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit copie sur son serveur tes séances, tes pesées et ton énergie active des 30 derniers jours, puis les nouveautés à chaque ouverture. Ce que ZakFit a écrit dans Santé n'est pas relu."
+          }
+        }
+      }
+    },
     "ZakFit est une application réalisée dans le cadre d'une formation. Elle aide à suivre ses repas, ses activités et un objectif calorique." : {
       "localizations" : {
         "en" : {
@@ -4051,6 +8836,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ZakFit est une application réalisée dans le cadre d'une formation. Elle aide à suivre ses repas, ses activités et un objectif calorique."
+          }
+        }
+      }
+    },
+    "ZakFit n'enregistre aucune donnée de santé. Ton objectif se saisit à la main et les calories de tes séances ne sont pas estimées." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit stores no health data. You enter your goal yourself and your workouts' calories aren't estimated."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit n'enregistre aucune donnée de santé. Ton objectif se saisit à la main et les calories de tes séances ne sont pas estimées."
+          }
+        }
+      }
+    },
+    "ZakFit n'utilise pas ton poids sans ton accord. Saisis les calories si tu les connais ; sinon, la séance restera sans calories." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit doesn’t use your weight without your consent. Enter the calories if you know them; otherwise, the workout will have no calories."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit n'utilise pas ton poids sans ton accord. Saisis les calories si tu les connais ; sinon, la séance restera sans calories."
           }
         }
       }
@@ -4083,6 +8900,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ZakFit ne remplace pas un avis médical. Les valeurs calculées sont des estimations."
+          }
+        }
+      }
+    },
+    "estimé" : {
+      "comment" : "Calories estimées par MET (RG31).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimated"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimé"
           }
         }
       }
@@ -4155,6 +8989,107 @@
         }
       }
     },
+    "kcal brûlées" : {
+      "comment" : "Unité : kcal brûlées, carte de la semaine.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal burned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal brûlées"
+          }
+        }
+      }
+    },
+    "kcal par jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal per day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal par jour"
+          }
+        }
+      }
+    },
+    "kg · %@" : {
+      "comment" : "Dernière pesée : unité et jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kg · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kg · %@"
+          }
+        }
+      }
+    },
+    "min" : {
+      "comment" : "Unité : minutes, carte de la semaine.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        }
+      }
+    },
+    "minutes" : {
+      "comment" : "Unité d'un objectif d'activité en minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minutes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minutes"
+          }
+        }
+      }
+    },
+    "sans calories" : {
+      "comment" : "Calories non renseignées (RG31).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no calories"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sans calories"
+          }
+        }
+      }
+    },
     "soit %@ g" : {
       "comment" : "Grammes d'une quantité saisie en unités.",
       "localizations" : {
@@ -4168,6 +9103,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "soit %@ g"
+          }
+        }
+      }
+    },
+    "séance" : {
+      "comment" : "Unité : nombre de séances (0 ou 1), carte de la semaine.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "workout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "séance"
+          }
+        }
+      }
+    },
+    "séances" : {
+      "comment" : "Unité : nombre de séances, carte de la semaine.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "workouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "séances"
           }
         }
       }
@@ -4222,6 +9191,57 @@
         }
       }
     },
+    "Écrites par ZakFit" : {
+      "comment" : "Bilan de l'import : éléments écrits dans Santé par ZakFit, non réimportés (RG33).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Written by ZakFit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrites par ZakFit"
+          }
+        }
+      }
+    },
+    "Écriture des pesées" : {
+      "comment" : "App Santé : ZakFit peut-il écrire les pesées dans Santé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing weigh-ins"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écriture des pesées"
+          }
+        }
+      }
+    },
+    "Écriture des séances" : {
+      "comment" : "App Santé : ZakFit peut-il écrire les séances dans Santé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing workouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écriture des séances"
+          }
+        }
+      }
+    },
     "Élément introuvable." : {
       "comment" : "Erreur 404 : la ressource demandée n'existe pas.",
       "localizations" : {
@@ -4255,6 +9275,23 @@
         }
       }
     },
+    "Énergie active" : {
+      "comment" : "Bilan de l'import : groupe de l'énergie active (RG40).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active energy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie active"
+          }
+        }
+      }
+    },
     "Étape %lld sur %lld" : {
       "comment" : "Barre d'étapes du questionnaire de démarrage.",
       "localizations" : {
@@ -4268,6 +9305,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étape %lld sur %lld"
+          }
+        }
+      }
+    },
+    "État" : {
+      "comment" : "App Santé : titre de la carte d'état.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "État"
           }
         }
       }
@@ -4305,6 +9359,23 @@
         }
       }
     },
+    "× niveau d'activité (%@)" : {
+      "comment" : "Ligne du calcul : PAL.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "× activity level (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "× niveau d'activité (%@)"
+          }
+        }
+      }
+    },
     "Œufs" : {
       "comment" : "Allergène, libellé court d'une puce.",
       "localizations" : {
@@ -4318,6 +9389,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Œufs"
+          }
+        }
+      }
+    },
+    "– kcal" : {
+      "comment" : "Séance sans calories (RG31).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "– kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "– kcal"
           }
         }
       }

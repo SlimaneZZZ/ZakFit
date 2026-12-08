@@ -14,6 +14,10 @@ struct MainTabView: View {
     @State private var selection: AppTab = .today
     // Créé une fois par session ouverte : la journée affichée reste la même en changeant d'onglet.
     @State private var mealsViewModel: MealsViewModel
+    // Comme les repas : les filtres de l'onglet Activités restent en changeant d'onglet.
+    @State private var activitiesViewModel: ActivitiesViewModel
+    // Lot Profil : l'onglet Objectifs garde son contenu en changeant d'onglet.
+    @State private var goalsViewModel: GoalsViewModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     init(environment: AppEnvironment) {
@@ -26,6 +30,13 @@ struct MainTabView: View {
             clock: environment.clock,
             session: environment.session
         )
+        self.activitiesViewModel = ActivitiesViewModel(
+            repository: environment.activityRepository,
+            healthService: environment.healthService,
+            clock: environment.clock,
+            session: environment.session
+        )
+        self.goalsViewModel = GoalsViewModel(environment: environment)
     }
 
     private var session: SessionStore { environment.session }
@@ -43,12 +54,12 @@ struct MainTabView: View {
             }
             .accessibilityIdentifier("tab.meals")
             Tab("Activités", systemImage: "dumbbell", value: AppTab.activities) {
-                PlaceholderTabView(title: "Activités", systemImage: "dumbbell")
+                ActivitiesView(viewModel: activitiesViewModel)
                     .environment(\.horizontalSizeClass, horizontalSizeClass)
             }
             .accessibilityIdentifier("tab.activities")
             Tab("Objectifs", systemImage: "target", value: AppTab.goals) {
-                GoalsPlaceholderView(session: session)
+                GoalsView(viewModel: goalsViewModel)
                     .environment(\.horizontalSizeClass, horizontalSizeClass)
             }
             .accessibilityIdentifier("tab.goals")
@@ -62,6 +73,10 @@ struct MainTabView: View {
         // en largeur compacte, la barre du bas montre les 5 onglets, comme sur iPhone (6:115).
         // Chaque écran garde la vraie largeur.
         .environment(\.horizontalSizeClass, .compact)
+        // Import Santé à l'ouverture de la session : seulement avec le consentement actif et l'autorisation déjà demandée.
+        .task { await environment.healthImport.importAutomatically(session: session) }
+        // Fuseau de l'iPhone envoyé s'il diffère du profil (décision Q6).
+        .task { await TimeZoneSync.run(environment: environment) }
     }
 }
 
@@ -79,40 +94,6 @@ private struct PlaceholderTabView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.bgGrouped)
             .navigationTitle(title)
-        }
-    }
-}
-
-// Onglet Objectifs provisoire : la déconnexion (32:595) et la mention médicale (RG50).
-private struct GoalsPlaceholderView: View {
-    let session: SessionStore
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.lg) {
-                    Text("Tes objectifs arrivent bientôt.")
-                        .font(AppFont.body)
-                        .foregroundStyle(.textSecondary)
-
-                    Button("Se déconnecter") { session.logOut() }
-                        .buttonStyle(.textAction)
-                        .frame(maxWidth: .infinity)
-                        .card(padding: Spacing.xxs)
-                        .accessibilityIdentifier("goals.logOut")
-
-                    if let error = session.logOutError {
-                        ErrorBanner(error: error)
-                    }
-
-                    MedicalNotice()
-                }
-                .padding(Spacing.screenMargin)
-                .frame(maxWidth: 640)
-                .frame(maxWidth: .infinity)
-            }
-            .background(.bgGrouped)
-            .navigationTitle("Objectifs")
         }
     }
 }

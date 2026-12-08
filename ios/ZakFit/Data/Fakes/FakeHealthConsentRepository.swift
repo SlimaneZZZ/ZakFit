@@ -8,17 +8,49 @@ final class FakeHealthConsentRepository: HealthConsentRepository {
         var consents: [HealthConsent]
         var failure: AppError?
         var grantCallCount = 0
+        var withdrawCallCount = 0
     }
 
     private let state: Mutex<State>
     private let clock: any Clock
+    // Appelé après un retrait réussi (les autres faux voient le consentement retiré).
+    private let onWithdraw: @Sendable () -> Void
+    // Appelé après un accord enregistré.
+    private let onGrant: @Sendable () -> Void
 
-    init(consents: [HealthConsent] = [], failure: AppError? = nil, clock: any Clock = SystemClock()) {
+    init(
+        consents: [HealthConsent] = [],
+        failure: AppError? = nil,
+        clock: any Clock = SystemClock(),
+        onWithdraw: @escaping @Sendable () -> Void = {},
+        onGrant: @escaping @Sendable () -> Void = {}
+    ) {
+        self.onGrant = onGrant
         self.state = Mutex(State(consents: consents, failure: failure))
         self.clock = clock
+        self.onWithdraw = onWithdraw
     }
 
     var grantCallCount: Int { state.withLock { $0.grantCallCount } }
+    var withdrawCallCount: Int { state.withLock { $0.withdrawCallCount } }
+
+    // Retrait : le consentement actif reçoit sa date de retrait, l'objectif passe en saisi (RG11).
+    func withdrawConsent() async throws -> ConsentWithdrawal {
+        let now = clock.now()
+        let result: Result<ConsentWithdrawal, AppError> = state.withLock { state in
+            state.withdrawCallCount += 1
+            if let failure = state.failure { return .failure(failure) }
+            guard let index = state.consents.firstIndex(where: \.isActive) else {
+                return .failure(.conflict(reason: .noActiveHealthConsent))
+            }
+            let active = state.consents[index]
+            state.consents[index] = HealthConsent(id: active.id, textVersion: active.textVersion, grantedAt: active.grantedAt, withdrawnAt: now)
+            return .success(ConsentWithdrawal(calorieGoalMode: .manual, manualKcal: nil))
+        }
+        let withdrawal = try result.get()
+        onWithdraw()
+        return withdrawal
+    }
 
     func setFailure(_ failure: AppError?) {
         state.withLock { $0.failure = failure }
@@ -42,7 +74,9 @@ final class FakeHealthConsentRepository: HealthConsentRepository {
             state.consents.insert(consent, at: 0)
             return .success(consent)
         }
-        return try result.get()
+        let consent = try result.get()
+        onGrant()
+        return consent
     }
 }
 #endif

@@ -1,6 +1,42 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Raison de la lecture dans Santé (séances, poids, énergie active), affichée par iOS.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit reads your workouts, weight and active energy in Health to copy them to the ZakFit server, only with your health consent. This data is used for nothing else."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit lit tes séances, ton poids et ton énergie active dans Santé pour les copier sur le serveur ZakFit, seulement avec ton accord santé. Ces données ne servent à rien d’autre."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Raison de l'écriture dans Santé (séances et pesées saisies), affichée par iOS.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit writes the workouts and weigh-ins you enter in the app to Health. They are used for nothing else."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit écrit dans Santé les séances et les pesées que tu saisis dans l’app. Elles ne servent à rien d’autre."
+          }
+        }
+      }
+    },
     "NSLocalNetworkUsageDescription" : {
       "comment" : "Raison de l'accès au réseau local, affichée par iOS.",
       "extractionState" : "extracted_with_value",
