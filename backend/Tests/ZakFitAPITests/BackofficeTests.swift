@@ -67,17 +67,20 @@ extension ZakFitAPITests {
                 (.DELETE, "backoffice/activity-types/\(id)"),
             ]
             #expect(routes.count == 17)
-            let refused: [(User, String)] = [
-                (user, "Accès réservé aux administrateurs."), (suspended, "Ton compte est suspendu."), (blocked, "Ton compte est bloqué."),
+            let refused: [(User, String, String)] = [
+                (user, "Accès réservé aux administrateurs.", "admin_only"),
+                (suspended, "Ton compte est suspendu.", "account_suspended"),
+                (blocked, "Ton compte est bloqué.", "account_blocked"),
             ]
             let adminToken = try token(app, for: admin)
             for (method, path) in routes {
                 try await app.testing().test(method, path, beforeRequest: { req in json(&req, "{}") }, afterResponse: { res in
                     #expect(res.status == .unauthorized, "\(method) \(path) sans jeton")
                 })
-                for (account, message) in refused {
+                for (account, message, code) in refused {
                     let res = try await call(app, method, path, "{}", token: try token(app, for: account))
                     #expect(res.status == .forbidden && reason(res) == message, "\(method) \(path) \(account.email)")
+                    #expect(errorCode(res) == code, "\(method) \(path) \(account.email)")
                 }
                 // L'administrateur actif passe les middlewares (ici 400 ou 404 : l'identifiant n'existe pas)
                 let res = try await call(app, method, path, "{}", token: adminToken)
@@ -300,6 +303,8 @@ extension ZakFitAPITests {
             let targetToken = try token(app, for: target)
             let denied = try await call(app, .GET, "appios/profile", token: targetToken)
             #expect(denied.status == .forbidden && reason(denied) == "Ton compte est bloqué jusqu'au 15/12/2026.")
+            let deniedBody = try denied.content.decode(ErrorBody.self)
+            #expect(deniedBody.code == "account_blocked" && deniedBody.blockedUntil == "2026-12-15")
             // Déjà bloqué, même avec une autre date (H7)
             #expect(try await patch(targetID, #"{"status":"blocked","blockedUntil":"2026-12-20T00:00:00Z"}"#).status == .conflict)
             let suspended = try await patch(targetID, #"{"status":"suspended"}"#).content.decode(AdminUserSummaryDTO.self)

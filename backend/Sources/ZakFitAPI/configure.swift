@@ -60,6 +60,8 @@ func configure(_ app: Application) async throws {
     app.middleware = .init()
     app.middleware.use(cors)
     app.middleware.use(ErrorMiddleware.default(environment: app.environment))
+    // 403 d'accès (bloqué, suspendu, réservé aux administrateurs) avec un code lisible par la machine
+    app.middleware.use(AccessErrorMiddleware())
     // Swagger UI (Public/docs)
     app.middleware.use(FileMiddleware(publicDirectory: app.directory.publicDirectory, defaultFile: "index.html"))
 

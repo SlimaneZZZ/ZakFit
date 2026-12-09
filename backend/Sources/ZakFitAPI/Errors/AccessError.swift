@@ -37,9 +37,29 @@ extension AccessError: AbortError {
         }
     }
 
+    /// Code lisible par la machine, ajouté au 403 par AccessErrorMiddleware ; nil hors 403
+    var code: String? {
+        switch self {
+        case .blocked: "account_blocked"
+        case .suspended: "account_suspended"
+        case .adminOnly: "admin_only"
+        case .unauthorized, .tooManyRequests: nil
+        }
+    }
+
+    /// Jour de fin d'un blocage daté, au fuseau de l'utilisateur (le même jour que le texte) ; nil sinon
+    var blockedUntilDay: LocalDate? {
+        guard case .blocked(let until?, let timeZone) = self else { return nil }
+        return Self.localDay(until, in: timeZone)
+    }
+
     /// Jour de fin du blocage, au format JJ/MM/AAAA, dans le fuseau de l'utilisateur
     private static func day(_ date: Date, in timeZone: String) -> String {
-        let local = LocalDate(date, in: TimeZone(identifier: timeZone) ?? TimeZone(identifier: "Europe/Paris")!)
+        let local = localDay(date, in: timeZone)
         return String(format: "%02d/%02d/%04d", local.day, local.month, local.year)
+    }
+
+    private static func localDay(_ date: Date, in timeZone: String) -> LocalDate {
+        LocalDate(date, in: TimeZone(identifier: timeZone) ?? TimeZone(identifier: "Europe/Paris")!)
     }
 }

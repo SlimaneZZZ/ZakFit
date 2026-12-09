@@ -52,6 +52,12 @@ Format de Vapor (`AbortError`), comme l'enum `ReservationsError` de LineUp :
 { "error": true, "reason": "Repas introuvable." }
 ```
 
+Les 403 d'accès ajoutent un code lisible par la machine (`code` : `account_blocked`, `account_suspended` ou `admin_only`) et, pour un blocage daté, son jour de fin au fuseau du profil (`blockedUntil`). Le client reconnaît le compte bloqué ou suspendu à ce code, jamais au texte ; les autres erreurs n'ont pas ces clés.
+
+```json
+{ "error": true, "reason": "Ton compte est bloqué jusqu'au 15/12/2026.", "code": "account_blocked", "blockedUntil": "2026-12-15" }
+```
+
 | Code | Quand |
 |---|---|
 | 400 | Validation : corps ou paramètre mal formé, identifiant qui n'est pas un UUID, valeur hors bornes, règle de gestion non respectée, plage dont la fin précède le début. Aussi un mot de passe actuel incorrect (changement de mot de passe, suppression du compte) |

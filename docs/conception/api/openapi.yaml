@@ -26,6 +26,9 @@ info:
       L'arrondi d'affichage (kcal à l'unité, grammes à 0,1 g, 0,5 vers le haut) est fait par le client
       (`02-formules.md` §5).
     - Erreurs au format de Vapor : `{ "error": true, "reason": "message en français" }`.
+      Les 403 d'accès (compte bloqué ou suspendu, rôle insuffisant) ajoutent un `code` lisible par la machine
+      (`account_blocked`, `account_suspended`, `admin_only`), et `blockedUntil` (`AAAA-MM-JJ`) pour un blocage daté.
+      Le client lit le `code`, jamais le texte.
     - Pagination au format de Vapor : `{ "items": [...], "metadata": { "page", "per", "total" } }`,
       paramètres `page` (1 par défaut) et `per` (10 par défaut, 100 au plus).
   contact:
@@ -3091,11 +3094,13 @@ components:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
           examples:
             bloque:
-              value: { error: true, reason: Ton compte est bloqué jusqu'au 15/12/2026. }
+              value: { error: true, reason: Ton compte est bloqué jusqu'au 15/12/2026., code: account_blocked, blockedUntil: '2026-12-15' }
+            bloqueSansFin:
+              value: { error: true, reason: Ton compte est bloqué., code: account_blocked }
             suspendu:
-              value: { error: true, reason: Ton compte est suspendu. }
+              value: { error: true, reason: Ton compte est suspendu., code: account_suspended }
             role:
-              value: { error: true, reason: Accès réservé aux administrateurs. }
+              value: { error: true, reason: Accès réservé aux administrateurs., code: admin_only }
     TooManyRequests:
       description: |
         Trop de requêtes (429) : 30 par minute et par adresse sur `/auth`, 10 par heure et par compte sur les routes
@@ -3147,6 +3152,19 @@ components:
       properties:
         error: { type: boolean, const: true }
         reason: { type: string, description: "Message en français." }
+        code:
+          type: string
+          enum: [account_blocked, account_suspended, admin_only]
+          description: |
+            Présent seulement sur les 403 d'accès (`Forbidden`) : compte bloqué, compte suspendu (RG06),
+            ou route réservée aux administrateurs (RG44). Absent des autres erreurs, y compris des autres 403
+            (aliment de base, Gatekeeper).
+        blockedUntil:
+          type: string
+          format: date
+          description: |
+            Jour de fin d'un blocage daté (`AAAA-MM-JJ`), au fuseau du profil : le même jour que celui du texte.
+            Absent pour un blocage sans fin et pour les autres erreurs.
     PageMetadata:
       type: object
       required: [page, per, total]

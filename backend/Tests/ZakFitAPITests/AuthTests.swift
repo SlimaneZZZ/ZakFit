@@ -55,7 +55,24 @@ extension ZakFitAPITests {
         (try? res.content.decode(ErrorBody.self).reason) ?? ""
     }
 
-    struct ErrorBody: Decodable { let reason: String }
+    struct ErrorBody: Decodable {
+        let reason: String
+        let code: String?
+        let blockedUntil: String?
+    }
+
+    /// Code lisible par la machine d'une réponse d'erreur (403 d'accès), nil s'il est absent
+    func errorCode(_ res: TestingHTTPResponse) -> String? {
+        try? res.content.decode(ErrorBody.self).code
+    }
+
+    /// Vrai si le corps JSON n'a pas de clé `code` ni `blockedUntil` (erreurs autres que les 403 d'accès)
+    func hasNoAccessCode(_ res: TestingHTTPResponse) -> Bool {
+        guard let object = try? JSONSerialization.jsonObject(with: Data(res.body.readableBytesView)) as? [String: Any] else {
+            return false
+        }
+        return object["code"] == nil && object["blockedUntil"] == nil
+    }
 
     // MARK: - Inscription
 
@@ -177,13 +194,23 @@ extension ZakFitAPITests {
             #expect(reason(wrong) == "Email ou mot de passe incorrect.")
             #expect(reason(wrong) == reason(unknown))
             // Compte bloqué, mauvais mot de passe : 401, pour ne rien révéler (RG04)
-            #expect(try await login("bloque@example.com", "Mauvais2026").status == .unauthorized)
+            let blockedWrong = try await login("bloque@example.com", "Mauvais2026")
+            #expect(blockedWrong.status == .unauthorized)
+            #expect(hasNoAccessCode(blockedWrong) && hasNoAccessCode(wrong))
             let blocked = try await login("bloque@example.com", Self.password)
             #expect(blocked.status == .forbidden)
             #expect(reason(blocked) == "Ton compte est bloqué jusqu'au 15/12/2026.")
+            // Code lisible par la machine et jour de fin au fuseau du profil (recherche fiabilité § 2.4)
+            let blockedBody = try blocked.content.decode(ErrorBody.self)
+            #expect(blockedBody.code == "account_blocked")
+            #expect(blockedBody.blockedUntil == "2026-12-15")
             let suspended = try await login("suspendu@example.com", Self.password)
             #expect(suspended.status == .forbidden)
             #expect(reason(suspended) == "Ton compte est suspendu.")
+            #expect(errorCode(suspended) == "account_suspended")
+            let suspendedObject = try #require(try JSONSerialization.jsonObject(with: Data(suspended.body.readableBytesView)) as? [String: Any])
+            #expect(suspendedObject["blockedUntil"] == nil)
+            #expect(suspendedObject["error"] as? Bool == true)
             #expect(try await count(app, "SELECT COUNT(*) AS n FROM login_event") == 0)
         }
     }
@@ -266,22 +293,39 @@ extension ZakFitAPITests {
             let expired = try await makeUser(app, email: "e@example.com", status: .blocked, blockedUntil: Self.now.addingTimeInterval(-1))
             let user = try await makeUser(app, email: "u@example.com")
             let admin = try await makeUser(app, email: "admin@example.com", role: .admin)
-            let checks: [(User, String, HTTPStatus)] = [
-                (blocked, "appios/profile", .forbidden),
-                (suspended, "appios/profile", .forbidden),
-                (expired, "appios/profile", .ok),
-                (user, "backoffice/ping", .forbidden),
-                (admin, "backoffice/ping", .ok),
-                (suspended, "backoffice/ping", .forbidden),
+            let checks: [(User, String, HTTPStatus, String?)] = [
+                (blocked, "appios/profile", .forbidden, "account_blocked"),
+                (suspended, "appios/profile", .forbidden, "account_suspended"),
+                (expired, "appios/profile", .ok, nil),
+                (user, "backoffice/ping", .forbidden, "admin_only"),
+                (admin, "backoffice/ping", .ok, nil),
+                (suspended, "backoffice/ping", .forbidden, "account_suspended"),
             ]
-            for (account, path, expected) in checks {
+            for (account, path, expected, code) in checks {
                 let value = try token(app, for: account)
                 try await app.testing().test(.GET, path, beforeRequest: { req in
                     req.headers.bearerAuthorization = .init(token: value)
                 }, afterResponse: { res in
                     #expect(res.status == expected, "\(account.email) \(path)")
+                    if let code {
+                        #expect(errorCode(res) == code, "\(account.email) \(path)")
+                        // Blocage sans date de fin : pas de blockedUntil
+                        #expect((try? res.content.decode(ErrorBody.self).blockedUntil) == nil)
+                    }
                 })
             }
+            // Non-régression : un 401 et un 404 n'ont ni code ni blockedUntil
+            try await app.testing().test(.GET, "appios/profile", afterResponse: { res in
+                #expect(res.status == .unauthorized)
+                #expect(hasNoAccessCode(res))
+            })
+            let userToken = try token(app, for: user)
+            try await app.testing().test(.GET, "appios/route-inconnue", beforeRequest: { req in
+                req.headers.bearerAuthorization = .init(token: userToken)
+            }, afterResponse: { res in
+                #expect(res.status == .notFound)
+                #expect(hasNoAccessCode(res))
+            })
             #expect(try await User.find(expired.id, on: app.db)?.status == .active)
             // Un rôle retiré prend effet tout de suite : le jeton émis avant reste celui d'un utilisateur
             let adminToken = try token(app, for: admin)
@@ -292,6 +336,7 @@ extension ZakFitAPITests {
             }, afterResponse: { res in
                 #expect(res.status == .forbidden)
                 #expect(reason(res) == "Accès réservé aux administrateurs.")
+                #expect(errorCode(res) == "admin_only")
             })
         }
     }
