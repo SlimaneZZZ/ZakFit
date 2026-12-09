@@ -267,6 +267,41 @@ struct ActivityEditorViewModelTests {
         #expect(repository.changes.isEmpty)
     }
 
+    // Réserve m1 du lot A : le référentiel ne liste plus le type archivé, l'API l'accepte encore pour la séance.
+    // La durée se corrige sans changer de type : le PATCH n'envoie pas activityTypeID.
+    @Test func activityOfArchivedTypeCanStillBeEdited() async throws {
+        let activity = ActivityTestSupport.activity(FakeActivityCatalog.walking, hoursAgo: 3, minutes: 30, kcal: 120, status: .entered)
+        let repository = FakeActivityRepository(clock: ActivityTestSupport.clock, activities: [activity])
+        let withoutWalking = FakeActivityCatalog.categories.filter { $0.id != FakeActivityCatalog.walkingID }
+        let editor = ActivityEditorViewModel(
+            activity: activity, categories: withoutWalking, repository: repository,
+            healthService: UnavailableHealthService(), clock: ActivityTestSupport.clock, session: ActivityTestSupport.session()
+        )
+        #expect(editor.type == nil)
+        #expect(editor.typeName == FakeActivityCatalog.walking.name)
+        #expect(!editor.hasChanges)
+
+        editor.durationText = "40"
+        #expect(editor.hasChanges)
+        #expect(editor.canSave)
+        #expect(await editor.save())
+
+        #expect(repository.changes == [ActivityChanges(durationMin: 40)])
+        let updated = try #require(repository.storedActivities.first)
+        #expect(updated.durationMin == 40)
+        #expect(updated.typeID == FakeActivityCatalog.walking.id)
+        #expect(updated.kcal == 120)
+    }
+
+    // Une nouvelle séance demande toujours un type.
+    @Test func newActivityStillNeedsAType() async {
+        let (editor, repository) = makeEditor()
+        editor.durationText = "30"
+        #expect(!editor.canSave)
+        #expect(await editor.save() == false)
+        #expect(repository.createdDrafts.isEmpty)
+    }
+
     @Test func archivedTypeConflictIsShown() async {
         let repository = FakeActivityRepository(clock: ActivityTestSupport.clock, activities: [])
         let (editor, _) = makeEditor(repository: repository)

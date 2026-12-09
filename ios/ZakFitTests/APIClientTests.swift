@@ -60,9 +60,10 @@ struct APIClientTests {
         #expect(try tokenStore.readToken() == "new")
     }
 
+    // (a) 403 account_blocked sur /appios : texte de l'API gardé, jeton effacé.
     @Test func blockedAccountOnProtectedRouteKeepsReasonAndClearsToken() async throws {
         let reason = "Ton compte est bloqué jusqu'au 15/12/2026."
-        let api = StubAPI(status: 403, json: Fixtures.errorJSON(reason))
+        let api = StubAPI(status: 403, json: Fixtures.errorJSON(reason, code: "account_blocked", blockedUntil: "2026-12-15"))
         let tokenStore = InMemoryTokenStore(token: "jwt")
         await #expect(throws: AppError.forbidden(reason: reason)) {
             try await APIProfileRepository(client: api.client(tokenStore: tokenStore)).fetchProfile()
@@ -70,10 +71,79 @@ struct APIClientTests {
         #expect(try tokenStore.readToken() == nil)
     }
 
+    // Fiabilité, 403 lisible : le compte est reconnu au code, plus au texte. Un 403 « Ton compte est… » sans code
+    // sur /appios met fin à la session (comme tout 403 de /appios) mais son texte n'est pas affiché.
+    @Test func restrictionTextWithoutCodeIsNotDisplayed() async throws {
+        let api = StubAPI(status: 403, json: Fixtures.errorJSON("Ton compte est bloqué jusqu'au 15/12/2026."))
+        let tokenStore = InMemoryTokenStore(token: "jwt")
+        await #expect(throws: AppError.forbidden(reason: nil)) {
+            try await APIProfileRepository(client: api.client(tokenStore: tokenStore)).fetchProfile()
+        }
+        #expect(try tokenStore.readToken() == nil)
+    }
+
+    // (b) 403 « Ton compte est suspendu. » sans code sur /appios/foods : refus métier, la session continue.
+    // Preuve que le texte n'est plus lu (avant, son préfixe mettait fin à la session).
+    @Test func suspendedTextWithoutCodeOnFoodsIsActionDenied() async throws {
+        let api = StubAPI(status: 403, json: Fixtures.errorJSON("Ton compte est suspendu."))
+        let tokenStore = InMemoryTokenStore(token: "jwt")
+        await #expect(throws: AppError.actionDenied) {
+            _ = try await api.client(tokenStore: tokenStore).perform(foodsPatch)
+        }
+        #expect(try tokenStore.readToken() == "jwt")
+    }
+
+    // (c) 403 account_suspended sur /appios/foods : la session prend fin, avec le texte de l'API.
+    @Test func suspendedCodeOnFoodsEndsSession() async throws {
+        let api = StubAPI(status: 403, json: Fixtures.errorJSON("Ton compte est suspendu.", code: "account_suspended"))
+        let tokenStore = InMemoryTokenStore(token: "jwt")
+        await #expect(throws: AppError.forbidden(reason: "Ton compte est suspendu.")) {
+            _ = try await api.client(tokenStore: tokenStore).perform(foodsPatch)
+        }
+        #expect(try tokenStore.readToken() == nil)
+    }
+
+    // (d) Connexion : un 403 avec code est un compte bloqué ou suspendu ; le même texte sans code est lu
+    // comme un 403 inattendu (Gatekeeper), donc `.server`. Le jeton existant n'est jamais touché.
+    @Test(arguments: [
+        (Optional("account_blocked"), AppError.forbidden(reason: "Ton compte est bloqué.")),
+        (Optional("account_suspended"), AppError.forbidden(reason: "Ton compte est bloqué.")),
+        (nil, AppError.server),
+        (Optional("admin_only"), AppError.server),
+    ])
+    func logInForbiddenIsReadFromCode(code: String?, expected: AppError) async throws {
+        let api = StubAPI(status: 403, json: Fixtures.errorJSON("Ton compte est bloqué.", code: code))
+        let tokenStore = InMemoryTokenStore(token: "previous")
+        let request = APIRequest.logIn(LoginRequest(email: "zak.leboss@example.com", password: "test", timeZone: "Europe/Paris"))
+        await #expect(throws: expected) {
+            _ = try await api.client(tokenStore: tokenStore).perform(request)
+        }
+        #expect(try tokenStore.readToken() == "previous")
+    }
+
+    @Test func errorResponseDecodesOptionalCodeAndBlockedUntil() throws {
+        let full = try JSONDecoder().decode(ErrorResponse.self, from: Data(
+            Fixtures.errorJSON("Ton compte est bloqué jusqu'au 15/12/2026.", code: "account_blocked", blockedUntil: "2026-12-15").utf8
+        ))
+        #expect(full.code == "account_blocked" && full.blockedUntil == "2026-12-15")
+        let plain = try JSONDecoder().decode(ErrorResponse.self, from: Data(Fixtures.errorJSON("Séance introuvable.").utf8))
+        #expect(plain.code == nil && plain.blockedUntil == nil && plain.reason == "Séance introuvable.")
+    }
+
+    private var foodsPatch: APIRequest {
+        APIRequest(
+            method: .patch,
+            path: "/appios/foods/3f2b8c1e-7a4d-4e9b-9c21-5d6e8f0a1b2c",
+            access: .authenticated,
+            forbiddenMeaning: .actionDenied
+        )
+    }
+
     // I1 : sur /appios, un 403 d'une autre origine que AccountStatusMiddleware met fin à la session,
     // mais son texte n'est pas affiché (« Accès réservé aux administrateurs. ») : message du catalogue.
-    @Test func otherForbiddenOnProtectedRouteClearsTokenWithoutApiText() async throws {
-        let api = StubAPI(status: 403, json: Fixtures.errorJSON("Accès réservé aux administrateurs."))
+    @Test(arguments: [nil, "admin_only"])
+    func otherForbiddenOnProtectedRouteClearsTokenWithoutApiText(code: String?) async throws {
+        let api = StubAPI(status: 403, json: Fixtures.errorJSON("Accès réservé aux administrateurs.", code: code))
         let tokenStore = InMemoryTokenStore(token: "jwt")
         await #expect(throws: AppError.forbidden(reason: nil)) {
             try await APIProfileRepository(client: api.client(tokenStore: tokenStore)).fetchProfile()

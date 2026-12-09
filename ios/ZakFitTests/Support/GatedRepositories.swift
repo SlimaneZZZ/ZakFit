@@ -144,3 +144,34 @@ final class GatedFavoriteMealRepository: FavoriteMealRepository, Sendable {
     func renameFavorite(id: UUID, to name: String) async throws -> FavoriteMeal { throw AppError.server }
     func deleteFavorite(id: UUID) async throws {}
 }
+
+// Historique (relecture H m5) : chaque lecture attend la réponse libérée par le test, par clé
+// (« from|to|groupBy » pour une période, la date pour un jour). Le test peut rendre une ancienne réponse en dernier.
+final class GatedHistoryRepository: HistoryRepository, Sendable {
+    let summaries = KeyedGates<HistorySummary>()
+    let days = KeyedGates<HistoryDay>()
+    private let calls = Mutex(0)
+
+    static func key(_ from: String, _ to: String, _ groupBy: HistoryGroupBy) -> String {
+        "\(from)|\(to)|\(groupBy.rawValue)"
+    }
+
+    var callCount: Int { calls.withLock { $0 } }
+
+    // Attend que `count` lectures aient commencé.
+    func waitForCalls(_ count: Int) async {
+        while calls.withLock({ $0 }) < count {
+            await Task.yield()
+        }
+    }
+
+    func summary(from: LocalDate, to: LocalDate, groupBy: HistoryGroupBy) async throws -> HistorySummary {
+        calls.withLock { $0 += 1 }
+        return try await summaries.gate(Self.key(from.description, to.description, groupBy)).wait()
+    }
+
+    func day(_ date: LocalDate) async throws -> HistoryDay {
+        calls.withLock { $0 += 1 }
+        return try await days.gate(date.description).wait()
+    }
+}

@@ -165,6 +165,18 @@ struct ActivityRepositoryTests {
         #expect((body["healthUUID"] as? String)?.uppercased() == healthUUID.uuidString)
     }
 
+    // Réserve m2 du lot A : le 409 du lien Santé (UUID déjà pris, RG33) n'est pas lu comme un type archivé.
+    @Test func linkConflictIsNotAnArchivedType() async throws {
+        let api = StubAPI(status: 409, json: Fixtures.errorJSON("Cet identifiant Santé est déjà utilisé."))
+        let id = try #require(UUID(uuidString: Self.activityID))
+        await #expect(throws: AppError.conflict(reason: .other)) {
+            _ = try await repository(api).linkHealthWorkout(activityID: id, healthUUID: UUID())
+        }
+        let request = try #require(api.requests.first)
+        #expect(request.httpMethod == "PATCH")
+        #expect(request.url?.path() == "/appios/activities/\(Self.activityID)")
+    }
+
     @Test func deleteUsesTheActivityPath() async throws {
         let api = StubAPI(status: 204, json: "")
         let id = try #require(UUID(uuidString: Self.activityID))

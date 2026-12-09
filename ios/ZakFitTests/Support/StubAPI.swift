@@ -119,9 +119,11 @@ enum Fixtures {
         """
     }
 
-    static func errorJSON(_ reason: String) -> String {
-        """
-        {"error":true,"reason":"\(reason)"}
-        """
+    // `code` et `blockedUntil` : champs des 403 d'accès (AccessErrorMiddleware), absents par défaut.
+    static func errorJSON(_ reason: String, code: String? = nil, blockedUntil: String? = nil) -> String {
+        var fields = #""error":true,"reason":"\#(reason)""#
+        if let code { fields += #","code":"\#(code)""# }
+        if let blockedUntil { fields += #","blockedUntil":"\#(blockedUntil)""# }
+        return "{\(fields)}"
     }
 }

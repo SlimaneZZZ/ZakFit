@@ -177,6 +177,36 @@ struct DashboardViewModelTests {
         #expect(viewModel.dashboard == dinner)
     }
 
+    // Relecture D S5 : une requête annulée (onglet quitté) ne montre ni erreur ni bandeau, et garde le contenu.
+    @Test func cancelledLoadShowsNoErrorAndKeepsTheContent() async throws {
+        let first = try await StubbedDashboardRepository(json: DashboardFixtures.morning).dashboard(on: nil)
+        let repository = CancellingDashboardRepository(first: first)
+        let viewModel = DashboardViewModel(
+            repository: repository,
+            activityRepository: FakeActivityRepository(clock: clock, catalog: DashboardFixtures.categories),
+            clock: clock,
+            session: MealScreenSupport.session()
+        )
+        await viewModel.load()
+        #expect(viewModel.dashboard == first)
+        await viewModel.load()
+        #expect(viewModel.dashboard == first)
+        #expect(viewModel.error == nil)
+        #expect(!viewModel.isLoading)
+
+        // Premier chargement annulé : rien à afficher, mais aucune erreur.
+        let empty = DashboardViewModel(
+            repository: CancellingDashboardRepository(first: nil),
+            activityRepository: FakeActivityRepository(clock: clock),
+            clock: clock,
+            session: MealScreenSupport.session()
+        )
+        await empty.load()
+        #expect(empty.dashboard == nil)
+        #expect(empty.error == nil)
+        #expect(!empty.isLoading)
+    }
+
     @Test func savingAMealFromThePlusButtonReloads() async throws {
         let repository = StubDashboardRepository([.failure(.network)])
         let saved = Mutex<Int>(0)
@@ -228,6 +258,25 @@ private struct StubbedDashboardRepository: DashboardRepository {
 
     func dashboard(on date: LocalDate?) async throws -> Dashboard {
         try await repository.dashboard(on: date)
+    }
+}
+
+// Répond `first` au premier appel (s'il existe), puis lève `CancellationError`, comme une requête annulée.
+private final class CancellingDashboardRepository: DashboardRepository {
+    private let first: Mutex<Dashboard?>
+
+    init(first: Dashboard?) {
+        self.first = Mutex(first)
+    }
+
+    func dashboard(on date: LocalDate?) async throws -> Dashboard {
+        if let dashboard = first.withLock({ value -> Dashboard? in
+            defer { value = nil }
+            return value
+        }) {
+            return dashboard
+        }
+        throw CancellationError()
     }
 }
 

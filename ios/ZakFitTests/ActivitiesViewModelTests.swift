@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import ZakFit
 
@@ -154,6 +155,34 @@ struct ActivitiesViewModelTests {
         #expect(viewModel.state == .loading)
     }
 
+    // Relecture du lot A, m4 : l'enregistrement rend la main (la feuille se ferme) avant la fin du rechargement.
+    @Test(.timeLimit(.minutes(1))) func saveReturnsBeforeTheListReloads() async throws {
+        let repository = HeldListActivityRepository(base: FakeActivityRepository(clock: ActivityTestSupport.clock))
+        let viewModel = ActivitiesViewModel(
+            repository: repository,
+            healthService: UnavailableHealthService(),
+            clock: ActivityTestSupport.clock,
+            session: ActivityTestSupport.session(),
+            language: .fr
+        )
+        await viewModel.load()
+        let before = viewModel.activities.count
+
+        repository.hold()
+        let editor = viewModel.makeEditor()
+        editor.selectType(FakeActivityCatalog.running)
+        editor.durationText = "30"
+        editor.kcalText = "250"
+        #expect(await editor.save())
+        // Liste encore affichée telle quelle pendant le rechargement.
+        #expect(viewModel.activities.count == before)
+
+        repository.release()
+        let reload = try #require(viewModel.reloadTask)
+        await reload.value
+        #expect(viewModel.activities.count == before + 1)
+    }
+
     @Test func networkFailureIsShown() async {
         let repository = FakeActivityRepository(clock: ActivityTestSupport.clock, failure: .network)
         let (viewModel, _, _) = makeViewModel(repository: repository)
@@ -162,4 +191,66 @@ struct ActivitiesViewModelTests {
 
         #expect(viewModel.state == .failed(.network))
     }
+}
+
+// Alerte de suppression d'une séance saisie déjà copiée dans Santé (relecture du lot A, m5) : texte traduit.
+struct ActivityDeletionTextTests {
+    @Test func healthCopyNoteIsTranslated() {
+        var text = LocalizedStringResource("Cette action est définitive. Sa copie dans Santé reste.")
+        text.locale = Locale(identifier: "en")
+        #expect(String(localized: text) == "This can’t be undone. Its copy in the Health app stays.")
+    }
+}
+
+// Dépôt dont les listes attendent `release()` après `hold()` : le rechargement reste en cours.
+private final class HeldListActivityRepository: ActivityRepository {
+    private struct State {
+        var held = false
+        var waiting: [CheckedContinuation<Void, Never>] = []
+    }
+
+    private let base: FakeActivityRepository
+    private let state = Mutex(State())
+
+    init(base: FakeActivityRepository) {
+        self.base = base
+    }
+
+    func hold() {
+        state.withLock { $0.held = true }
+    }
+
+    func release() {
+        let waiting = state.withLock { state in
+            state.held = false
+            defer { state.waiting = [] }
+            return state.waiting
+        }
+        waiting.forEach { $0.resume() }
+    }
+
+    func activities(_ query: ActivityQuery) async throws -> Page<Activity> {
+        await withCheckedContinuation { continuation in
+            let resumeNow = state.withLock { state in
+                guard state.held else { return true }
+                state.waiting.append(continuation)
+                return false
+            }
+            if resumeNow { continuation.resume() }
+        }
+        return try await base.activities(query)
+    }
+
+    func categories() async throws -> [ActivityCategory] { try await base.categories() }
+    func estimate(typeID: UUID, durationMin: Int) async throws -> ActivityEstimate {
+        try await base.estimate(typeID: typeID, durationMin: durationMin)
+    }
+    func createActivity(_ draft: ActivityDraft) async throws -> Activity { try await base.createActivity(draft) }
+    func updateActivity(id: UUID, _ changes: ActivityChanges) async throws -> Activity {
+        try await base.updateActivity(id: id, changes)
+    }
+    func linkHealthWorkout(activityID: UUID, healthUUID: UUID) async throws -> Activity {
+        try await base.linkHealthWorkout(activityID: activityID, healthUUID: healthUUID)
+    }
+    func deleteActivity(id: UUID) async throws { try await base.deleteActivity(id: id) }
 }

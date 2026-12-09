@@ -24,4 +24,25 @@ struct InfoPlistTests {
         #expect(!share.isEmpty)
         #expect(!update.isEmpty)
     }
+
+    // Relecture du lot C (C6, C7) : le contenu des textes, pas seulement leur présence.
+    // Lecture : copie sur le serveur ZakFit, avec l'accord santé. Écriture : l'énergie active est nommée.
+    @Test func frenchHealthUsageDescriptionsSayServerConsentAndEnergy() throws {
+        let info = try #require(Bundle.main.infoDictionary)
+        let share = try #require(info["NSHealthShareUsageDescription"] as? String)
+        let update = try #require(info["NSHealthUpdateUsageDescription"] as? String)
+        #expect(share.contains("serveur ZakFit"))
+        #expect(share.contains("accord santé"))
+        #expect(update.contains("énergie active"))
+    }
+
+    @Test func englishHealthUsageDescriptionsSayServerConsentAndEnergy() throws {
+        let path = try #require(Bundle.main.path(forResource: "InfoPlist", ofType: "strings", inDirectory: nil, forLocalization: "en"))
+        let strings = try #require(NSDictionary(contentsOfFile: path) as? [String: String])
+        let share = try #require(strings["NSHealthShareUsageDescription"])
+        let update = try #require(strings["NSHealthUpdateUsageDescription"])
+        #expect(share.contains("ZakFit server"))
+        #expect(share.contains("health consent"))
+        #expect(update.contains("active energy"))
+    }
 }

@@ -25,7 +25,11 @@ struct DayDetailViewModelTests {
         )
     }
 
-    private func makeViewModel(date: String, day: HistoryDay?) -> (DayDetailViewModel, RecordingHistoryRepository) {
+    private func makeViewModel(
+        date: String,
+        day: HistoryDay?,
+        session: SessionStore = MealScreenSupport.session()
+    ) -> (DayDetailViewModel, RecordingHistoryRepository) {
         let repository = RecordingHistoryRepository()
         if let day { repository.setDay(day) }
         let viewModel = DayDetailViewModel(
@@ -33,7 +37,7 @@ struct DayDetailViewModelTests {
             repository: repository,
             activityRepository: FakeActivityRepository(clock: clock),
             clock: clock,
-            session: MealScreenSupport.session()
+            session: session
         )
         return (viewModel, repository)
     }
@@ -104,5 +108,46 @@ struct DayDetailViewModelTests {
         await viewModel.load()
         #expect(viewModel.day?.isEmpty == true)
         #expect(viewModel.day?.burned == .zero)
+    }
+
+    // MARK: 403, session close et annulation (relecture H m5)
+
+    @Test func blockedAccountEndsTheSession() async {
+        let session = MealScreenSupport.session()
+        let (viewModel, repository) = makeViewModel(date: "2026-11-25", day: nil, session: session)
+        repository.setFailure(.forbidden(reason: "Ton compte est suspendu."))
+        await viewModel.load()
+        #expect(session.state == .signedOut(.logIn(notice: .accountRestricted(reason: "Ton compte est suspendu."))))
+        #expect(viewModel.refreshError == nil)
+        if case .failed = viewModel.state { Issue.record("Le 403 met fin à la session, sans erreur à l'écran.") }
+    }
+
+    // La réponse arrive après la déconnexion : elle ne s'affiche pas.
+    @Test func responseAfterLogOutIsIgnored() async {
+        let session = MealScreenSupport.session()
+        let repository = GatedHistoryRepository()
+        let viewModel = DayDetailViewModel(
+            date: LocalDate("2026-11-25")!,
+            repository: repository,
+            activityRepository: FakeActivityRepository(clock: clock),
+            clock: clock,
+            session: session
+        )
+        let load = Task { await viewModel.load() }
+        await repository.waitForCalls(1)
+        session.logOut()
+        repository.days.gate("2026-11-25").respond(.success(day("2026-11-25", consumed: "2520", target: 2440)))
+        await load.value
+        #expect(viewModel.day == nil)
+    }
+
+    @Test func cancelledLoadShowsNoError() async {
+        let (viewModel, repository) = makeViewModel(date: "2026-11-25", day: day("2026-11-25", consumed: "2520", target: 2440))
+        await viewModel.load()
+        #expect(viewModel.day != nil)
+        repository.setCancels(true)
+        await viewModel.load()
+        #expect(viewModel.day != nil)
+        #expect(viewModel.refreshError == nil)
     }
 }

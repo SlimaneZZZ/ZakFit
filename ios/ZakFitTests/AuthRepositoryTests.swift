@@ -82,7 +82,7 @@ struct AuthRepositoryTests {
 
     @Test func logInToBlockedAccountThrowsForbiddenWithReason() async throws {
         let reason = "Ton compte est bloqué jusqu'au 15/12/2026."
-        let api = StubAPI(status: 403, json: Fixtures.errorJSON(reason))
+        let api = StubAPI(status: 403, json: Fixtures.errorJSON(reason, code: "account_blocked", blockedUntil: "2026-12-15"))
         let tokenStore = InMemoryTokenStore()
         await #expect(throws: AppError.forbidden(reason: reason)) {
             try await makeRepository(api, tokenStore: tokenStore).logIn(email: "zak.leboss@example.com", password: "ZakFit2026")
@@ -93,7 +93,7 @@ struct AuthRepositoryTests {
     // Sonde P6 : le 403 de connexion (compte suspendu) garde le texte de l'API et ne touche pas le jeton existant.
     @Test func logInToSuspendedAccountKeepsExistingToken() async throws {
         let reason = "Ton compte est suspendu."
-        let api = StubAPI(status: 403, json: Fixtures.errorJSON(reason))
+        let api = StubAPI(status: 403, json: Fixtures.errorJSON(reason, code: "account_suspended"))
         let tokenStore = InMemoryTokenStore(token: "previous")
         await #expect(throws: AppError.forbidden(reason: reason)) {
             try await makeRepository(api, tokenStore: tokenStore).logIn(email: "zak.leboss@example.com", password: "ZakFit2026")

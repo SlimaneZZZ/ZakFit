@@ -118,11 +118,21 @@ struct FoodRepositoryTests {
     // AccountStatusMiddleware passe avant la route : un compte suspendu perd sa session, même sur /appios/foods.
     @Test func suspendedAccountOnFoodsEndsSession() async throws {
         let reason = "Ton compte est suspendu."
-        let api = StubAPI(status: 403, json: Fixtures.errorJSON(reason))
+        let api = StubAPI(status: 403, json: Fixtures.errorJSON(reason, code: "account_suspended"))
         let tokenStore = InMemoryTokenStore(token: "jwt")
         await #expect(throws: AppError.forbidden(reason: reason)) {
             _ = try await repository(api, tokenStore: tokenStore).searchFoods(FoodSearchQuery(text: "pain"))
         }
         #expect(try tokenStore.readToken() == nil)
+    }
+
+    // Fiabilité, 403 lisible : sans code, le texte « Ton compte est… » ne met plus fin à la session.
+    @Test func suspendedTextWithoutCodeOnFoodsIsABusinessRefusal() async throws {
+        let api = StubAPI(status: 403, json: Fixtures.errorJSON("Ton compte est suspendu."))
+        let tokenStore = InMemoryTokenStore(token: "jwt")
+        await #expect(throws: AppError.actionDenied) {
+            _ = try await repository(api, tokenStore: tokenStore).food(id: UUID())
+        }
+        #expect(try tokenStore.readToken() == "jwt")
     }
 }
