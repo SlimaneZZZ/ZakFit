@@ -36,6 +36,8 @@ final class MealsViewModel {
     @ObservationIgnored private let favoriteRepository: any FavoriteMealRepository
     @ObservationIgnored private let clock: any Clock
     @ObservationIgnored private let session: SessionStore
+    // Analyse d'une photo pour un nouveau repas (UC16) ; nil : pas de bouton « Photo ».
+    @ObservationIgnored private let photoAnalyzer: (any MealPhotoAnalyzing)?
     // Numéro du dernier chargement lancé : la réponse d'un chargement dépassé est ignorée.
     @ObservationIgnored private var loadNumber = 0
     // Dernier « aujourd'hui » vu au chargement : l'écran qui le montrait suit le jour suivant (relecture logique, I2).
@@ -47,8 +49,10 @@ final class MealsViewModel {
         foodRepository: any FoodRepository,
         favoriteRepository: any FavoriteMealRepository,
         clock: any Clock,
-        session: SessionStore
+        session: SessionStore,
+        photoAnalyzer: (any MealPhotoAnalyzing)? = nil
     ) {
+        self.photoAnalyzer = photoAnalyzer
         self.dayRepository = dayRepository
         self.mealRepository = mealRepository
         self.foodRepository = foodRepository
@@ -149,6 +153,7 @@ final class MealsViewModel {
             foodRepository: foodRepository,
             clock: clock,
             session: session,
+            photoAnalyzer: photoAnalyzer,
             onSaved: { [weak self] meal in
                 await self?.mealSaved(meal)
             }

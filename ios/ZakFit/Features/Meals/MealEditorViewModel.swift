@@ -22,6 +22,8 @@ struct MealEditorLine: Equatable, Identifiable, Sendable {
     // Saisie et valeurs figées de la ligne enregistrée.
     let savedQuantity: LineQuantity?
     let savedValues: NutritionTotals?
+    // Grammes estimés par l'analyse d'une photo (RG28), gardés même si la quantité change ; nil pour les autres lignes.
+    let estimatedG: Decimal?
 
     // Ligne ajoutée depuis la fiche, en grammes ou en unités.
     init?(food: FoodDetail, quantity: LineQuantity) {
@@ -37,6 +39,24 @@ struct MealEditorLine: Equatable, Identifiable, Sendable {
         portionLabel = MealEditorLine.portionLabel(of: quantity, in: food)
         savedQuantity = nil
         savedValues = nil
+        estimatedG = nil
+    }
+
+    // Ligne choisie dans la proposition d'une photo (UC16) : en grammes, avec l'estimation de l'analyse.
+    init(photo choice: MealPhotoChoice) {
+        let grams = choice.grams.rounded(scale: NutritionFormat.gramsFractionDigits)
+        id = UUID()
+        savedLineID = nil
+        foodID = choice.food.id
+        ciqualCode = choice.food.ciqualCode
+        name = choice.food.name
+        per100g = choice.food.per100g
+        quantity = .grams(grams)
+        self.grams = grams
+        portionLabel = nil
+        savedQuantity = nil
+        savedValues = nil
+        estimatedG = choice.estimatedG
     }
 
     // Ligne d'un repas enregistré, avec ses valeurs figées.
@@ -52,6 +72,7 @@ struct MealEditorLine: Equatable, Identifiable, Sendable {
         portionLabel = line.portion?.label
         savedQuantity = line.quantity
         savedValues = line.values
+        estimatedG = nil
     }
 
     // Ligne d'un favori (RG27) : ligne nouvelle (sans id), aux valeurs actuelles tant que sa saisie ne change pas.
@@ -67,6 +88,7 @@ struct MealEditorLine: Equatable, Identifiable, Sendable {
         portionLabel = line.portion?.label
         savedQuantity = line.quantity
         savedValues = line.currentValues
+        estimatedG = nil
     }
 
     // Saisie inchangée : valeurs figées (RG25). Sinon, comme l'API : valeur pour 100 g × grammes / 100, arrondie.
@@ -75,8 +97,9 @@ struct MealEditorLine: Equatable, Identifiable, Sendable {
         return per100g?.line(grams: grams) ?? savedValues ?? .zero
     }
 
-    // La saisie envoyée : avec l'id d'une ligne enregistrée, sans id pour une ligne ajoutée.
-    var input: MealLineInput { MealLineInput(id: savedLineID, foodID: foodID, quantity: quantity) }
+    // La saisie envoyée : avec l'id d'une ligne enregistrée, sans id pour une ligne ajoutée ; l'estimation d'une
+    // ligne photo ne part qu'à la création (CreateMealRequest).
+    var input: MealLineInput { MealLineInput(id: savedLineID, foodID: foodID, quantity: quantity, estimatedG: estimatedG) }
 
     var unitCount: Decimal? {
         if case .units(_, let count) = quantity { return count }
@@ -147,8 +170,8 @@ final class MealEditorViewModel: Identifiable {
     }
 
     let mode: Mode
-    // Origine envoyée à la création (RG28) : `favorite` pour un repas parti d'un favori.
-    let origin: MealOrigin
+    // Origine de départ (RG28) : `manual`, `favorite` pour un repas parti d'un favori, ou celle du repas modifié.
+    private let baseOrigin: MealOrigin
     // Aliments archivés d'un favori, retirés du brouillon avant l'envoi (l'API répondrait 409) : signalés à l'écran.
     let removedArchivedFoods: [LocalizedName]
     // Aliments personnalisés supprimés (ou archivés) depuis leur fiche pendant la saisie : leurs lignes nouvelles
@@ -168,6 +191,10 @@ final class MealEditorViewModel: Identifiable {
     @ObservationIgnored private let locale: Locale
     // Saisie de départ : « Fermer » demande une confirmation si le brouillon s'en écarte.
     @ObservationIgnored private let initialDraft: MealDraft
+    // Analyse d'une photo (UC16), proposée seulement pour un nouveau repas saisi à la main ; nil sinon.
+    @ObservationIgnored private let photoAnalyzer: (any MealPhotoAnalyzing)?
+    // Lu une fois à l'ouverture : iOS 27, modèle prêt et lecture d'image (US17).
+    @ObservationIgnored let offersPhoto: Bool
 
     init(
         mealType: MealType,
@@ -177,10 +204,13 @@ final class MealEditorViewModel: Identifiable {
         clock: any Clock,
         session: SessionStore,
         locale: Locale = .autoupdatingCurrent,
+        photoAnalyzer: (any MealPhotoAnalyzing)? = nil,
         onSaved: @escaping @MainActor (Meal) async -> Void = { _ in }
     ) {
         mode = .create
-        origin = .manual
+        baseOrigin = .manual
+        self.photoAnalyzer = photoAnalyzer
+        offersPhoto = photoAnalyzer?.isAvailable ?? false
         removedArchivedFoods = []
         let day = min(eatenOn, LocalDate(clock.now(), in: session.profileTimeZone))
         self.mealType = mealType
@@ -205,7 +235,9 @@ final class MealEditorViewModel: Identifiable {
         onSaved: @escaping @MainActor (Meal) async -> Void = { _ in }
     ) {
         mode = .edit(mealID: meal.id)
-        origin = meal.origin
+        baseOrigin = meal.origin
+        photoAnalyzer = nil
+        offersPhoto = false
         removedArchivedFoods = []
         let savedLines = meal.lines.map(MealEditorLine.init(saved:))
         mealType = meal.mealType
@@ -234,7 +266,9 @@ final class MealEditorViewModel: Identifiable {
         onSaved: @escaping @MainActor (Meal) async -> Void = { _ in }
     ) {
         mode = .create
-        origin = .favorite
+        baseOrigin = .favorite
+        photoAnalyzer = nil
+        offersPhoto = false
         let kept = favorite.lines.filter { !$0.foodIsArchived }.prefix(Self.maximumLineCount)
         removedArchivedFoods = favorite.lines.filter(\.foodIsArchived).map(\.foodName)
         let day = min(eatenOn, LocalDate(clock.now(), in: session.profileTimeZone))
@@ -253,6 +287,16 @@ final class MealEditorViewModel: Identifiable {
     }
 
     var isEditingMeal: Bool { mode != .create }
+
+    // Origine envoyée à la création (RG28) : `photo` dès qu'une ligne vient de la proposition d'une photo,
+    // sinon l'origine de départ. Elle ne change plus après la création.
+    var origin: MealOrigin {
+        if mode == .create, lines.contains(where: { $0.estimatedG != nil }) { return .photo }
+        return baseOrigin
+    }
+
+    // Bouton « Photo » : nouveau repas, analyse possible sur l'appareil, et place pour au moins une ligne.
+    var canUsePhoto: Bool { offersPhoto && canAddLine }
 
     // Le brouillon s'écarte de la saisie de départ (type, jour ou aliments) : le fermer demande une confirmation.
     var hasChanges: Bool { draft != initialDraft }
@@ -303,6 +347,34 @@ final class MealEditorViewModel: Identifiable {
 
     func removeLine(id: UUID) {
         lines.removeAll { $0.id == id }
+    }
+
+    // « Ajouter au repas » de la proposition : les lignes choisies rejoignent le brouillon, en grammes, avec leur
+    // estimation. Rien n'est enregistré avant « Enregistrer ». Renvoie le nombre de lignes ajoutées.
+    @discardableResult
+    func addPhotoLines(_ choices: [MealPhotoChoice]) -> Int {
+        guard mode == .create else { return 0 }
+        var added = 0
+        for choice in choices where canAddLine {
+            let line = MealEditorLine(photo: choice)
+            guard Self.isValid(line) else { continue }
+            lines.append(line)
+            added += 1
+        }
+        if added > 0 { error = nil }
+        return added
+    }
+
+    // Feuille « Photo d'un plat », pour les lignes que le repas peut encore recevoir. nil si la photo n'est pas proposée.
+    func makePhotoProposal() -> MealPhotoViewModel? {
+        guard canUsePhoto, let photoAnalyzer else { return nil }
+        return MealPhotoViewModel(
+            analyzer: photoAnalyzer,
+            foodRepository: foodRepository,
+            session: session,
+            maximumLineCount: Self.maximumLineCount - lines.count,
+            locale: locale
+        )
     }
 
     // L'aliment `foodID` vient d'être supprimé depuis sa fiche (DELETE /appios/foods, `outcome` deleted ou archived).

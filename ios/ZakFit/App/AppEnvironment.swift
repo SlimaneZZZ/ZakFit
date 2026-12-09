@@ -29,6 +29,8 @@ struct AppEnvironment: Sendable {
     let dataRefresh: DataRefreshSignal
     // Lot D (09/12) : tableau de bord de l'onglet Aujourd'hui.
     let dashboardRepository: any DashboardRepository
+    // Lot Photo (09/12) : analyse d'une photo de plat sur l'appareil (UC16). Le bouton n'apparaît que si elle est possible.
+    let mealPhotoAnalyzer: any MealPhotoAnalyzing
     let clock: any Clock
     let session: SessionStore
     // Vrai pour l'environnement de la visite sans compte (AppEnvironment.guestTour) : données d'exemple, aucun réseau.
@@ -57,6 +59,7 @@ struct AppEnvironment: Sendable {
         healthImportConsentRepository: (any HealthConsentRepository)? = nil,
         dashboardRepository: any DashboardRepository = UnavailableDashboardRepository(),
         historyRepository: any HistoryRepository = UnavailableHistoryRepository(),
+        mealPhotoAnalyzer: any MealPhotoAnalyzing = SystemMealPhotoAnalyzer(),
         clock: any Clock,
         sessionState: SessionState = .launching,
         isGuestTour: Bool = false,
@@ -88,6 +91,7 @@ struct AppEnvironment: Sendable {
         ))
         self.dataRefresh = DataRefreshSignal()
         self.dashboardRepository = dashboardRepository
+        self.mealPhotoAnalyzer = mealPhotoAnalyzer
         self.clock = clock
         self.isGuestTour = isGuestTour
         self.session = SessionStore(
@@ -136,11 +140,13 @@ struct AppEnvironment: Sendable {
 
     #if DEBUG
     // Faux en mémoire, pour les aperçus et les tests. `signedIn` place un jeton factice.
+    // L'analyse de photo reste celle de l'appareil (rien n'est écrit) ; les tests passent un faux.
     @MainActor
     static func preview(
         profile: UserProfile = .sample,
         signedIn: Bool = false,
-        sessionState: SessionState = .launching
+        sessionState: SessionState = .launching,
+        mealPhotoAnalyzer: any MealPhotoAnalyzing = SystemMealPhotoAnalyzer()
     ) -> AppEnvironment {
         let tokenStore = InMemoryTokenStore(token: signedIn ? FakeAuthRepository.fakeToken : nil)
         let clock = SystemClock()
@@ -210,6 +216,7 @@ struct AppEnvironment: Sendable {
                 activeEnergyKcal: profile.healthConsentActive ? 412 : nil
             ),
             historyRepository: history,
+            mealPhotoAnalyzer: mealPhotoAnalyzer,
             clock: clock,
             sessionState: sessionState
         )

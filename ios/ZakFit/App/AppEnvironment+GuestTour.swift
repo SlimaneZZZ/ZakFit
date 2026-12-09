@@ -31,6 +31,8 @@ extension AppEnvironment {
             healthImportConsentRepository: consents,
             dashboardRepository: SampleDashboardRepository(source: source),
             historyRepository: SampleHistoryRepository(source: source),
+            // L'analyse d'une photo n'écrit rien : elle reste celle de l'appareil.
+            mealPhotoAnalyzer: SystemMealPhotoAnalyzer(),
             clock: clock,
             sessionState: .signedIn(SampleData.profile(timeZone: timeZone)),
             isGuestTour: true

@@ -10,6 +10,8 @@ struct MealEditorView: View {
     @State private var showsDatePicker = false
     // Fiche de la ligne touchée, pour modifier sa quantité ou la retirer.
     @State private var lineDetail: LineDetail?
+    // Feuille « Photo d'un plat » (UC16), ouverte par le bouton « Photo » d'un nouveau repas.
+    @State private var photoProposal: MealPhotoViewModel?
     // « Fermer » sur un brouillon modifié : confirmation avant de le perdre (décision D1).
     @State private var confirmsDiscard = false
     @Environment(\.dismiss) private var dismiss
@@ -143,6 +145,13 @@ struct MealEditorView: View {
                     }
                 }
             }
+            .sheet(item: $photoProposal) { proposal in
+                MealPhotoView(viewModel: proposal, confirmTitle: viewModel.mealType.addTitle) { choices in
+                    // Les lignes choisies rejoignent le brouillon ; rien n'est enregistré avant « Enregistrer ».
+                    viewModel.addPhotoLines(choices)
+                    photoProposal = nil
+                }
+            }
         }
         .alert(Text("Abandonner ce repas ?"), isPresented: $confirmsDiscard) {
             Button("Continuer la saisie", role: .cancel) {}
@@ -241,6 +250,17 @@ struct MealEditorView: View {
                     .overlay(Color.borderSeparator)
                     .padding(.leading, Spacing.md)
             }
+            addButtons
+        }
+        .card(padding: 0)
+    }
+
+    // « Ajouter un aliment » et, pour un nouveau repas quand l'analyse est possible (US17), « Photo » à côté.
+    private var addButtons: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 0))
+            : AnyLayout(HStackLayout(spacing: 0))
+        return layout {
             Button {
                 path = [.search(viewModel.makeFoodSearch())]
             } label: {
@@ -254,8 +274,26 @@ struct MealEditorView: View {
             .buttonStyle(.plain)
             .disabled(!viewModel.canAddLine)
             .accessibilityIdentifier("editor.addFood")
+            if viewModel.offersPhoto {
+                Divider()
+                    .overlay(Color.borderSeparator)
+                Button {
+                    photoProposal = viewModel.makePhotoProposal()
+                } label: {
+                    Label(String(localized: "Photo", comment: "Éditeur de repas : ouvre l'analyse d'une photo du plat."), systemImage: "camera")
+                        .font(AppFont.body)
+                        .foregroundStyle(.textTint)
+                        .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, minHeight: Metrics.fieldHeight, alignment: .leading)
+                        .padding(.horizontal, Spacing.md)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .disabled(!viewModel.canUsePhoto)
+                .accessibilityLabel(Text("Ajouter depuis une photo", comment: "Éditeur de repas : bouton Photo (VoiceOver)."))
+                .accessibilityIdentifier("editor.photo")
+            }
         }
-        .card(padding: 0)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

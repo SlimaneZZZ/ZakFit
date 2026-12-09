@@ -92,16 +92,19 @@ struct MealDaysResponse: Decodable, Sendable {
 }
 
 // Ligne envoyée : soit `quantityG`, soit `foodPortionID` et `portionCount` (RG24). Les nil ne sont pas envoyés.
+// `estimatedG` n'est envoyé qu'à la création d'un repas photo : l'API le refuse pour une autre origine (RG28).
 struct LineInputRequest: Encodable, Sendable {
     let id: UUID?
     let foodID: UUID
     let quantityG: Decimal?
     let foodPortionID: UUID?
     let portionCount: Decimal?
+    let estimatedG: Decimal?
 
-    init(_ line: MealLineInput) {
+    init(_ line: MealLineInput, sendsEstimate: Bool = false) {
         id = line.id
         foodID = line.foodID
+        estimatedG = sendsEstimate ? line.estimatedG : nil
         switch line.quantity {
         case .grams(let grams):
             quantityG = grams
@@ -126,11 +129,11 @@ struct CreateMealRequest: Encodable, Sendable {
         mealType = draft.mealType
         eatenOn = draft.eatenOn
         self.origin = origin
-        items = draft.lines.map(LineInputRequest.init)
+        items = draft.lines.map { LineInputRequest($0, sendsEstimate: origin == .photo) }
     }
 }
 
-// Corps de PUT /appios/meals/{id} : la liste complète des lignes, l'origine ne change pas.
+// Corps de PUT /appios/meals/{id} : la liste complète des lignes, l'origine ne change pas, sans `estimatedG`.
 struct UpdateMealRequest: Encodable, Sendable {
     let mealType: MealType
     let eatenOn: LocalDate
@@ -139,6 +142,6 @@ struct UpdateMealRequest: Encodable, Sendable {
     init(_ draft: MealDraft) {
         mealType = draft.mealType
         eatenOn = draft.eatenOn
-        items = draft.lines.map(LineInputRequest.init)
+        items = draft.lines.map { LineInputRequest($0, sendsEstimate: false) }
     }
 }

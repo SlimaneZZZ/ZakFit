@@ -89,6 +89,8 @@ struct MealLineInput: Equatable, Hashable, Sendable {
     var id: UUID?
     var foodID: UUID
     var quantity: LineQuantity
+    // Grammes estimés par l'analyse d'une photo (RG28) : envoyés seulement à la création d'un repas d'origine photo.
+    var estimatedG: Decimal?
 }
 
 // Saisie d'un repas, pour la création (POST) et la modification (PUT, liste complète des lignes).

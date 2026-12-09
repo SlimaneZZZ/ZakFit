@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "Raison de l'accès à l'appareil photo (photo d'un plat), affichée par iOS.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit uses the camera to suggest the foods in a dish. The photo is analyzed on the device, never sent or kept."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZakFit utilise l’appareil photo pour proposer les aliments d’un plat. La photo est analysée sur l’appareil, jamais envoyée ni conservée."
+          }
+        }
+      }
+    },
     "NSHealthShareUsageDescription" : {
       "comment" : "Raison de la lecture dans Santé (séances, poids, énergie active), affichée par iOS.",
       "extractionState" : "extracted_with_value",

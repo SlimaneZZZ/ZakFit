@@ -110,6 +110,7 @@ final class DashboardViewModel {
                     foodRepository: environment.foodRepository,
                     clock: environment.clock,
                     session: environment.session,
+                    photoAnalyzer: environment.mealPhotoAnalyzer,
                     onSaved: onSaved
                 )
             }

@@ -4,7 +4,7 @@ import Synchronization
 #if DEBUG
 // Faux dépôt des repas et du jour, en mémoire. Il applique les règles de l'API utiles aux écrans :
 // jour futur refusé (RG23), 1 à 50 lignes et 1 à 5 000 g (RG24), aliment archivé refusé (RG22),
-// valeurs calculées et figées (RG25), totaux sommés (RG26). Le même objet sert de MealRepository et de DayRepository,
+// valeurs calculées et figées (RG25), totaux sommés (RG26), `estimatedG` seulement pour une photo (RG28). Le même objet sert de MealRepository et de DayRepository,
 // pour qu'un repas créé dans l'éditeur apparaisse dans la journée.
 final class FakeMealRepository: MealRepository, DayRepository {
     private struct State {
@@ -72,7 +72,7 @@ final class FakeMealRepository: MealRepository, DayRepository {
         return try state.withLock { state in
             state.createCallCount += 1
             if let failure = state.failure { throw failure }
-            let lines = try Self.lines(for: draft, today: today, existing: [], foods: state.foods)
+            let lines = try Self.lines(for: draft, today: today, existing: [], foods: state.foods, origin: origin)
             let meal = Meal(
                 id: UUID(),
                 mealType: draft.mealType,
@@ -142,17 +142,30 @@ final class FakeMealRepository: MealRepository, DayRepository {
     }
 
     // Lignes d'un repas comme MealService : une ligne gardée à la même saisie garde ses valeurs (RG25).
+    // `origin` n'est donné qu'à la création : `estimatedG` y est refusé hors photo, et borné à 0…5 000 g (RG28).
+    // En modification, comme l'API, une ligne ajoutée n'a pas d'estimation et une ligne gardée garde la sienne.
     private static func lines(
         for draft: MealDraft,
         today: LocalDate,
         existing: [MealLine],
-        foods: [UUID: FoodDetail]
+        foods: [UUID: FoodDetail],
+        origin: MealOrigin? = nil
     ) throws -> [MealLine] {
         guard draft.eatenOn <= today else {
             throw AppError.validation(reason: "Le jour d'un repas ne peut pas être dans le futur.")
         }
         guard (1...50).contains(draft.lines.count) else {
             throw AppError.validation(reason: "Un repas compte de 1 à 50 lignes.")
+        }
+        if let origin {
+            for estimate in draft.lines.compactMap(\.estimatedG) {
+                guard origin == .photo else {
+                    throw AppError.validation(reason: "Les grammes estimés (estimatedG) ne s'envoient que pour un repas issu d'une photo.")
+                }
+                guard estimate >= 0, estimate <= 5000 else {
+                    throw AppError.validation(reason: "Les grammes estimés doivent être compris entre 0 et 5 000 g.")
+                }
+            }
         }
         let ids = draft.lines.compactMap(\.id)
         guard Set(ids).count == ids.count else {
@@ -167,16 +180,17 @@ final class FakeMealRepository: MealRepository, DayRepository {
                 if kept.quantity == input.quantity { return kept }
                 // Ligne modifiée : recalculée même si l'aliment a été archivé depuis.
                 guard let food = foods[input.foodID] else { throw AppError.notFound }
-                return try line(id: id, food: food, quantity: input.quantity)
+                return try line(id: id, food: food, quantity: input.quantity, estimatedG: kept.estimatedG)
             }
             guard let food = foods[input.foodID] else { throw AppError.notFound }
             guard !food.isArchived else { throw AppError.conflict(reason: .archivedFood) }
-            return try line(id: UUID(), food: food, quantity: input.quantity)
+            let estimate = origin == nil ? nil : input.estimatedG?.rounded(scale: 2)
+            return try line(id: UUID(), food: food, quantity: input.quantity, estimatedG: estimate)
         }
         return lines.sorted { $0.foodName.fr.localizedStandardCompare($1.foodName.fr) == .orderedAscending }
     }
 
-    private static func line(id: UUID, food: FoodDetail, quantity: LineQuantity) throws -> MealLine {
+    private static func line(id: UUID, food: FoodDetail, quantity: LineQuantity, estimatedG: Decimal? = nil) throws -> MealLine {
         let grams: Decimal
         var portion: MealLinePortion?
         switch quantity {
@@ -206,7 +220,7 @@ final class FakeMealRepository: MealRepository, DayRepository {
             quantityG: grams,
             portion: portion,
             values: food.per100g.line(grams: grams),
-            estimatedG: nil
+            estimatedG: estimatedG
         )
     }
 

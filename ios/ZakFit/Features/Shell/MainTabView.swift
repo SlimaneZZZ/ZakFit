@@ -32,7 +32,8 @@ struct MainTabView: View {
             foodRepository: environment.foodRepository,
             favoriteRepository: environment.favoriteMealRepository,
             clock: environment.clock,
-            session: environment.session
+            session: environment.session,
+            photoAnalyzer: environment.mealPhotoAnalyzer
         )
         self.activitiesViewModel = ActivitiesViewModel(
             repository: environment.activityRepository,
