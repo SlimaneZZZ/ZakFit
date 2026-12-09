@@ -9,6 +9,7 @@ extension APIRequest {
         APIRequest(method: .patch, path: "/appios/profile", access: .authenticated, body: body, conflictReason: .emailTaken)
     }
 
+    // 200 : nouveau jeton, même corps que la connexion (LoginResponse) ; les jetons émis avant sont révoqués (RG08).
     // 400 : mot de passe actuel faux, nouveau trop faible ou confirmation différente.
     static func updatePassword(_ body: UpdatePasswordRequest) -> APIRequest {
         APIRequest(method: .patch, path: "/appios/profile/password", access: .authenticated, body: body)

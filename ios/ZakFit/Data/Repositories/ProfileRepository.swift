@@ -4,6 +4,8 @@ protocol ProfileRepository: Sendable {
     // Lot Profil (jalon 3). Un champ nil n'est pas envoyé. 409 → .emailTaken.
     func updateProfile(firstName: String?, lastName: String?, email: String?) async throws -> UserProfile
     // 400 : mot de passe actuel faux, nouveau trop faible ou confirmation différente.
+    // 200 : l'API révoque les jetons émis avant (RG08) et renvoie un nouveau jeton, enregistré dans le TokenStore :
+    // la session continue sur cet appareil. Trousseau en panne : AppError.secureStorage (le mot de passe est changé).
     func changePassword(current: String, new: String, confirmation: String) async throws
     // Fuseau de l'iPhone envoyé au lancement s'il diffère du profil (décision Q6).
     func updateTimeZone(_ identifier: String) async throws -> UserProfile
@@ -13,9 +15,12 @@ protocol ProfileRepository: Sendable {
 
 struct APIProfileRepository: ProfileRepository {
     private let client: APIClient
+    // Le même magasin que l'APIClient : le jeton renvoyé par le changement de mot de passe y remplace l'ancien.
+    private let tokenStore: any TokenStore
 
-    init(client: APIClient) {
+    init(client: APIClient, tokenStore: any TokenStore) {
         self.client = client
+        self.tokenStore = tokenStore
     }
 
     func fetchProfile() async throws -> UserProfile {
@@ -31,7 +36,13 @@ struct APIProfileRepository: ProfileRepository {
 
     func changePassword(current: String, new: String, confirmation: String) async throws {
         let body = UpdatePasswordRequest(currentPassword: current, newPassword: new, newPasswordConfirmation: confirmation)
-        _ = try await client.perform(.updatePassword(body))
+        // Même réponse que la connexion, et même enregistrement du jeton (APIAuthRepository.logIn)
+        let response: LoginResponse = try await client.send(.updatePassword(body))
+        do {
+            try tokenStore.saveToken(response.token)
+        } catch {
+            throw AppError.secureStorage
+        }
     }
 
     func updateTimeZone(_ identifier: String) async throws -> UserProfile {

@@ -21,7 +21,7 @@ struct APIClientTests {
     @Test func protectedRouteSendsBearerToken() async throws {
         let api = StubAPI(status: 200, json: Fixtures.profileJSON())
         let tokenStore = InMemoryTokenStore(token: "jwt-123")
-        let profile = try await APIProfileRepository(client: api.client(tokenStore: tokenStore)).fetchProfile()
+        let profile = try await APIProfileRepository(client: api.client(tokenStore: tokenStore), tokenStore: tokenStore).fetchProfile()
 
         #expect(profile == .sample)
         let request = try #require(api.requests.first)
@@ -33,7 +33,7 @@ struct APIClientTests {
     @Test func protectedRouteWithoutTokenFailsBeforeAnyRequest() async throws {
         let api = StubAPI(status: 200, json: Fixtures.profileJSON())
         await #expect(throws: AppError.unauthorized) {
-            try await APIProfileRepository(client: api.client(tokenStore: InMemoryTokenStore())).fetchProfile()
+            try await APIProfileRepository(client: api.client(tokenStore: InMemoryTokenStore()), tokenStore: InMemoryTokenStore()).fetchProfile()
         }
         #expect(api.requests.isEmpty)
     }
@@ -42,22 +42,53 @@ struct APIClientTests {
         let api = StubAPI(status: 401, json: Fixtures.errorJSON("Session expirée. Reconnecte-toi."))
         let tokenStore = InMemoryTokenStore(token: "expired")
         await #expect(throws: AppError.unauthorized) {
-            try await APIProfileRepository(client: api.client(tokenStore: tokenStore)).fetchProfile()
+            try await APIProfileRepository(client: api.client(tokenStore: tokenStore), tokenStore: tokenStore).fetchProfile()
         }
         #expect(try tokenStore.readToken() == nil)
     }
 
-    @Test func lateUnauthorizedKeepsTokenOfNewSession() async throws {
+    // Une nouvelle connexion, ou le changement de mot de passe, remplace le jeton pendant que la lecture est en route :
+    // le 401 de l'ancien jeton n'efface pas le nouveau, et la lecture repart une fois avec lui.
+    @Test func lateUnauthorizedKeepsTokenOfNewSessionAndRetriesTheRead() async throws {
         let tokenStore = InMemoryTokenStore(token: "old")
-        // Une nouvelle connexion remplace le jeton pendant que l'ancienne requête est en route.
+        let api = StubAPI { request in
+            guard request.value(forHTTPHeaderField: "Authorization") == "Bearer new" else {
+                try tokenStore.saveToken("new")
+                return (401, Data(Fixtures.errorJSON("Session expirée. Reconnecte-toi.").utf8))
+            }
+            return (200, Data(Fixtures.profileJSON().utf8))
+        }
+        let profile = try await APIProfileRepository(client: api.client(tokenStore: tokenStore), tokenStore: tokenStore).fetchProfile()
+
+        #expect(profile == .sample)
+        #expect(api.requests.map { $0.value(forHTTPHeaderField: "Authorization") } == ["Bearer old", "Bearer new"])
+        #expect(try tokenStore.readToken() == "new")
+    }
+
+    // Une écriture refusée avec un jeton remplacé n'est jamais rejouée, et le nouveau jeton reste.
+    @Test func lateUnauthorizedWriteIsNotReplayed() async throws {
+        let tokenStore = InMemoryTokenStore(token: "old")
         let api = StubAPI { _ in
             try tokenStore.saveToken("new")
             return (401, Data(Fixtures.errorJSON("Session expirée. Reconnecte-toi.").utf8))
         }
         await #expect(throws: AppError.unauthorized) {
-            try await APIProfileRepository(client: api.client(tokenStore: tokenStore)).fetchProfile()
+            try await APIProfileRepository(client: api.client(tokenStore: tokenStore), tokenStore: tokenStore)
+                .updateTimeZone("Europe/Paris")
         }
+        #expect(api.requests.count == 1)
         #expect(try tokenStore.readToken() == "new")
+    }
+
+    // Un 401 qui revient avec le jeton actuel n'est pas rejoué : la session se ferme comme avant.
+    @Test func unauthorizedWithCurrentTokenIsNotRetried() async throws {
+        let api = StubAPI(status: 401, json: Fixtures.errorJSON("Session expirée. Reconnecte-toi."))
+        let tokenStore = InMemoryTokenStore(token: "jwt")
+        await #expect(throws: AppError.unauthorized) {
+            try await APIProfileRepository(client: api.client(tokenStore: tokenStore), tokenStore: tokenStore).fetchProfile()
+        }
+        #expect(api.requests.count == 1)
+        #expect(try tokenStore.readToken() == nil)
     }
 
     // (a) 403 account_blocked sur /appios : texte de l'API gardé, jeton effacé.
@@ -66,7 +97,7 @@ struct APIClientTests {
         let api = StubAPI(status: 403, json: Fixtures.errorJSON(reason, code: "account_blocked", blockedUntil: "2026-12-15"))
         let tokenStore = InMemoryTokenStore(token: "jwt")
         await #expect(throws: AppError.forbidden(reason: reason)) {
-            try await APIProfileRepository(client: api.client(tokenStore: tokenStore)).fetchProfile()
+            try await APIProfileRepository(client: api.client(tokenStore: tokenStore), tokenStore: tokenStore).fetchProfile()
         }
         #expect(try tokenStore.readToken() == nil)
     }
@@ -77,7 +108,7 @@ struct APIClientTests {
         let api = StubAPI(status: 403, json: Fixtures.errorJSON("Ton compte est bloqué jusqu'au 15/12/2026."))
         let tokenStore = InMemoryTokenStore(token: "jwt")
         await #expect(throws: AppError.forbidden(reason: nil)) {
-            try await APIProfileRepository(client: api.client(tokenStore: tokenStore)).fetchProfile()
+            try await APIProfileRepository(client: api.client(tokenStore: tokenStore), tokenStore: tokenStore).fetchProfile()
         }
         #expect(try tokenStore.readToken() == nil)
     }
@@ -146,7 +177,7 @@ struct APIClientTests {
         let api = StubAPI(status: 403, json: Fixtures.errorJSON("Accès réservé aux administrateurs.", code: code))
         let tokenStore = InMemoryTokenStore(token: "jwt")
         await #expect(throws: AppError.forbidden(reason: nil)) {
-            try await APIProfileRepository(client: api.client(tokenStore: tokenStore)).fetchProfile()
+            try await APIProfileRepository(client: api.client(tokenStore: tokenStore), tokenStore: tokenStore).fetchProfile()
         }
         #expect(try tokenStore.readToken() == nil)
     }
@@ -213,7 +244,7 @@ struct APIClientTests {
         let tokenStore = InMemoryTokenStore(token: "jwt")
         tokenStore.failNextCalls(with: KeychainError(status: errSecInteractionNotAllowed))
         await #expect(throws: AppError.secureStorage) {
-            try await APIProfileRepository(client: api.client(tokenStore: tokenStore)).fetchProfile()
+            try await APIProfileRepository(client: api.client(tokenStore: tokenStore), tokenStore: tokenStore).fetchProfile()
         }
         #expect(api.requests.isEmpty)
     }

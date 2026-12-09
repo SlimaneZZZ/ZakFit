@@ -19,6 +19,7 @@ Une occurrence : un compte ZakFit, utilisateur ou administrateur.
 | `first_name` | Prénom | Alphanumérique | 1 à 50 caractères | Obligatoire | Utilisateur | À l'ajout et à la modification |
 | `email` | Adresse email, enregistrée en minuscules | Alphanumérique | 254 caractères au plus | Obligatoire, format email, unique (RG01) | Utilisateur | À l'ajout et à la modification |
 | `password_hash` | Empreinte bcrypt du mot de passe, jamais le mot de passe en clair | Alphanumérique | 60 caractères | Obligatoire, jamais renvoyée par l'API (RG02, RG03) | Calcul interne (bcrypt) | À l'ajout et au changement de mot de passe |
+| `password_changed_at` | Dernier changement de mot de passe | Date et heure | UTC, à la microseconde | Facultatif ; un jeton émis avant cette date est refusé (RG08) | Système | Au changement de mot de passe |
 | `role` | Rôle du compte | Liste | user, admin | Obligatoire, user par défaut ; admin seulement par script (RG07) | Système | Par un administrateur |
 | `status` | Statut du compte | Liste | active, blocked, suspended | Obligatoire, active par défaut (RG06) | Administrateur | Par un administrateur |
 | `blocked_until` | Fin d'un blocage temporaire | Date et heure | UTC, à la microseconde | Facultatif ; seulement si status = blocked (RG06) | Administrateur | Par un administrateur |

@@ -266,7 +266,7 @@ Format : « En tant que…, je veux…, afin de… », suivi des critères d'acc
 
 ## 4. Règles de gestion
 
-Chaque règle est vérifiée par l'API, ou par l'app quand elle est locale (RG08, RG42, RG49). L'app iOS et le back-office vérifient aussi les règles de l'API, quand c'est possible, avant l'envoi.
+Chaque règle est vérifiée par l'API, ou par l'app quand elle est locale (RG42, RG49 ; RG08 se partage : la déconnexion est locale, la révocation au changement de mot de passe est vérifiée par l'API). L'app iOS et le back-office vérifient aussi les règles de l'API, quand c'est possible, avant l'envoi.
 
 ### Compte et accès
 
@@ -280,7 +280,7 @@ Chaque règle est vérifiée par l'API, ou par l'app quand elle est locale (RG08
   - Ses données sont conservées.
   - Seul un administrateur bloque, suspend ou réactive. Un blocage avec une date de fin se lève tout seul à cette date : il n'est plus appliqué dès la première requête qui suit.
 - **RG07** — Un compte a l'un de ces rôles : **utilisateur** ou **administrateur**. L'inscription publique crée toujours un utilisateur. Un administrateur ne peut ni se bloquer, ni se suspendre, ni se supprimer lui-même.
-- **RG08** — La déconnexion efface le jeton dans le Trousseau. Il n'y a pas de révocation côté serveur (p. 7).
+- **RG08** — La déconnexion efface le jeton dans le Trousseau, sans route côté serveur (p. 7). Un changement de mot de passe révoque les jetons émis avant lui : l'API compare la date d'émission du jeton à celle du changement (`password_changed_at`), à la seconde, et répond 401. L'appareil qui change le mot de passe reçoit un nouveau jeton et reste connecté ; les autres reviennent à la connexion. Un jeton sans date d'émission (émis avant le 09/12/2026) est refusé de la même façon.
 - **RG09** — Un utilisateur n'accède qu'à ses propres données. Une ressource qui appartient à quelqu'un d'autre répond 404, comme si elle n'existait pas.
 
 ### Profil, santé et consentement

@@ -41,6 +41,10 @@ struct APIClient: Sendable {
     }
 
     func perform(_ request: APIRequest) async throws -> Data {
+        try await perform(request, retriesWithNewToken: true)
+    }
+
+    private func perform(_ request: APIRequest, retriesWithNewToken: Bool) async throws -> Data {
         var urlRequest = URLRequest(url: try url(for: request))
         urlRequest.httpMethod = request.method.rawValue
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -84,6 +88,13 @@ struct APIClient: Sendable {
 
         let error = Self.error(forStatus: httpResponse.statusCode, data: data, request: request)
         if let sentToken, error.endsSession {
+            // Lecture refusée avec un jeton remplacé pendant le trajet (nouveau jeton du changement de mot de passe,
+            // RG08) : elle repart une fois avec le jeton actuel au lieu de fermer la session. Seulement un GET :
+            // une écriture n'est jamais rejouée. L'appelant d'une session close ignore la réponse (génération).
+            if retriesWithNewToken, request.method == .get, case .unauthorized = error,
+               let current = try? tokenStore.readToken(), current != sentToken {
+                return try await perform(request, retriesWithNewToken: false)
+            }
             endSession(sentToken: sentToken)
         }
         throw error

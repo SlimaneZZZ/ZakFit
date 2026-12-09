@@ -68,7 +68,7 @@ struct SessionStoreTests {
         let store = SessionStore(
             tokenStore: tokenStore,
             authRepository: APIAuthRepository(client: client, tokenStore: tokenStore),
-            profileRepository: APIProfileRepository(client: client)
+            profileRepository: APIProfileRepository(client: client, tokenStore: tokenStore)
         )
         await store.restore()
         #expect(store.state == .signedOut(.logIn(notice: .sessionExpired)))

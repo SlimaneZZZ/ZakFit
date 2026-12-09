@@ -15,10 +15,16 @@ final class FakeProfileRepository: ProfileRepository {
     // Mot de passe accepté par la suppression et le changement de mot de passe du faux.
     static let password = "zakfit-test-1"
 
-    private let state: Mutex<State>
+    // Jeton que le faux enregistre après un changement de mot de passe réussi, comme l'API (RG08).
+    static func tokenAfterPasswordChange(_ count: Int) -> String { "fake-token-password-\(count)" }
 
-    init(result: Result<UserProfile, AppError> = .success(.sample)) {
+    private let state: Mutex<State>
+    private let tokenStore: (any TokenStore)?
+
+    // `tokenStore` : le magasin de la session, qui reçoit le nouveau jeton ; nil si le test n'en a pas besoin.
+    init(result: Result<UserProfile, AppError> = .success(.sample), tokenStore: (any TokenStore)? = nil) {
         self.state = Mutex(State(result: result))
+        self.tokenStore = tokenStore
     }
 
     var fetchCallCount: Int { state.withLock { $0.fetchCallCount } }
@@ -54,9 +60,16 @@ final class FakeProfileRepository: ProfileRepository {
     }
 
     func changePassword(current: String, new: String, confirmation: String) async throws {
-        try state.withLock { state in
+        let count = try state.withLock { state in
             guard current == Self.password, new == confirmation, new.count >= 8 else { throw AppError.validation(reason: nil) }
             state.passwordChanges += 1
+            return state.passwordChanges
+        }
+        // Comme l'API : un nouveau jeton remplace l'ancien, la session continue
+        do {
+            try tokenStore?.saveToken(Self.tokenAfterPasswordChange(count))
+        } catch {
+            throw AppError.secureStorage
         }
     }
 

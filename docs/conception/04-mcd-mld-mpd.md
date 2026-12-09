@@ -7,7 +7,7 @@ Schémas : `diagrammes/modelisation.drawio` (pages dictionnaire, MCD, MLD). Scri
 
 Notation du cours : entité en majuscules, identifiant souligné (ici en premier), propriétés ensuite.
 
-- **USER** (<u>id_user</u>, last_name, first_name, email, password_hash, role, status, blocked_until, adult_declared_at, time_zone, created_at, updated_at) : un compte ZakFit, utilisateur ou administrateur
+- **USER** (<u>id_user</u>, last_name, first_name, email, password_hash, password_changed_at, role, status, blocked_until, adult_declared_at, time_zone, created_at, updated_at) : un compte ZakFit, utilisateur ou administrateur
 - **HEALTH_PROFILE** (<u>id_health_profile</u>, birth_year, sex, height_cm, activity_level, goal_orientation, meat_preference, is_vegetarian, is_vegan, updated_at) : le profil de santé d'un utilisateur qui a donné son consentement
 - **HEALTH_CONSENT** (<u>id_health_consent</u>, text_version, granted_at, withdrawn_at) : un consentement santé donné à une date, éventuellement retiré ensuite
 - **ALLERGEN** (<u>id_allergen</u>, code, name_fr, name_en) : un des 14 allergènes réglementaires
@@ -70,7 +70,7 @@ Chaque cardinalité se lit depuis l'entité, et se justifie par deux phrases. La
 
 Notation du cours : `TABLE(clé_primaire, attribut, #clé_étrangère)`. Les clés primaires sont les premiers champs.
 
-- `user`(<u>id_user</u>, last_name, first_name, email, password_hash, role, status, blocked_until, adult_declared_at, time_zone, created_at, updated_at)
+- `user`(<u>id_user</u>, last_name, first_name, email, password_hash, password_changed_at, role, status, blocked_until, adult_declared_at, time_zone, created_at, updated_at)
 - `health_profile`(<u>id_health_profile</u>, birth_year, sex, height_cm, activity_level, goal_orientation, meat_preference, is_vegetarian, is_vegan, updated_at, #id_user)
 - `health_consent`(<u>id_health_consent</u>, text_version, granted_at, withdrawn_at, #id_user)
 - `allergen`(<u>id_allergen</u>, code, name_fr, name_en)

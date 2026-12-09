@@ -1,5 +1,6 @@
 import Fluent
 import Gatekeeper
+import JWT
 import Vapor
 
 /// /appios/profile : le compte de l'utilisateur lu dans le jeton, jamais d'après l'URL (RG09)
@@ -68,9 +69,10 @@ struct ProfileController: RouteCollection {
         return .noContent
     }
 
-    /// UC05, US04. Les jetons déjà émis restent valables jusqu'à leur expiration (RG08).
+    /// UC05, US04. Les jetons émis avant ce changement sont refusés (401, RG08, AccountStatusMiddleware) :
+    /// les autres appareils reviennent à la connexion. Celui-ci reçoit un nouveau jeton, comme à la connexion.
     @Sendable
-    func updatePassword(req: Request) async throws -> HTTPStatus {
+    func updatePassword(req: Request) async throws -> LoginResponseDTO {
         let user = try req.auth.require(User.self)
         let dto = try req.content.decode(UpdatePasswordDTO.self)
         guard try await req.password.async.verify(dto.currentPassword, created: user.passwordHash) else {
@@ -78,9 +80,16 @@ struct ProfileController: RouteCollection {
         }
         try AccountRules.checkPassword(dto.newPassword, confirmation: dto.newPasswordConfirmation)
         user.passwordHash = try await req.password.async.hash(dto.newPassword)
-        user.updatedAt = req.application.clock.now()
+        // Lu après le hachage (long) : un jeton émis pendant ce temps avec l'ancien mot de passe est révoqué aussi
+        let now = req.application.clock.now()
+        user.passwordChangedAt = now
+        user.updatedAt = now
         try await user.save(on: req.db)
-        return .noContent
+        // Émis au même instant que password_changed_at : la comparaison à la seconde l'accepte
+        let payload = UserPayload(userID: try user.requireID(), issuedAt: now)
+        let token = try req.jwt.sign(payload)
+        return LoginResponseDTO(token: token, expiresAt: payload.exp.value,
+                                user: try await ProfileResponseDTO.make(for: user, on: req.db))
     }
 
     /// UC05, RG23, RG38

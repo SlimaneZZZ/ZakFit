@@ -35,6 +35,8 @@ func configure(_ app: Application) async throws {
     // Schéma (une migration par table), puis référentiels
     app.migrations.add(SchemaMigrations.all)
     app.migrations.add(SeedReferenceData(sqlDirectory: sqlDirectory(app)))
+    // Évolutions du schéma, pour les bases déjà créées
+    app.migrations.add(AddUserPasswordChangedAt())
 
     // Commande des données de démonstration : swift run ZakFitAPI seed-demo
     app.asyncCommands.use(SeedDemoCommand(), as: "seed-demo")

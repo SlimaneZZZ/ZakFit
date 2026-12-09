@@ -8,6 +8,7 @@ CREATE TABLE `user` (
   first_name VARCHAR(50) NOT NULL,
   email VARCHAR(254) NOT NULL,
   password_hash CHAR(60) NOT NULL,
+  password_changed_at DATETIME(6) NULL,
   role ENUM('user','admin') NOT NULL DEFAULT 'user',
   status ENUM('active','blocked','suspended') NOT NULL DEFAULT 'active',
   blocked_until DATETIME(6) NULL,

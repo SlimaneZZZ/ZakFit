@@ -41,6 +41,15 @@ extension ZakFitAPITests {
         try app.jwt.signers.sign(UserPayload(userID: user.requireID(), issuedAt: issuedAt))
     }
 
+    /// Contenu d'un jeton (partie centrale, en base64url), sans vérifier la signature
+    func claims(of token: String) throws -> [String: Any] {
+        let parts = token.split(separator: ".")
+        var payload = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while payload.count % 4 != 0 { payload += "=" }
+        let data = try #require(Data(base64Encoded: payload))
+        return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
     func json(_ req: inout TestingHTTPRequest, _ body: String, token: String? = nil) {
         req.headers.contentType = .json
         req.body = ByteBuffer(string: body)
@@ -150,7 +159,7 @@ extension ZakFitAPITests {
 
     // MARK: - Connexion
 
-    @Test("Connexion : jeton de 7 jours avec seulement sub et exp, fuseau mis à jour, connexion journalisée")
+    @Test("Connexion : jeton de 7 jours avec seulement sub, exp et iat, fuseau mis à jour, connexion journalisée")
     func loginSucceeds() async throws {
         try await withAuthApp { app in
             let user = try await makeUser(app, email: "zak@example.com")
@@ -161,13 +170,11 @@ extension ZakFitAPITests {
                 let body = try res.content.decode(LoginResponseDTO.self)
                 #expect(body.expiresAt == Self.now.addingTimeInterval(7 * 24 * 3600))
                 #expect(body.user.timeZone == "America/Montreal")
-                // Le contenu du jeton : sub et exp, ni rôle ni email (RG05)
-                let parts = body.token.split(separator: ".")
-                var payload = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
-                while payload.count % 4 != 0 { payload += "=" }
-                let claims = try JSONSerialization.jsonObject(with: Data(base64Encoded: payload)!) as! [String: Any]
-                #expect(Set(claims.keys) == ["sub", "exp"])
+                // Le contenu du jeton : sub, exp et la date d'émission (RG08), ni rôle ni email (RG05)
+                let claims = try self.claims(of: body.token)
+                #expect(Set(claims.keys) == ["sub", "exp", "iat"])
                 #expect(claims["sub"] as? String == user.id?.uuidString)
+                #expect((claims["iat"] as? NSNumber)?.doubleValue == Self.now.timeIntervalSince1970)
             })
             #expect(try await count(app, "SELECT COUNT(*) AS n FROM login_event WHERE id_user = \(bind: user.requireID())") == 1)
             #expect(try await User.find(user.id, on: app.db)?.timeZone == "America/Montreal")
@@ -373,7 +380,7 @@ extension ZakFitAPITests {
             let wrong = try await call(.PATCH, "appios/profile/password", #"{"currentPassword":"Mauvais2026","newPassword":"Muscu2027","newPasswordConfirmation":"Muscu2027"}"#)
             #expect(wrong.status == .badRequest)
             #expect(try await call(.PATCH, "appios/profile/password", #"{"currentPassword":"ZakFit2026","newPassword":"court1","newPasswordConfirmation":"court1"}"#).status == .badRequest)
-            #expect(try await call(.PATCH, "appios/profile/password", #"{"currentPassword":"ZakFit2026","newPassword":"Muscu2027","newPasswordConfirmation":"Muscu2027"}"#).status == .noContent)
+            #expect(try await call(.PATCH, "appios/profile/password", #"{"currentPassword":"ZakFit2026","newPassword":"Muscu2027","newPasswordConfirmation":"Muscu2027"}"#).status == .ok)
             let hash = try #require(try await User.find(user.id, on: app.db)?.passwordHash)
             #expect(try app.password.verify("Muscu2027", created: hash))
         }

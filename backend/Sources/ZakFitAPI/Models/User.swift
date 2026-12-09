@@ -21,6 +21,10 @@ final class User: Model, @unchecked Sendable {
     @Field(key: "password_hash")
     var passwordHash: String
 
+    /// Dernier changement de mot de passe : un jeton émis avant est refusé (RG08, AccountStatusMiddleware)
+    @OptionalField(key: "password_changed_at")
+    var passwordChangedAt: Date?
+
     @Field(key: "role")
     var role: UserRole
 
@@ -51,6 +55,7 @@ final class User: Model, @unchecked Sendable {
         self.firstName = firstName
         self.email = email
         self.passwordHash = passwordHash
+        self.passwordChangedAt = nil
         self.role = .user
         self.status = .active
         self.blockedUntil = nil

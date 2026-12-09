@@ -12,6 +12,7 @@ struct CreateUser: AsyncMigration {
             .field("first_name", .custom(#"VARCHAR(50) NOT NULL"#))
             .field("email", .custom(#"VARCHAR(254) NOT NULL"#))
             .field("password_hash", .custom(#"CHAR(60) NOT NULL"#))
+            .field("password_changed_at", .custom(#"DATETIME(6) NULL"#))
             .field("role", .custom(#"ENUM('user','admin') NOT NULL DEFAULT 'user'"#))
             .field("status", .custom(#"ENUM('active','blocked','suspended') NOT NULL DEFAULT 'active'"#))
             .field("blocked_until", .custom(#"DATETIME(6) NULL"#))

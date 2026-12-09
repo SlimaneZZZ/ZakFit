@@ -135,7 +135,7 @@ paths:
       summary: Se connecter (app iOS et back-office)
       description: |
         UC02, UC30, US02. Vérifie l'email et le mot de passe, puis renvoie un jeton JWT signé,
-        valable 7 jours, qui ne contient que l'identifiant de l'utilisateur et l'expiration (RG05).
+        valable 7 jours, qui ne contient que l'identifiant de l'utilisateur, la date d'émission et l'expiration (RG05).
         - Échec : toujours le même message, que l'email existe ou non (RG04).
         - Ordre des contrôles : le mot de passe d'abord. Le statut n'est examiné qu'après un mot de passe correct,
           pour qu'un 403 ne révèle jamais qu'un email existe (RG04).
@@ -266,7 +266,11 @@ paths:
       summary: Changer de mot de passe
       description: |
         UC05, US04. Demande l'ancien mot de passe. Le nouveau respecte RG02 et est haché avec bcrypt (RG03).
-        Ancien mot de passe incorrect : 400. Les jetons déjà émis restent valables jusqu'à leur expiration (RG08).
+        Ancien mot de passe incorrect : 400, et rien n'est écrit.
+        Le changement révoque les jetons émis avant lui (RG08) : `password_changed_at` reçoit l'instant du changement,
+        et un jeton dont la date d'émission (`iat`) tombe avant cette seconde reçoit 401 sur toute route protégée.
+        La réponse donne un nouveau jeton, comme la connexion : l'appareil qui change le mot de passe l'enregistre
+        et reste connecté ; les autres appareils reviennent à la connexion.
       x-role: user
       requestBody:
         required: true
@@ -278,7 +282,27 @@ paths:
               newPassword: Muscu2027
               newPasswordConfirmation: Muscu2027
       responses:
-        '204': { description: "Mot de passe changé." }
+        '200':
+          description: Mot de passe changé. Nouveau jeton, valable 7 jours, à utiliser à la place de l'ancien.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+              example:
+                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzZjJiOGMxZSJ9.signature
+                expiresAt: '2026-12-16T10:00:00Z'
+                user:
+                  id: 3f2b8c1e-7a4d-4e9b-9c21-5d6e8f0a1b2c
+                  lastName: LeBoss
+                  firstName: Zak
+                  email: zak.leboss@example.com
+                  role: user
+                  status: active
+                  timeZone: Europe/Paris
+                  adultDeclaredAt: '2026-11-27T09:12:00Z'
+                  healthConsentActive: true
+                  calorieGoalDefined: true
+                  createdAt: '2026-11-27T09:12:00Z'
+                  updatedAt: '2026-12-09T10:00:00Z'
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -2963,9 +2987,10 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: |
-        Jeton renvoyé par `POST /auth/login`, à envoyer dans `Authorization: Bearer <jeton>`.
-        Il ne contient que l'identifiant (`sub`) et l'expiration (`exp`, 7 jours). Le statut et le rôle sont relus
-        en base à chaque requête (RG05, RG06, RG44).
+        Jeton renvoyé par `POST /auth/login` ou `PATCH /appios/profile/password`, à envoyer dans
+        `Authorization: Bearer <jeton>`. Il ne contient que l'identifiant (`sub`), la date d'émission (`iat`)
+        et l'expiration (`exp`, 7 jours). Le statut et le rôle sont relus en base à chaque requête (RG05, RG06, RG44).
+        Un jeton émis avant le dernier changement de mot de passe, ou sans `iat`, est refusé en 401 (RG08).
 
   parameters:
     Page:
@@ -3082,7 +3107,7 @@ components:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
           example: { error: true, reason: La quantité d'une ligne doit être comprise entre 1 et 5 000 g. }
     Unauthorized:
-      description: Jeton absent, invalide ou expiré (401, RG05). L'app renvoie vers l'écran de connexion.
+      description: Jeton absent, invalide, expiré (401, RG05) ou émis avant le dernier changement de mot de passe (RG08). L'app renvoie vers l'écran de connexion.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }

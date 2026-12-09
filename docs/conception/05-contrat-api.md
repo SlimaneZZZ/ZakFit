@@ -14,9 +14,10 @@ Sources : [`01-analyse-fonctionnelle.md`](01-analyse-fonctionnelle.md) (UC, US, 
 | `/appios` | Tout compte connecté | `JWTMiddleware` (jeton valide), puis `AccountStatusMiddleware` (compte relu en base, statut contrôlé, compte rangé dans la requête) |
 | `/backoffice` | Rôle `admin` | Les deux mêmes, puis `AdminMiddleware`, qui lit le rôle du compte relu en base, jamais celui du jeton (RG44) |
 
-- **Jeton** : JWT signé, envoyé dans `Authorization: Bearer <jeton>`. Il ne contient que l'identifiant de l'utilisateur et expire 7 jours après la connexion (RG05). Contrairement au `StaffMiddleware` de LineUp, aucun contrôle ne lit le rôle dans le jeton : il vient du compte relu en base. La réponse de connexion donne `token` et `expiresAt`.
+- **Jeton** : JWT signé, envoyé dans `Authorization: Bearer <jeton>`. Il ne contient que l'identifiant de l'utilisateur (`sub`), sa date d'émission (`iat`) et son expiration (`exp`), 7 jours après la connexion (RG05). Contrairement au `StaffMiddleware` de LineUp, aucun contrôle ne lit le rôle dans le jeton : il vient du compte relu en base. La réponse de connexion donne `token` et `expiresAt`.
 - **À chaque requête protégée**, l'API relit le compte : un compte bloqué ou suspendu reçoit 403, même avec un jeton valide, et un blocage dont la date de fin est passée est levé à cette requête (RG06). Un rôle retiré prend effet à la requête suivante.
 - **Pas de déconnexion côté serveur** : l'app efface le jeton du Trousseau (RG08).
+- **Changement de mot de passe** (depuis le 09/12) : il révoque les jetons émis avant lui. Le compte relu porte `password_changed_at`, et un jeton émis avant cette seconde reçoit 401, comme un jeton expiré. `PATCH /appios/profile/password` renvoie un nouveau jeton, avec la même réponse que la connexion (200, `token`, `expiresAt`, `user`) : l'appareil qui change le mot de passe reste connecté, les autres reviennent à la connexion. Un jeton sans `iat`, émis avant le 09/12, reçoit 401 : une seule reconnexion (RG08).
 - **Données de l'utilisateur** : l'identifiant vient toujours du jeton, jamais de l'URL. La ressource d'un autre utilisateur répond 404, comme si elle n'existait pas (RG09).
 - **Consentement santé** : les routes qui lisent ou écrivent une donnée de santé (profil de santé, pesées, imports de Santé, objectif calculé) répondent 409 sans consentement actif (RG10).
 - **Back-office** : il appelle aussi les référentiels de `/appios` (allergènes, groupes, catégories, groupes musculaires), puisqu'un administrateur est un compte connecté. Aucune route du back-office ne renvoie de donnée de santé individuelle (RG45).
@@ -61,7 +62,7 @@ Les 403 d'accès ajoutent un code lisible par la machine (`code` : `account_bloc
 | Code | Quand |
 |---|---|
 | 400 | Validation : corps ou paramètre mal formé, identifiant qui n'est pas un UUID, valeur hors bornes, règle de gestion non respectée, plage dont la fin précède le début. Aussi un mot de passe actuel incorrect (changement de mot de passe, suppression du compte) |
-| 401 | Jeton absent, invalide ou expiré ; identifiants de connexion invalides, avec un message unique (RG04) |
+| 401 | Jeton absent, invalide, expiré ou émis avant le dernier changement de mot de passe (RG08) ; identifiants de connexion invalides, avec un message unique (RG04) |
 | 403 | Compte bloqué ou suspendu (RG06), rôle insuffisant (RG44), aliment de base modifié depuis l'app |
 | 404 | Ressource absente, ou appartenant à un autre utilisateur (RG09). Aussi un identifiant du corps qui ne désigne rien (aliment, unité, type, catégorie, allergène), comme `noWorkshop` dans LineUp |
 | 409 | Conflit d'état ou d'unicité : email ou nom de favori déjà pris, consentement absent ou déjà actif, objectif d'activité déjà en cours, pesée du jour existante, élément archivé, unité utilisée, code du Compendium existant, action d'un administrateur sur son propre compte ou sur un compte administrateur |
@@ -98,7 +99,7 @@ Rôle « Utilisateur » : tout compte connecté, sous `/appios`. Les erreurs 401
 | GET | `/appios/profile` | Utilisateur | Lire son profil | UC03, UC05 | RG03, RG09 | 200 | 401, 403 |
 | PATCH | `/appios/profile` | Utilisateur | Modifier son nom, son prénom ou son email | UC05 | RG01 | 200 | 400, 401, 403, 409 |
 | DELETE | `/appios/profile` | Utilisateur | Supprimer son compte | UC07 | RG07, RG43, RG48 | 204 | 400, 401, 403, 409 |
-| PATCH | `/appios/profile/password` | Utilisateur | Changer de mot de passe | UC05 | RG02, RG03, RG08 | 204 | 400, 401, 403 |
+| PATCH | `/appios/profile/password` | Utilisateur | Changer de mot de passe (renvoie un nouveau jeton) | UC05 | RG02, RG03, RG08 | 200 | 400, 401, 403 |
 | PATCH | `/appios/profile/time-zone` | Utilisateur | Enregistrer le fuseau horaire de l'appareil | UC05 | RG23, RG38 | 200 | 400, 401, 403 |
 
 ### Consentement santé
@@ -334,6 +335,7 @@ Le reste passe par Fluent. Ces requêtes sont des agrégats que Fluent exprime m
 |---|---|---|
 | Noms des clés étrangères | `foodID` plutôt que `idFood` | Convention de LineUp (`categoryID`), plus lisible en Swift |
 | Mot de passe actuel incorrect | 400, et non 401 | L'app traite 401 comme une session expirée et renverrait vers la connexion |
+| Jetons émis avant un changement de mot de passe | Refusés en 401 : `iat` du jeton comparé à `password_changed_at`, à la seconde (même seconde acceptée) ; le changement renvoie un nouveau jeton ; un jeton sans `iat` est refusé | Décision de Slimane du 09/12 (constat I1 du contrôle de sécurité) : un jeton volé ne survit plus au changement de mot de passe. Pas de liste de jetons en base : la date suffit, et le compte est déjà relu à chaque requête |
 | Identifiant inconnu dans le corps | 404 | Comme `noWorkshop` dans LineUp |
 | Aliment de base modifié depuis l'app | 403 | Il est visible, donc pas « absent » ; seule l'administration le modifie |
 | `DELETE` d'un aliment ou d'un type | Supprime ou archive selon l'usage, et le dit | Applique RG22 et RG46 en un seul appel |

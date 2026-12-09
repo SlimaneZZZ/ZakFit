@@ -70,8 +70,8 @@ backend/Sources/ZakFitAPI/
 
 1. **CORS**, placé **avant** l'ErrorMiddleware, pour que les réponses d'erreur gardent leurs en-têtes. C'est un piège rencontré sur LineUp. Seule l'origine du back-office est autorisée.
 2. **ErrorMiddleware** : transforme les erreurs `AbortError` en `{ "error": true, "reason": "..." }`.
-3. **JWTMiddleware** (`AsyncMiddleware`, paquet `vapor/jwt` en version 4, comme LineUp) : vérifie la signature et l'expiration (7 jours) et renvoie 401 si le jeton est absent, invalide ou expiré (RG05). Le jeton ne porte que l'identifiant de l'utilisateur.
-4. **AccountStatusMiddleware**, sur toutes les routes protégées, `/backoffice` compris : relit le compte en base, renvoie 403 s'il est bloqué ou suspendu, et lève tout seul un blocage dont la date de fin est passée (RG06). Il range le compte relu dans la requête (`req.auth.login(user)`).
+3. **JWTMiddleware** (`AsyncMiddleware`, paquet `vapor/jwt` en version 4, comme LineUp) : vérifie la signature et l'expiration (7 jours) et renvoie 401 si le jeton est absent, invalide ou expiré (RG05). Le jeton ne porte que l'identifiant de l'utilisateur et sa date d'émission (`iat`), comparée par AccountStatusMiddleware à la date du dernier changement de mot de passe (RG08).
+4. **AccountStatusMiddleware**, sur toutes les routes protégées, `/backoffice` compris : relit le compte en base, renvoie 401 si le jeton a été émis avant le dernier changement de mot de passe (RG08), 403 si le compte est bloqué ou suspendu, et lève tout seul un blocage dont la date de fin est passée (RG06). Il range le compte relu dans la requête (`req.auth.login(user)`).
 5. **AdminMiddleware**, seulement sur `/backoffice` : renvoie 403 si le compte **relu en base** n'est pas administrateur (RG44). Contrairement au `StaffMiddleware` de LineUp, il ne lit jamais le rôle dans le jeton (RG05) : un rôle retiré prend effet tout de suite.
 
 Les routes `/auth` passent en plus par un **limiteur de débit**, Gatekeeper, comme dans LineUp. Il freine les essais de mots de passe en série sur `/auth/login`.

@@ -107,7 +107,7 @@ struct AppEnvironment: Sendable {
         return AppEnvironment(
             tokenStore: tokenStore,
             authRepository: APIAuthRepository(client: client, tokenStore: tokenStore),
-            profileRepository: APIProfileRepository(client: client),
+            profileRepository: APIProfileRepository(client: client, tokenStore: tokenStore),
             healthConsentRepository: APIHealthConsentRepository(client: client),
             foodRepository: APIFoodRepository(client: client),
             mealRepository: APIMealRepository(client: client),
@@ -171,7 +171,7 @@ struct AppEnvironment: Sendable {
                 logInResult: .success(profile),
                 tokenStore: tokenStore
             ),
-            profileRepository: FakeProfileRepository(result: .success(profile)),
+            profileRepository: FakeProfileRepository(result: .success(profile), tokenStore: tokenStore),
             healthConsentRepository: FakeHealthConsentRepository(
                 consents: profile.healthConsentActive
                     ? [HealthConsent(id: UUID(), textVersion: HealthConsent.currentTextVersion, grantedAt: clock.now(), withdrawnAt: nil)]
