@@ -20,6 +20,7 @@ struct HistoryView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
+                    WideScreenTitle("Historique")
                     scopePicker
                     PeriodBar(viewModel: viewModel)
                     content
@@ -31,6 +32,7 @@ struct HistoryView: View {
             }
             .background(.bgGrouped)
             .navigationTitle("Historique")
+            .wideScreenTitleBar()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -42,7 +44,7 @@ struct HistoryView: View {
                 }
             }
             // À chaque apparition de l'onglet et à chaque changement de période (U8).
-            .task(id: viewModel.window) {
+            .refreshingTask(id: viewModel.window) {
                 await viewModel.load()
             }
             .refreshable {

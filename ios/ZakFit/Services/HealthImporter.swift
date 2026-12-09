@@ -188,6 +188,8 @@ extension Array {
 final class HealthImportStore {
     private(set) var lastSummary: HealthImportSummary?
     private(set) var lastImportAt: Date?
+    // Imports réussis depuis le lancement : un import terminé se voit même à la même heure.
+    private(set) var completedImports = 0
     private(set) var isImporting = false
     private(set) var appError: AppError?
     private(set) var healthError: HealthImportError?
@@ -218,6 +220,7 @@ final class HealthImportStore {
             guard generation == session.generation else { return }
             lastSummary = outcome.summary
             lastImportAt = importer.clock.now()
+            completedImports += 1
             nextStart = outcome.nextStart
         } catch let error as AppError {
             guard generation == session.generation else { return }

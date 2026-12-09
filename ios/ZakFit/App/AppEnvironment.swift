@@ -25,6 +25,8 @@ struct AppEnvironment: Sendable {
     // Lecture dans Santé et import vers l'API (lot HealthKit) : bilan et fenêtre gardés en mémoire pour la session.
     let healthReader: any HealthDataReader
     let healthImport: HealthImportStore
+    // Retour au premier plan ou import Santé : les onglets relisent l'API (relecture logique, I3).
+    let dataRefresh: DataRefreshSignal
     // Lot D (09/12) : tableau de bord de l'onglet Aujourd'hui.
     let dashboardRepository: any DashboardRepository
     let clock: any Clock
@@ -81,6 +83,7 @@ struct AppEnvironment: Sendable {
             consentRepository: healthImportConsentRepository ?? healthConsentRepository,
             clock: clock
         ))
+        self.dataRefresh = DataRefreshSignal()
         self.dashboardRepository = dashboardRepository
         self.clock = clock
         self.session = SessionStore(

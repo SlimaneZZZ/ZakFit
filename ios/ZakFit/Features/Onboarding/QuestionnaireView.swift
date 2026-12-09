@@ -60,7 +60,7 @@ struct QuestionnaireView: View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             HStack(spacing: Spacing.sm) {
                 if !viewModel.isFirstStep || (viewModel.step == .goal && viewModel.showsManualGoal && viewModel.consentActive) {
-                    GlassIconButton("Retour", systemImage: "chevron.left") { viewModel.goBack() }
+                    GlassIconButton("Retour", systemImage: "chevron.left") { Task { await viewModel.goBack() } }
                         .accessibilityIdentifier("questionnaire.back")
                 }
                 if viewModel.mode == .onboarding {
@@ -74,8 +74,9 @@ struct QuestionnaireView: View {
                         .disabled(viewModel.isSubmitting)
                         .accessibilityIdentifier("questionnaire.later")
                 } else if viewModel.mode != .onboarding {
-                    Button("Annuler") { viewModel.later() }
+                    Button("Annuler") { Task { await viewModel.cancel() } }
                         .buttonStyle(.textAction)
+                        .disabled(viewModel.isSubmitting)
                         .accessibilityIdentifier("questionnaire.cancel")
                 }
             }

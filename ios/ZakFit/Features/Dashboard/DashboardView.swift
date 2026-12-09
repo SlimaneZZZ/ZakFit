@@ -38,7 +38,8 @@ struct DashboardView: View {
             .navigationTitle("Aujourd'hui")
             .toolbar(.hidden, for: .navigationBar)
             // À chaque apparition de l'onglet (US21) : un repas ajouté ailleurs apparaît au retour.
-            .task {
+            // Et au retour dans l'app, ou après un import Santé (relecture logique, I3).
+            .refreshingTask {
                 await viewModel.load()
             }
             .refreshable {

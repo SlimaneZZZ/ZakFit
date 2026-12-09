@@ -93,19 +93,28 @@ final class QuestionnaireViewModel {
     @ObservationIgnored private let clock: any Clock
     @ObservationIgnored private let session: SessionStore
     @ObservationIgnored private let onFinish: @MainActor (CalorieGoal?) -> Void
+    // « Modifier l'objectif » : l'objectif en place à l'ouverture, rendu par « Annuler » (relecture logique, I1).
+    @ObservationIgnored private let originalGoal: CalorieGoal?
     @ObservationIgnored private var hasLoaded = false
 
     init(
         mode: QuestionnaireMode,
         environment: AppEnvironment,
         consentActive: Bool,
+        currentGoal: CalorieGoal? = nil,
         onFinish: @escaping @MainActor (CalorieGoal?) -> Void
     ) {
         self.mode = mode
         self.consentActive = consentActive
         step = mode.steps[0]
+        // Un objectif saisi se modifie sur sa valeur : l'ouverture n'écrit rien (relecture logique, I1).
+        originalGoal = mode == .editGoal ? currentGoal : nil
+        let keepsManualGoal = originalGoal?.mode == .manual
+        if let originalGoal, keepsManualGoal {
+            manualKcalText = String(originalGoal.manualKcal ?? originalGoal.effectiveKcal)
+        }
         // Sans consentement, l'objectif se saisit à la main (RG10, 22:367).
-        showsManualGoal = !consentActive
+        showsManualGoal = !consentActive || keepsManualGoal
         healthProfileRepository = environment.healthProfileRepository
         calorieGoalRepository = environment.calorieGoalRepository
         foodRepository = environment.foodRepository
@@ -186,11 +195,13 @@ final class QuestionnaireViewModel {
     }
 
     // Retour à l'étape précédente, sans rien annuler côté serveur.
-    func goBack() {
+    // De la saisie à l'objectif calculé : le calcul est demandé s'il ne l'a pas encore été.
+    func goBack() async {
         error = nil
         fieldErrors = [:]
         if step == .goal, showsManualGoal, consentActive {
             showsManualGoal = false
+            if case .idle = computedGoal { await enterGoalStep() }
             return
         }
         guard let index = steps.firstIndex(of: step), index > 0 else { return }
@@ -231,6 +242,28 @@ final class QuestionnaireViewModel {
     // « Plus tard » : le reste du questionnaire attend, il reste accessible depuis Objectifs.
     func later() {
         finish()
+    }
+
+    // « Annuler » (réglages) : rien n'est gardé. Un objectif saisi remplacé par le calcul pendant
+    // la modification est réécrit tel qu'il était (relecture logique, I1).
+    func cancel() async {
+        guard let originalGoal, originalGoal.mode == .manual, savedGoal?.mode == .computed else {
+            finish()
+            return
+        }
+        error = nil
+        isSubmitting = true
+        defer { isSubmitting = false }
+        let generation = session.generation
+        do {
+            let restored = try await calorieGoalRepository.saveManualGoal(kcal: originalGoal.manualKcal ?? originalGoal.effectiveKcal)
+            guard generation == session.generation else { return }
+            savedGoal = restored
+            finish()
+        } catch let error as AppError {
+            guard generation == session.generation else { return }
+            if !session.handle(error, from: generation) { self.error = error }
+        } catch {}
     }
 
     private func advance() async {

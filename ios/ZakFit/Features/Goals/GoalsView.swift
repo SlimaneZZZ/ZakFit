@@ -20,6 +20,7 @@ struct GoalsView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
+                    WideScreenTitle("Objectifs")
                     content
                     footer
                 }
@@ -30,7 +31,8 @@ struct GoalsView: View {
             }
             .background(.bgGrouped)
             .navigationTitle("Objectifs")
-            .task { await viewModel.load() }
+            .wideScreenTitleBar()
+            .refreshingTask { await viewModel.load() }
             .refreshable { await viewModel.load() }
             .navigationDestination(for: GoalsDestination.self) { destination in
                 destinationView(destination)

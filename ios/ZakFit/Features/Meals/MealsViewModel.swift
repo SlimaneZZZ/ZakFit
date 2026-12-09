@@ -38,6 +38,8 @@ final class MealsViewModel {
     @ObservationIgnored private let session: SessionStore
     // Numéro du dernier chargement lancé : la réponse d'un chargement dépassé est ignorée.
     @ObservationIgnored private var loadNumber = 0
+    // Dernier « aujourd'hui » vu au chargement : l'écran qui le montrait suit le jour suivant (relecture logique, I2).
+    @ObservationIgnored private var knownToday: LocalDate
 
     init(
         dayRepository: any DayRepository,
@@ -53,7 +55,9 @@ final class MealsViewModel {
         self.favoriteRepository = favoriteRepository
         self.clock = clock
         self.session = session
-        day = LocalDate(clock.now(), in: session.profileTimeZone)
+        let today = LocalDate(clock.now(), in: session.profileTimeZone)
+        day = today
+        knownToday = today
     }
 
     // Le jour du profil à cet instant (RG38).
@@ -93,6 +97,10 @@ final class MealsViewModel {
 
     // Charge le jour affiché. Un rechargement du même jour garde l'écran en place jusqu'à la réponse.
     func load() async {
+        let today = self.today
+        // Minuit passé pendant que l'écran montrait aujourd'hui : il passe au nouveau jour, et le « + » avec lui.
+        if day == knownToday, today > knownToday { day = today }
+        knownToday = today
         // Fuseau changé ou minuit passé à l'envers : on revient à aujourd'hui plutôt que de lire le futur.
         if day > today { day = today }
         let requested = day

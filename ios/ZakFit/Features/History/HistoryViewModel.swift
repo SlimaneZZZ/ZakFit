@@ -27,12 +27,16 @@ final class HistoryViewModel {
     @ObservationIgnored private let session: SessionStore
     // Numéro du dernier chargement lancé : la réponse d'un chargement dépassé est ignorée.
     @ObservationIgnored private var loadNumber = 0
+    // Dernier « aujourd'hui » vu au chargement : la période qui le contenait suit le jour suivant (relecture logique, I2).
+    @ObservationIgnored private var knownToday: LocalDate
 
     init(repository: any HistoryRepository, clock: any Clock, session: SessionStore) {
         self.repository = repository
         self.clock = clock
         self.session = session
-        window = .week(containing: LocalDate(clock.now(), in: session.profileTimeZone))
+        let today = LocalDate(clock.now(), in: session.profileTimeZone)
+        window = .week(containing: today)
+        knownToday = today
     }
 
     // Le jour du profil à cet instant (RG38).
@@ -125,6 +129,12 @@ final class HistoryViewModel {
 
     // Charge la période affichée. Un rechargement de la même période garde l'écran en place (U8).
     func load() async {
+        let today = self.today
+        // Semaine ou mois en cours quitté pendant que l'app vivait : la période passe à celle d'aujourd'hui.
+        if !window.isRange, window.contains(knownToday), today > knownToday, !window.contains(today) {
+            window = Self.window(for: scope, containing: today)
+        }
+        knownToday = today
         // Fuseau changé ou minuit passé à l'envers : pas de période qui commence après aujourd'hui.
         if window.from > today { window = Self.window(for: scope, containing: today) }
         let requested = window

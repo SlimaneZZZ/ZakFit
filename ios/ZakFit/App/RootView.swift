@@ -23,7 +23,13 @@ struct RootView: View {
                     cameFromBackground = true
                 case .active where cameFromBackground:
                     cameFromBackground = false
-                    Task { await ForegroundRefresh.run(session: session, healthImport: environment.healthImport) }
+                    Task {
+                        await ForegroundRefresh.run(
+                            session: session,
+                            healthImport: environment.healthImport,
+                            dataRefresh: environment.dataRefresh
+                        )
+                    }
                 default:
                     break
                 }
@@ -107,12 +113,14 @@ struct RootView: View {
 // relu, autorisation déjà demandée, un seul import à la fois). Comme à l'ouverture des onglets, rien n'est
 // importé pendant le questionnaire : les onglets ne sont pas encore affichés.
 // Sans cet import, l'énergie active, les séances et les pesées de Santé restaient figées tant que l'app vivait.
+// Ensuite, les onglets relisent l'API : le jour a pu changer pendant l'absence (relecture logique, I2 et I3).
 @MainActor
 enum ForegroundRefresh {
-    static func run(session: SessionStore, healthImport: HealthImportStore) async {
+    static func run(session: SessionStore, healthImport: HealthImportStore, dataRefresh: DataRefreshSignal) async {
         await session.refresh()
         guard !session.isQuestionnairePending else { return }
         await healthImport.importAutomatically(session: session)
+        dataRefresh.dataChanged()
     }
 }
 

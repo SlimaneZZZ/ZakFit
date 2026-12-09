@@ -83,8 +83,11 @@ struct MainTabView: View {
         // en largeur compacte, la barre du bas montre les 5 onglets, comme sur iPhone (6:115).
         // Chaque écran garde la vraie largeur.
         .environment(\.horizontalSizeClass, .compact)
+        // Signal de rechargement des onglets (retour au premier plan, import Santé réussi).
+        .environment(environment.dataRefresh)
         // Import Santé à l'ouverture de la session : seulement avec le consentement actif et l'autorisation déjà demandée.
-        .task { await environment.healthImport.importAutomatically(session: session) }
+        // S'il réussit, l'onglet affiché relit l'API : son premier chargement est parti avant l'import (I3).
+        .task { await environment.healthImport.importAutomatically(session: session, signal: environment.dataRefresh) }
         // Fuseau de l'iPhone envoyé s'il diffère du profil (décision Q6).
         .task { await TimeZoneSync.run(environment: environment) }
         // Rappels reprogrammés à l'ouverture de la session, sans demander l'autorisation (réserve R3 du lot Profil).

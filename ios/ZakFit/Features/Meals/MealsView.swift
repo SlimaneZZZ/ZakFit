@@ -25,6 +25,7 @@ struct MealsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
+                    WideScreenTitle("Repas")
                     DaySwitcher(viewModel: viewModel)
                     content
                 }
@@ -35,6 +36,7 @@ struct MealsView: View {
             }
             .background(.bgGrouped)
             .navigationTitle("Repas")
+            .wideScreenTitleBar()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -60,7 +62,7 @@ struct MealsView: View {
                     .accessibilityIdentifier("meals.add")
                 }
             }
-            .task(id: viewModel.day) {
+            .refreshingTask(id: viewModel.day) {
                 await viewModel.load()
             }
             .refreshable {

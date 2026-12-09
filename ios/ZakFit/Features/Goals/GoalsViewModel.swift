@@ -147,7 +147,13 @@ final class GoalsViewModel {
     // MARK: Écrans ouverts depuis la page
 
     func makeQuestionnaire(mode: QuestionnaireMode, onFinish: @escaping @MainActor (CalorieGoal?) -> Void) -> QuestionnaireViewModel {
-        QuestionnaireViewModel(mode: mode, environment: environment, consentActive: consentActive, onFinish: onFinish)
+        QuestionnaireViewModel(
+            mode: mode,
+            environment: environment,
+            consentActive: consentActive,
+            currentGoal: overview?.calorieGoal,
+            onFinish: onFinish
+        )
     }
 
     func makeActivityGoalEditor(editing goal: ActivityGoal? = nil) -> ActivityGoalEditorViewModel {

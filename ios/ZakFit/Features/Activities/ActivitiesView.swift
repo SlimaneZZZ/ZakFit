@@ -17,6 +17,7 @@ struct ActivitiesView: View {
         NavigationStack {
             List {
                 Group {
+                    WideScreenTitle("Activités")
                     WeekSummaryCard(summary: viewModel.weekSummary)
                     CategoryPills(viewModel: viewModel)
                     FilterMenus(viewModel: viewModel)
@@ -31,6 +32,7 @@ struct ActivitiesView: View {
             .background(.bgGrouped)
             .environment(\.defaultMinListRowHeight, 0)
             .navigationTitle("Activités")
+            .wideScreenTitleBar()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -43,7 +45,7 @@ struct ActivitiesView: View {
                     .accessibilityIdentifier("activities.add")
                 }
             }
-            .task(id: viewModel.filters) {
+            .refreshingTask(id: viewModel.filters) {
                 await viewModel.load()
             }
             .refreshable {
