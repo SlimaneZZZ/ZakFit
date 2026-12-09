@@ -1,7 +1,8 @@
 import Foundation
 import Observation
 
-// Écran Historique (UC24, US22) : une semaine ISO, un mois civil ou une plage choisie, lus en un appel.
+// Écran Historique (UC24, US22) : une semaine ISO, un mois civil ou une plage choisie, lus en un appel. Une plage de
+// plus de 62 jours est lue par semaine pour le graphique, et par jour en même temps pour la moyenne et l'objectif.
 // « Aujourd'hui » se calcule dans le fuseau du profil (RG38) ; la période suivante n'est jamais proposée au-delà.
 @MainActor
 @Observable
@@ -17,6 +18,9 @@ final class HistoryViewModel {
     private(set) var state: LoadState<HistorySummary> = .idle
     // Échec d'un rechargement de la période déjà affichée : le contenu reste, le bandeau l'explique.
     private(set) var refreshError: AppError?
+    // Plage longue (plus de 62 jours, lue par semaine) : la même plage lue par jour, pour la moyenne et les jours dans
+    // l'objectif (relecture H m3, décision du 09/12). nil pour une fenêtre lue par jour.
+    private(set) var dailyStatsSummary: HistorySummary?
 
     @ObservationIgnored private let repository: any HistoryRepository
     @ObservationIgnored private let clock: any Clock
@@ -88,9 +92,26 @@ final class HistoryViewModel {
         return HistoryRules.entries(of: summary, today: today)
     }
 
-    var average: Decimal? { HistoryRules.average(entries) }
+    // Lecture par jour d'une plage longue, si elle correspond bien à la fenêtre affichée.
+    private var dailyStats: HistorySummary? {
+        guard let summary, summary.groupBy != .day, let daily = dailyStatsSummary, daily.groupBy == .day,
+              daily.from == window.from, daily.to == window.to else { return nil }
+        return daily
+    }
 
-    var goalDays: (inGoal: Int, withTarget: Int) { HistoryRules.goalDays(entries) }
+    // La plage longue affichée a sa moyenne et ses jours dans l'objectif (H m3).
+    var hasLongRangeStats: Bool { dailyStats != nil }
+
+    // Jours qui servent à la moyenne et aux jours dans l'objectif : ceux de la réponse par jour, ou ceux du second
+    // appel pour une plage longue. Le graphique et la liste gardent `entries` (par semaine, sans ligne d'objectif).
+    var statsEntries: [HistoryDayEntry] {
+        if let dailyStats { return HistoryRules.entries(of: dailyStats, today: today) }
+        return entries
+    }
+
+    var average: Decimal? { HistoryRules.average(statsEntries) }
+
+    var goalDays: (inGoal: Int, withTarget: Int) { HistoryRules.goalDays(statsEntries) }
 
     var listedDays: [HistoryDayEntry] { HistoryRules.listedDays(entries) }
 
@@ -122,8 +143,20 @@ final class HistoryViewModel {
         // Lue avant la requête : la réponse d'une session close ne touche pas la suivante.
         let generation = session.generation
         do {
-            let result = try await repository.summary(from: requested.from, to: requested.to, groupBy: requested.groupBy)
+            let result: HistorySummary
+            let daily: HistorySummary?
+            if requested.groupBy == .day {
+                result = try await repository.summary(from: requested.from, to: requested.to, groupBy: .day)
+                daily = nil
+            } else {
+                // Plage longue : les deux appels partent ensemble ; les deux réussissent, ou l'ensemble échoue.
+                let repository = self.repository
+                async let grouped = repository.summary(from: requested.from, to: requested.to, groupBy: requested.groupBy)
+                async let byDay = repository.summary(from: requested.from, to: requested.to, groupBy: .day)
+                (result, daily) = try await (grouped, byDay)
+            }
             guard number == loadNumber, generation == session.generation else { return }
+            dailyStatsSummary = daily
             state = .loaded(result)
         } catch let error as AppError {
             guard number == loadNumber, generation == session.generation else { return }

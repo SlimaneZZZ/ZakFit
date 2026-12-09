@@ -23,6 +23,19 @@ enum FoodSearchTextProblem: Equatable, Sendable {
     case tooLong
 }
 
+// Pourquoi la liste est vide (relecture m2) : sans texte, « Mes aliments » peut être vide parce que tous les aliments
+// personnels sont masqués comme incompatibles (RG21) ; la vue ne doit pas dire alors qu'il n'y en a aucun.
+enum FoodSearchEmptyState: Equatable, Sendable {
+    // Aucun résultat pour ce texte.
+    case noResult(text: String)
+    // « Mes aliments » sans texte : aucun aliment personnel, même parmi les incompatibles.
+    case noCustomFood
+    // « Mes aliments » sans texte : tous masqués, au nombre connu.
+    case customFoodsHidden(count: Int)
+    // « Mes aliments » sans texte : rien d'affiché, mais le compte des masqués n'a pas pu être lu.
+    case customFoodsMaybeHidden
+}
+
 // Recherche d'un aliment pour l'éditeur (UC12) : texte (2 à 100 caractères, courte attente, annulation de la
 // recherche précédente), pastilles, interrupteur des incompatibles (RG21, masqués par défaut), nombre de masqués,
 // pages au défilement.
@@ -76,6 +89,10 @@ final class FoodSearchViewModel {
     // Requête (page 1) des résultats affichés, et dernière page chargée.
     @ObservationIgnored private var shownQuery: FoodSearchQuery?
     @ObservationIgnored private var loadedPage = 0
+    @ObservationIgnored private var keptText: String?
+    // Une relance (« Rechercher », retour après une suppression) demandée pendant que le texte est gardé : elle part
+    // au retour, une fois le texte remis.
+    @ObservationIgnored private var refreshAfterRestore = false
 
     init(
         repository: any FoodRepository,
@@ -109,10 +126,26 @@ final class FoodSearchViewModel {
 
     var isTextValid: Bool { (Self.minimumLength...Self.maximumLength).contains(searchedText.count) }
 
+    // « Mes aliments » sans texte : la liste complète des aliments personnalisés, triée par nom (l'API accepte
+    // `onlyCustom` sans `search`). Un aliment dont on a oublié le nom se retrouve, et se supprime.
+    var listsAllCustomFoods: Bool { filter == .mine && searchedText.isEmpty }
+
+    // Une recherche peut partir : texte de 2 à 100 caractères, ou « Mes aliments » sans texte.
+    var canSearch: Bool { isTextValid || listsAllCustomFoods }
+
+    // Liste chargée et vide : ce que la vue doit dire. nil si la liste n'est pas chargée ou pas vide.
+    var emptyState: FoodSearchEmptyState? {
+        guard case .loaded(let foods) = state, foods.isEmpty else { return nil }
+        guard searchedText.isEmpty else { return .noResult(text: searchedText) }
+        if includeIncompatible { return .noCustomFood }
+        guard let incompatibleCount else { return .customFoodsMaybeHidden }
+        return incompatibleCount > 0 ? .customFoodsHidden(count: incompatibleCount) : .noCustomFood
+    }
+
     // Requête de la page 1 pour un texte, avec la pastille et l'interrupteur, triée dans la langue de l'app.
     func query(for text: String) -> FoodSearchQuery {
         FoodSearchQuery(
-            text: text,
+            text: text.isEmpty ? nil : text,
             includeIncompatible: includeIncompatible,
             onlyCustom: filter == .mine,
             language: language,
@@ -136,9 +169,12 @@ final class FoodSearchViewModel {
     }
 
     private func scheduleSearch(after delay: Duration) {
+        // Texte gardé (fiche ou formulaire ouvert) : iOS vide le champ derrière, rien ne part ; les résultats restent
+        // tels quels jusqu'au retour (relecture m3).
+        guard keptText == nil else { return }
         searchTask?.cancel()
         loadMoreTask?.cancel()
-        guard isTextValid else {
+        guard canSearch else {
             searchTask = nil
             reset()
             return
@@ -153,11 +189,33 @@ final class FoodSearchViewModel {
         }
     }
 
+    // Avant d'ouvrir une fiche ou le formulaire : fermer la recherche active vide le champ (iOS). Le texte est gardé
+    // pour être remis au retour.
+    func keepTextBeforeLeaving() {
+        keptText = text
+    }
+
+    // Au retour sur la recherche : le texte gardé revient. La recherche repart tout de suite seulement si les résultats
+    // affichés ne sont plus ceux de ce texte, ou si une relance a été demandée entre-temps (suppression).
+    func restoreKeptText() {
+        guard let kept = keptText else { return }
+        text = kept
+        keptText = nil
+        let mustRefresh = refreshAfterRestore
+        refreshAfterRestore = false
+        guard mustRefresh || shownQuery != query(for: searchedText) else { return }
+        scheduleSearch(after: .zero)
+    }
+
     // « Rechercher » du clavier : sans attendre.
     func searchNow() async {
+        guard keptText == nil else {
+            refreshAfterRestore = true
+            return
+        }
         searchTask?.cancel()
         searchTask = nil
-        guard isTextValid else {
+        guard canSearch else {
             reset()
             return
         }
@@ -192,11 +250,23 @@ final class FoodSearchViewModel {
             let page = try await repository.searchFoods(query)
             // Le texte, la pastille ou l'interrupteur a changé, ou la tâche a été annulée : cette réponse ne vaut plus.
             guard isCurrent(query, generation: generation) else { return }
+            // Liste vide : le compte des masqués dit pourquoi (relecture m2). Il est attendu avant d'afficher la liste,
+            // pour que la vue vide ne dise pas un instant « aucun aliment à toi » quand tout est masqué.
+            var other: Page<FoodSummary>?
+            let countFirst = page.items.isEmpty
+            if countFirst {
+                other = try? await counted
+                guard isCurrent(query, generation: generation) else { return }
+            }
             state = .loaded(page.items)
             hasMore = page.hasMore
             shownQuery = query
             loadedPage = 1
-            guard let other = try? await counted, isCurrent(query, generation: generation) else { return }
+            if !countFirst {
+                other = try? await counted
+                guard isCurrent(query, generation: generation) else { return }
+            }
+            guard let other else { return }
             let withIncompatible = query.includeIncompatible ? page.total : other.total
             let withoutIncompatible = query.includeIncompatible ? other.total : page.total
             incompatibleCount = max(0, withIncompatible - withoutIncompatible)

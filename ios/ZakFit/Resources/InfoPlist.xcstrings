@@ -20,19 +20,19 @@
       }
     },
     "NSHealthUpdateUsageDescription" : {
-      "comment" : "Raison de l'écriture dans Santé (séances et pesées saisies), affichée par iOS.",
+      "comment" : "Raison de l'écriture dans Santé (séances saisies avec leur énergie active, pesées saisies), affichée par iOS.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZakFit writes the workouts and weigh-ins you enter in the app to Health. They are used for nothing else."
+            "value" : "ZakFit writes the workouts (with their active energy) and weigh-ins you enter in the app to Health. They are used for nothing else."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZakFit écrit dans Santé les séances et les pesées que tu saisis dans l’app. Elles ne servent à rien d’autre."
+            "value" : "ZakFit écrit dans Santé les séances (avec leur énergie active) et les pesées que tu saisis dans l’app. Elles ne servent à rien d’autre."
           }
         }
       }

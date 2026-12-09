@@ -124,6 +124,8 @@ final class AccountFormViewModel {
             session.updateProfile(profile, from: generation)
             savedMessage = LocalizedStringResource("Ton compte est à jour.", comment: "Confirmation : prénom, nom ou email enregistrés.")
         } catch AppError.conflict(reason: .emailTaken) {
+            // Réponse d'un compte qui n'est plus connecté : rien à afficher (relecture du lot B, Q1).
+            guard generation == session.generation else { return }
             fieldErrors[.email] = ConflictReason.emailTaken.message
         } catch let error as AppError {
             guard generation == session.generation else { return }
@@ -155,6 +157,7 @@ final class AccountFormViewModel {
             confirmation = ""
             savedMessage = LocalizedStringResource("Ton mot de passe est changé.", comment: "Confirmation : mot de passe changé.")
         } catch AppError.validation {
+            guard generation == session.generation else { return }
             fieldErrors[.currentPassword] = LocalizedStringResource("Mot de passe actuel incorrect, ou nouveau mot de passe refusé.", comment: "Erreur 400 du changement de mot de passe.")
         } catch let error as AppError {
             guard generation == session.generation else { return }

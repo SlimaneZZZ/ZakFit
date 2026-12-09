@@ -56,10 +56,17 @@ final class CustomFoodFormViewModel {
 
     @ObservationIgnored private let repository: any FoodRepository
     @ObservationIgnored private let session: SessionStore
+    // Langue de l'interface : la raison française d'un 400 ne s'affiche qu'en français.
+    @ObservationIgnored private let languageCode: String
 
-    init(repository: any FoodRepository, session: SessionStore) {
+    init(
+        repository: any FoodRepository,
+        session: SessionStore,
+        languageCode: String = Bundle.main.preferredLocalizations.first ?? "fr"
+    ) {
         self.repository = repository
         self.session = session
+        self.languageCode = languageCode
     }
 
     // Allergènes (libellés courts du catalogue) et groupes, lus une fois à l'ouverture.
@@ -283,16 +290,22 @@ final class CustomFoodFormViewModel {
         } catch let error as AppError {
             guard generation == session.generation else { return nil }
             if session.handle(error, from: generation) { return nil }
-            if case .validation(let reason?) = error, !reason.isEmpty {
-                // Le contrôle de l'API a refusé malgré ceux de l'app : sa raison (en français) est la plus précise.
-                submitError = LocalizedStringResource("\(reason)", comment: "Raison du refus de l'API, affichée telle quelle.")
-            } else {
-                submitError = error.message
-            }
+            submitError = Self.submitMessage(for: error, languageCode: languageCode)
             return nil
         } catch {
             return nil
         }
+    }
+}
+
+extension CustomFoodFormViewModel {
+    // Message d'un refus. Pour un 400, la raison de l'API (en français) est la plus précise : elle s'affiche telle quelle
+    // en français ; en anglais, le message du catalogue la remplace (relecture M5).
+    static func submitMessage(for error: AppError, languageCode: String) -> LocalizedStringResource {
+        if case .validation(let reason?) = error, !reason.isEmpty, languageCode.hasPrefix("fr") {
+            return LocalizedStringResource("\(reason)", comment: "Raison du refus de l'API, affichée telle quelle.")
+        }
+        return error.message
     }
 }
 

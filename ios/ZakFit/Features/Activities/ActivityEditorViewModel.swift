@@ -137,12 +137,17 @@ final class ActivityEditorViewModel: Identifiable {
 
     var isInFuture: Bool { performedAt > clock.now() }
 
+    // En modification, une séance dont le type n'est plus au référentiel (archivé) garde son type :
+    // l'API l'accepte tant qu'il n'est pas changé (relecture du lot A, m1).
     var canSave: Bool {
-        !isSaving && type != nil && validDuration != nil && !isKcalInvalid && !isInFuture
+        !isSaving && (type != nil || isEditing) && validDuration != nil && !isKcalInvalid && !isInFuture
     }
 
+    // Type retenu : celui choisi, ou celui de la séance modifiée.
+    private var typeID: UUID? { type?.id ?? editedActivity?.typeID }
+
     var hasChanges: Bool {
-        type?.id != initial.typeID || performedAt != initial.performedAt
+        typeID != initial.typeID || performedAt != initial.performedAt
             || durationText != initial.duration || kcalText != initial.kcal
     }
 
@@ -212,7 +217,7 @@ final class ActivityEditorViewModel: Identifiable {
 
     // POST ou PATCH. Renvoie true si la séance est enregistrée (la feuille se ferme).
     func save() async -> Bool {
-        guard canSave, let type, let duration = validDuration else { return false }
+        guard canSave, let duration = validDuration else { return false }
         isSaving = true
         defer { isSaving = false }
         error = nil
@@ -222,6 +227,7 @@ final class ActivityEditorViewModel: Identifiable {
             var note: ActivitySaveNote?
             switch mode {
             case .create:
+                guard let type else { return false }
                 let draft = ActivityDraft(typeID: type.id, performedAt: performedAt, durationMin: duration, kcal: isKcalEmpty ? nil : kcal)
                 saved = try await repository.createActivity(draft)
                 guard generation == session.generation else { return false }
@@ -245,9 +251,10 @@ final class ActivityEditorViewModel: Identifiable {
     }
 
     // Les seuls champs changés. Calories vidées après une saisie : nouvelle estimation (`kcal: null`).
-    func changes(from activity: Activity, type: ActivityType, duration: Int) -> ActivityChanges {
+    // Sans type (archivé, absent du référentiel), activityTypeID n'est pas envoyé.
+    func changes(from activity: Activity, type: ActivityType?, duration: Int) -> ActivityChanges {
         var changes = ActivityChanges()
-        if type.id != activity.typeID { changes.typeID = type.id }
+        if let type, type.id != activity.typeID { changes.typeID = type.id }
         if performedAt != activity.performedAt { changes.performedAt = performedAt }
         if duration != activity.durationMin { changes.durationMin = duration }
         if isKcalEmpty {

@@ -150,6 +150,8 @@ private struct CalorieCard: View {
             }
         }
         .card()
+        // Conteneur : son identifiant ne remplace pas ceux des chiffres et des lignes qu'il contient.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("dashboard.calories")
     }
 

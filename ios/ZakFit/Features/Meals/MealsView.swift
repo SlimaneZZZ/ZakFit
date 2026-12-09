@@ -330,6 +330,8 @@ private struct MealCard: View {
         }
         .padding(.bottom, Spacing.xxs)
         .card(padding: 0)
+        // Conteneur : son identifiant ne remplace pas ceux des chiffres et des lignes qu'il contient.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("meals.card.\(meal.mealType.rawValue)")
     }
 }

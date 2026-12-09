@@ -191,7 +191,7 @@ final class ActivitiesViewModel {
             clock: clock,
             session: session,
             onSaved: { [weak self] _, note in
-                await self?.activitySaved(note: note)
+                self?.activitySaved(note: note)
             }
         )
     }
@@ -207,14 +207,17 @@ final class ActivitiesViewModel {
             clock: clock,
             session: session,
             onSaved: { [weak self] _, note in
-                await self?.activitySaved(note: note)
+                self?.activitySaved(note: note)
             }
         )
     }
 
-    func activitySaved(note: ActivitySaveNote?) async {
+    // Rechargement lancé après un enregistrement : la feuille se ferme sans l'attendre (relecture du lot A, m4).
+    @ObservationIgnored private(set) var reloadTask: Task<Void, Never>?
+
+    func activitySaved(note: ActivitySaveNote?) {
         saveNote = note
-        await load()
+        reloadTask = Task { [weak self] in await self?.load() }
     }
 
     // Suppression après la confirmation de l'écran, puis rechargement (la carte de la semaine change aussi).

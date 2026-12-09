@@ -23,7 +23,8 @@ struct APIRequest: Sendable {
         // Sur /appios, la session prend fin.
         case accountRestricted
         // Refus métier : l'action est interdite, la session continue (aliment de base sur /appios/foods).
-        // Seul le 403 de AccountStatusMiddleware, reconnu à son texte, y met fin (APIClient.forbiddenError).
+        // Seul le 403 de AccountStatusMiddleware, reconnu à son code (account_blocked, account_suspended),
+        // y met fin (APIClient.forbiddenError).
         case actionDenied
         // Aucun 403 documenté (inscription) : seul Gatekeeper peut en renvoyer un.
         case unexpected

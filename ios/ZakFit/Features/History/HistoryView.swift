@@ -247,7 +247,8 @@ private struct HistoryChartCard: View {
             HistoryChart(bars: bars, targets: isDaily ? targets : [], axisStride: bars.count > 7 ? 7 : 1)
                 .frame(height: 200)
             Divider().overlay(Color.borderSeparator)
-            if isDaily {
+            // Plage longue : la moyenne et les jours dans l'objectif viennent du second appel, par jour (H m3).
+            if isDaily || viewModel.hasLongRangeStats {
                 DailyStats(viewModel: viewModel)
             }
             TotalsLine(totals: summary.totals)

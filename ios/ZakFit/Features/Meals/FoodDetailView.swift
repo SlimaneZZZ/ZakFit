@@ -90,10 +90,16 @@ struct FoodDetailView: View {
         }
         .alert(
             deletionTitle,
-            isPresented: Binding(get: { viewModel.deletionOutcome != nil }, set: { _ in }),
+            isPresented: Binding(
+                get: { viewModel.deletionOutcome != nil },
+                set: { isPresented in if !isPresented { viewModel.acknowledgeDeletion() } }
+            ),
             presenting: viewModel.deletionOutcome
         ) { _ in
-            Button("OK") { onDeleted?() }
+            Button("OK") {
+                viewModel.acknowledgeDeletion()
+                onDeleted?()
+            }
                 .accessibilityIdentifier("detail.deletedOK")
         } message: { outcome in
             switch outcome {

@@ -80,6 +80,20 @@ struct RemindersView: View {
                     .card(padding: Spacing.sm)
                     .accessibilityIdentifier("reminders.time")
 
+                    // Échec partiel du changement d'heure : l'écran ne laisse pas croire que tout a suivi.
+                    if viewModel.hasPendingTimeChange {
+                        VStack(alignment: .leading, spacing: Spacing.sm) {
+                            Label("Certains rappels sont restés à l'ancienne heure.", systemImage: "exclamationmark.triangle")
+                                .font(AppFont.footnote)
+                                .foregroundStyle(.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button("Réessayer") { Task { await viewModel.retryTimeChange() } }
+                                .buttonStyle(.secondaryAction)
+                                .disabled(viewModel.savingKind != nil)
+                                .accessibilityIdentifier("reminders.retryTime")
+                        }
+                    }
+
                     Text("Les rappels sont des notifications de l'iPhone : rien n'est envoyé par le serveur.")
                         .font(AppFont.footnote)
                         .foregroundStyle(.textSecondary)
@@ -105,6 +119,7 @@ struct RemindersView: View {
 private struct NotificationPreview: View {
     let kind: ReminderKind
     let time: ReminderTime
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -122,7 +137,7 @@ private struct NotificationPreview: View {
                     HStack {
                         Text(verbatim: "ZakFit").font(AppFont.subheadlineEmphasized)
                         Spacer()
-                        Text(verbatim: time.apiText).font(AppFont.caption).foregroundStyle(.textSecondary)
+                        Text(verbatim: RemindersViewModel.displayText(time, locale: locale)).font(AppFont.caption).foregroundStyle(.textSecondary)
                     }
                     Text(kind.notificationBody)
                         .font(AppFont.subheadline)

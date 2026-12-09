@@ -38,6 +38,9 @@ final class FoodDetailViewModel: Identifiable {
     // Suppression d'un aliment personnalisé depuis sa fiche (RG22) : résultat ou échec.
     private(set) var isDeleting = false
     private(set) var deletionOutcome: FoodDeletionOutcome?
+    // Résultat de la suppression réussie, gardé après la fermeture de l'alerte : la fiche ne propose plus de supprimer
+    // un aliment déjà supprimé ou archivé (relecture m4).
+    private(set) var completedDeletion: FoodDeletionOutcome?
     private(set) var deletionError: AppError?
 
     @ObservationIgnored private let repository: any FoodRepository
@@ -243,7 +246,7 @@ final class FoodDetailViewModel: Identifiable {
     // Pas depuis la fiche d'une ligne du repas en cours : on la retire du repas.
     var canDelete: Bool {
         guard let food else { return false }
-        return food.isCustom && !food.isArchived && !isEditingLine
+        return food.isCustom && !food.isArchived && !isEditingLine && completedDeletion == nil
     }
 
     // DELETE /appios/foods/{id}, après la confirmation de l'écran : supprimé, ou archivé s'il sert déjà (RG22).
@@ -256,6 +259,7 @@ final class FoodDetailViewModel: Identifiable {
         do {
             let outcome = try await repository.deleteFood(id: foodID)
             guard generation == session.generation else { return }
+            completedDeletion = outcome
             deletionOutcome = outcome
         } catch let error as AppError {
             guard generation == session.generation else { return }
@@ -265,6 +269,12 @@ final class FoodDetailViewModel: Identifiable {
         } catch {
             // Tâche annulée.
         }
+    }
+
+    // L'alerte du résultat est fermée (« OK » ou fermeture par le système) : elle ne revient pas, et un second « OK »
+    // ne peut plus rappeler la sortie de la fiche (relecture M6).
+    func acknowledgeDeletion() {
+        deletionOutcome = nil
     }
 
     // Puces : allergènes de l'aliment (en alerte s'ils sont dans le profil), autres conflits, puis avis (RG21).

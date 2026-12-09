@@ -473,6 +473,23 @@
         }
       }
     },
+    "%lld aliments à toi ne vont pas avec ton profil. Active « Afficher les incompatibles » pour les voir." : {
+      "comment" : "« Mes aliments » sans texte : nombre d'aliments personnels masqués (RG21), tous.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of your foods don’t fit your profile. Turn on “Show incompatible foods” to see them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld aliments à toi ne vont pas avec ton profil. Active « Afficher les incompatibles » pour les voir."
+          }
+        }
+      }
+    },
     "%lld archivés" : {
       "comment" : "Favori : nombre de lignes dont l'aliment est archivé (RG22).",
       "localizations" : {
@@ -935,6 +952,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 aliment · %@ · %@"
+          }
+        }
+      }
+    },
+    "1 aliment à toi ne va pas avec ton profil. Active « Afficher les incompatibles » pour le voir." : {
+      "comment" : "« Mes aliments » sans texte : le seul aliment personnel est masqué (RG21).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 of your foods doesn’t fit your profile. Turn on “Show incompatible foods” to see it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 aliment à toi ne va pas avec ton profil. Active « Afficher les incompatibles » pour le voir."
           }
         }
       }
@@ -2103,6 +2137,40 @@
         }
       }
     },
+    "Aucun aliment à toi pour l'instant" : {
+      "comment" : "Recherche, pastille « Mes aliments » sans texte : aucun aliment personnalisé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of your own foods yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun aliment à toi pour l'instant"
+          }
+        }
+      }
+    },
+    "Aucun aliment à toi à afficher" : {
+      "comment" : "Recherche, « Mes aliments » sans texte : rien d'affiché, compte des masqués inconnu (RG21).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of your own foods to show"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun aliment à toi à afficher"
+          }
+        }
+      }
+    },
     "Aucun favori pour l'instant" : {
       "localizations" : {
         "en" : {
@@ -2131,6 +2199,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun repas ni aucune séance pour ce jour."
+          }
+        }
+      }
+    },
+    "Aucun résultat pour « %@ »" : {
+      "comment" : "Recherche d'un aliment : aucun résultat pour le texte tapé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results for “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun résultat pour « %@ »"
           }
         }
       }
@@ -2696,6 +2781,23 @@
         }
       }
     },
+    "Certains rappels sont restés à l'ancienne heure." : {
+      "comment" : "Rappels : le changement d'heure n'a réussi que pour une partie des rappels. Suivi d'un bouton Réessayer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some reminders kept their old time."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains rappels sont restés à l'ancienne heure."
+          }
+        }
+      }
+    },
     "Certification non connue" : {
       "comment" : "Avis (RG21) : viande dont la certification halal ou casher n'est pas connue.",
       "localizations" : {
@@ -2797,6 +2899,23 @@
         }
       }
     },
+    "Cette action est définitive. Sa copie dans Santé reste." : {
+      "comment" : "Suppression d'une séance saisie dans ZakFit et déjà copiée dans Santé : l'entraînement reste dans l'app Santé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can’t be undone. Its copy in the Health app stays."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette action est définitive. Sa copie dans Santé reste."
+          }
+        }
+      }
+    },
     "Cette action n'est pas possible pour le moment." : {
       "comment" : "Erreur 409 générique : l'état du compte ne permet pas l'action.",
       "localizations" : {
@@ -2826,6 +2945,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette semaine"
+          }
+        }
+      }
+    },
+    "Ceux qui ne vont pas avec ton profil sont masqués. Active « Afficher les incompatibles » pour les voir." : {
+      "comment" : "« Mes aliments » sans texte, compte des masqués inconnu (RG21).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Those that don’t fit your profile are hidden. Turn on “Show incompatible foods” to see them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceux qui ne vont pas avec ton profil sont masqués. Active « Afficher les incompatibles » pour les voir."
           }
         }
       }
@@ -5327,6 +5463,23 @@
         }
       }
     },
+    "L'import n'a pas abouti. Rien n'est perdu : réessaie." : {
+      "comment" : "App Santé : un lot de l'import a été refusé par le serveur ; rien n'est perdu, l'import peut être relancé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The import didn’t go through. Nothing is lost: try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'import n'a pas abouti. Rien n'est perdu : réessaie."
+          }
+        }
+      }
+    },
     "L'inscription est réservée aux personnes de 18 ans ou plus. Ton compte est personnel. Un compte peut être bloqué ou suspendu en cas d'usage abusif." : {
       "localizations" : {
         "en" : {
@@ -5657,6 +5810,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les aliments de ce repas sont archivés : il ne peut pas devenir un favori."
+          }
+        }
+      }
+    },
+    "Les aliments que tu crées apparaissent ici." : {
+      "comment" : "Recherche, pastille « Mes aliments » sans texte : explication de la liste vide.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The foods you create appear here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les aliments que tu crées apparaissent ici."
           }
         }
       }
@@ -6387,6 +6557,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre attendu."
+          }
+        }
+      }
+    },
+    "Nombre entier attendu." : {
+      "comment" : "Erreur : objectif saisi avec une virgule, un point ou d'autres caractères que des chiffres.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a whole number."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre entier attendu."
           }
         }
       }
@@ -9023,6 +9210,23 @@
         }
       }
     },
+    "Tes aliments sont masqués" : {
+      "comment" : "Recherche, « Mes aliments » sans texte : tous les aliments personnels sont masqués comme incompatibles (RG21).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your foods are hidden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes aliments sont masqués"
+          }
+        }
+      }
+    },
     "Tes données de santé" : {
       "localizations" : {
         "en" : {
@@ -10255,6 +10459,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Végétarien"
+          }
+        }
+      }
+    },
+    "Vérifie l'orthographe ou essaie une autre recherche." : {
+      "comment" : "Recherche d'un aliment sans résultat : conseil, au tutoiement.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the spelling or try a new search."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie l'orthographe ou essaie une autre recherche."
           }
         }
       }

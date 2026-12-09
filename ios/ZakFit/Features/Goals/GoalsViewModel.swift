@@ -182,7 +182,7 @@ final class GoalsViewModel {
     func makeConsent() -> HealthDataViewModel {
         HealthDataViewModel(repository: environment.healthConsentRepository, session: session) { [weak self] withdrawal in
             self?.consentWithdrawn(withdrawal)
-        } onGranted: { [weak self] in
+        } onConsentChanged: { [weak self] in
             await self?.load()
         }
     }

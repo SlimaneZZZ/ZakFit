@@ -149,7 +149,9 @@ final class WeightViewModel: Identifiable {
             await load()
             await onChange()
         } catch AppError.conflict(reason: .weighInDayTaken) {
-            // Pesée du jour arrivée entre-temps (import Santé, autre appareil) : on demande.
+            // Pesée du jour arrivée entre-temps (import Santé, autre appareil) : on demande,
+            // sauf si la réponse vient d'un compte qui n'est plus connecté (relecture du lot B, Q1).
+            guard generation == session.generation else { return }
             needsReplaceConfirmation = true
         } catch let error as AppError {
             guard generation == session.generation else { return }

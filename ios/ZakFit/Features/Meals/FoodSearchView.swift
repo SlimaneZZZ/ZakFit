@@ -31,6 +31,7 @@ struct FoodSearchView: View {
                 results
                 if let onCreateFood {
                     Button {
+                        viewModel.keepTextBeforeLeaving()
                         searchFocused = false
                         isSearchPresented = false
                         onCreateFood()
@@ -61,6 +62,9 @@ struct FoodSearchView: View {
         .onSubmit(of: .search) {
             Task { await viewModel.searchNow() }
         }
+        .onAppear {
+            viewModel.restoreKeptText()
+        }
         .task {
             // Le champ prend le focus à la première ouverture, une fois la poussée finie ; pas au retour de la fiche.
             guard !hasFocusedOnce else { return }
@@ -86,7 +90,8 @@ struct FoodSearchView: View {
             .card(padding: 0)
             .accessibilityIdentifier("search.includeIncompatible")
 
-            if let count = viewModel.incompatibleCount, case .loaded = viewModel.state {
+            // Sans texte (« Mes aliments » complet), la phrase « pour « … » » n'a pas de sens : pas de compte.
+            if let count = viewModel.incompatibleCount, case .loaded = viewModel.state, !viewModel.searchedText.isEmpty {
                 HiddenCountText(count: count, text: viewModel.searchedText, shown: viewModel.includeIncompatible)
                     .font(AppFont.footnote)
                     .foregroundStyle(.textSecondary)
@@ -125,7 +130,7 @@ struct FoodSearchView: View {
         case .failed(let error):
             ErrorBanner(error: error)
         case .loaded(let foods) where foods.isEmpty:
-            ContentUnavailableView.search(text: viewModel.searchedText)
+            NoResultsView(state: viewModel.emptyState ?? .noResult(text: viewModel.searchedText))
         case .loaded(let foods):
             LazyVStack(spacing: 0) {
                 ForEach(Array(foods.enumerated()), id: \.element.id) { index, food in
@@ -135,7 +140,9 @@ struct FoodSearchView: View {
                             .padding(.leading, Spacing.md)
                     }
                     Button {
-                        // La recherche active resterait au-dessus de la fiche : on la ferme, le texte reste.
+                        // La recherche active resterait au-dessus de la fiche : on la ferme. iOS vide alors le champ ;
+                        // le texte est gardé et remis au retour.
+                        viewModel.keepTextBeforeLeaving()
                         searchFocused = false
                         isSearchPresented = false
                         onOpen(food)
@@ -193,24 +200,70 @@ private struct HiddenCountText: View {
     }
 }
 
-// Pastilles « Tous » et « Mes aliments » (Filter Pill), défilables en grande taille de texte.
+// Aucun résultat, au tutoiement (la vue système `ContentUnavailableView.search` dit « Vérifiez l'orthographe »).
+// Sans texte, c'est la liste « Mes aliments » qui est vide : vraiment vide, ou parce que tout est masqué (relecture m2).
+private struct NoResultsView: View {
+    let state: FoodSearchEmptyState
+
+    var body: some View {
+        switch state {
+        case .noResult(let text):
+            ContentUnavailableView {
+                Label("Aucun résultat pour « \(text) »", systemImage: "magnifyingglass")
+            } description: {
+                Text("Vérifie l'orthographe ou essaie une autre recherche.")
+            }
+            .accessibilityIdentifier("search.noResult")
+        case .noCustomFood:
+            ContentUnavailableView {
+                Label("Aucun aliment à toi pour l'instant", systemImage: "fork.knife")
+            } description: {
+                Text("Les aliments que tu crées apparaissent ici.")
+            }
+            .accessibilityIdentifier("search.noCustomFood")
+        case .customFoodsHidden(let count):
+            ContentUnavailableView {
+                Label("Tes aliments sont masqués", systemImage: "eye.slash")
+            } description: {
+                if count == 1 {
+                    Text("1 aliment à toi ne va pas avec ton profil. Active « Afficher les incompatibles » pour le voir.", comment: "« Mes aliments » sans texte : le seul aliment personnel est masqué (RG21).")
+                } else {
+                    Text("\(count) aliments à toi ne vont pas avec ton profil. Active « Afficher les incompatibles » pour les voir.", comment: "« Mes aliments » sans texte : nombre d'aliments personnels masqués (RG21), tous.")
+                }
+            }
+            .accessibilityIdentifier("search.customFoodsHidden")
+        case .customFoodsMaybeHidden:
+            ContentUnavailableView {
+                Label("Aucun aliment à toi à afficher", systemImage: "eye.slash")
+            } description: {
+                Text("Ceux qui ne vont pas avec ton profil sont masqués. Active « Afficher les incompatibles » pour les voir.", comment: "« Mes aliments » sans texte, compte des masqués inconnu (RG21).")
+            }
+            .accessibilityIdentifier("search.customFoodsHidden")
+        }
+    }
+}
+
+// Pastilles « Tous » et « Mes aliments » (Filter Pill) : côte à côte, ou l'une sous l'autre si elles ne tiennent pas
+// sur la largeur (grandes tailles de texte). Avant, la rangée défilait sans indicateur et « Mes aliments » paraissait
+// coupée en XXL.
 private struct FilterBar: View {
     @Binding var selection: FoodSearchFilter
 
     var body: some View {
-        ScrollView(.horizontal) {
-            GlassEffectContainer(spacing: Spacing.xs) {
-                HStack(spacing: Spacing.xs) {
-                    ForEach(FoodSearchFilter.allCases) { filter in
-                        FilterPill(Text(filter.title), isSelected: selection == filter) {
-                            selection = filter
-                        }
-                        .accessibilityIdentifier("search.filter.\(filter == .all ? "all" : "mine")")
-                    }
-                }
+        GlassEffectContainer(spacing: Spacing.xs) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.xs) { pills }
+                VStack(alignment: .leading, spacing: 0) { pills }
             }
         }
-        .scrollIndicators(.hidden)
-        .scrollClipDisabled()
+    }
+
+    private var pills: some View {
+        ForEach(FoodSearchFilter.allCases) { filter in
+            FilterPill(Text(filter.title), isSelected: selection == filter) {
+                selection = filter
+            }
+            .accessibilityIdentifier("search.filter.\(filter == .all ? "all" : "mine")")
+        }
     }
 }

@@ -111,14 +111,16 @@ struct APIClient: Sendable {
 
     // Correspondance statut → AppError. Le 401 et le 403 changent de sens selon la route (contrat du socle).
     static func error(forStatus status: Int, data: Data, request: APIRequest) -> AppError {
-        let reason = try? JSONDecoder().decode(ErrorResponse.self, from: data).reason
+        // Le corps n'est décodé qu'une fois ; illisible, il ne donne ni texte ni code.
+        let body = try? JSONDecoder().decode(ErrorResponse.self, from: data)
+        let reason = body?.reason
         switch status {
         case 400:
             return .validation(reason: reason)
         case 401:
             return request.access == .authenticated ? .unauthorized : .invalidCredentials
         case 403:
-            return forbiddenError(reason: reason, request: request)
+            return forbiddenError(reason: reason, code: body?.code, request: request)
         case 404:
             return .notFound
         case 409:
@@ -130,34 +132,32 @@ struct APIClient: Sendable {
         }
     }
 
-    // Début des deux textes de AccountStatusMiddleware : « Ton compte est bloqué… », « Ton compte est suspendu. ».
-    // Seuls ces textes s'affichent tels quels (décision 4) ; tout autre 403 prend un message du catalogue.
-    static let accountRestrictionPrefix = "Ton compte est "
+    // Codes des 403 « compte bloqué ou suspendu » (AccessErrorMiddleware de l'API, recherche fiabilité § 2.4).
+    // Le compte est reconnu à ce code, jamais au texte. Seuls ces 403 affichent le texte de l'API tel quel
+    // (décision 4) ; tout autre 403 prend un message du catalogue. `admin_only` ne concerne que le back-office.
+    static let accountRestrictionCodes: Set<String> = ["account_blocked", "account_suspended"]
 
-    static func forbiddenError(reason: String?, request: APIRequest) -> AppError {
+    static func forbiddenError(reason: String?, code: String?, request: APIRequest) -> AppError {
+        let isAccountRestriction = code.map { accountRestrictionCodes.contains($0) } ?? false
         switch request.forbiddenMeaning {
         case .actionDenied:
             // AccountStatusMiddleware passe avant la route : un compte bloqué reçoit son 403 ici aussi, et la session prend fin.
-            if let reason, reason.hasPrefix(accountRestrictionPrefix) {
-                return .forbidden(reason: reason)
-            }
-            return .actionDenied
+            return isAccountRestriction ? .forbidden(reason: reason) : .actionDenied
         case .unexpected:
             return .server
         case .accountRestricted:
-            let accountReason = reason.flatMap { $0.hasPrefix(accountRestrictionPrefix) ? $0 : nil }
-            // Sur /auth/login, un autre 403 vient de Gatekeeper (« Unable to verify peer ») : rien à voir avec le compte.
-            if request.access == .anonymous, accountReason == nil {
+            // Sur /auth/login, un 403 sans code vient de Gatekeeper (« Unable to verify peer ») : rien à voir avec le compte.
+            if request.access == .anonymous, !isAccountRestriction {
                 return .server
             }
-            return .forbidden(reason: accountReason)
+            return .forbidden(reason: isAccountRestriction ? reason : nil)
         }
     }
 
     // Le 409 d'un favori (POST, PATCH) a deux causes, et l'API n'envoie aucun code : FavoriteMealsError.takenName
     // (« Tu as déjà un favori de ce nom. ») et LinesError.archivedFood, levé par NutritionLines.resolve
     // (« L'aliment « <nom> » est archivé : il ne s'ajoute plus à un repas ni à un favori. »).
-    // Lecture étroite, comme forbiddenError : seul ce texte exact (début et fin, nom entre les deux) donne
+    // Lecture étroite : seul ce texte exact (début et fin, nom entre les deux) donne
     // `.favoriteArchivedFood`. Tout autre 409, texte absent ou différent, garde le sens de la route.
     static let archivedFoodReasonPrefix = "L'aliment « "
     static let archivedFoodReasonSuffix = " » est archivé : il ne s'ajoute plus à un repas ni à un favori."

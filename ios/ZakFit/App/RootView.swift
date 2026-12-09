@@ -8,6 +8,9 @@ struct RootView: View {
     @State private var consentViewModel: ConsentViewModel?
     // Questionnaire qui suit le consentement accordé (lot Profil), créé une fois par passage.
     @State private var questionnaireViewModel: QuestionnaireViewModel?
+    // Vrai entre le passage en arrière-plan et le retour : une alerte ou le Centre de contrôle (inactive → active)
+    // ne relance ni la relecture du profil ni l'import Santé.
+    @State private var cameFromBackground = false
 
     private var session: SessionStore { environment.session }
 
@@ -15,8 +18,15 @@ struct RootView: View {
         content
             .tint(.accentColor)
             .onChange(of: scenePhase) { _, phase in
-                guard phase == .active else { return }
-                Task { await session.refresh() }
+                switch phase {
+                case .background:
+                    cameFromBackground = true
+                case .active where cameFromBackground:
+                    cameFromBackground = false
+                    Task { await ForegroundRefresh.run(session: session, healthImport: environment.healthImport) }
+                default:
+                    break
+                }
             }
             .onChange(of: session.state, initial: true) { _, state in
                 updateConsentViewModel(for: state)
@@ -90,6 +100,19 @@ struct RootView: View {
                 MainTabView(environment: environment)
             }
         }
+    }
+}
+
+// Retour depuis l'arrière-plan : le profil est relu, puis Santé est importé (accord santé actif dans le profil
+// relu, autorisation déjà demandée, un seul import à la fois). Comme à l'ouverture des onglets, rien n'est
+// importé pendant le questionnaire : les onglets ne sont pas encore affichés.
+// Sans cet import, l'énergie active, les séances et les pesées de Santé restaient figées tant que l'app vivait.
+@MainActor
+enum ForegroundRefresh {
+    static func run(session: SessionStore, healthImport: HealthImportStore) async {
+        await session.refresh()
+        guard !session.isQuestionnairePending else { return }
+        await healthImport.importAutomatically(session: session)
     }
 }
 

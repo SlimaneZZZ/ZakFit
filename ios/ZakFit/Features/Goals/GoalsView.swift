@@ -8,6 +8,7 @@ struct GoalsView: View {
     @State private var questionnaire: QuestionnaireViewModel?
     @State private var activityGoalEditor: ActivityGoalEditorViewModel?
     @State private var pendingGoalDeletion: ActivityGoal?
+    @Environment(\.locale) private var locale
 
     init(viewModel: GoalsViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -176,7 +177,7 @@ struct GoalsView: View {
                     SettingsRowLabel(
                         systemImage: "bell",
                         title: Text("Rappels"),
-                        value: viewModel.reminderSummary.map { Text(ReminderFormat.short($0)) } ?? Text("Coupés"),
+                        value: viewModel.reminderSummary.map { Text(verbatim: ReminderFormat.short($0, locale: locale)) } ?? Text("Coupés"),
                         showsChevron: true
                     )
                 }
@@ -490,11 +491,10 @@ enum ActivityGoalFormat {
 }
 
 enum ReminderFormat {
-    // « 18 h », « 18 h 30 ».
-    static func short(_ time: ReminderTime) -> String {
-        time.minute == 0
-            ? String(localized: "\(time.hour) h", comment: "Heure des rappels, heure pile.")
-            : String(localized: "\(time.hour) h \(String(format: "%02d", time.minute))", comment: "Heure des rappels, heure et minutes.")
+    // « 18:00 » en français, « 6:00 PM » en anglais : le format horaire de la langue et du réglage 12/24 h,
+    // comme l'aperçu de l'écran Rappels (relecture R2, m3).
+    static func short(_ time: ReminderTime, locale: Locale) -> String {
+        RemindersViewModel.displayText(time, locale: locale)
     }
 }
 

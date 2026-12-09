@@ -87,6 +87,8 @@ struct MainTabView: View {
         .task { await environment.healthImport.importAutomatically(session: session) }
         // Fuseau de l'iPhone envoyé s'il diffère du profil (décision Q6).
         .task { await TimeZoneSync.run(environment: environment) }
+        // Rappels reprogrammés à l'ouverture de la session, sans demander l'autorisation (réserve R3 du lot Profil).
+        .task { await RemindersScheduling.rescheduleAtSessionStart(environment: environment) }
     }
 }
 

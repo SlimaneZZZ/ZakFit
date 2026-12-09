@@ -69,6 +69,8 @@ struct ActivitiesView: View {
             } message: { activity in
                 if activity.source == .health {
                     Text("Elle reste dans l'app Santé, mais ZakFit l'ignorera : elle ne sera plus importée.", comment: "Suppression d'une séance importée de Santé : elle devient ignorée (RG33).")
+                } else if activity.healthUUID != nil {
+                    Text("Cette action est définitive. Sa copie dans Santé reste.", comment: "Suppression d'une séance saisie dans ZakFit et déjà copiée dans Santé : l'entraînement reste dans l'app Santé.")
                 } else {
                     Text("Cette action est définitive.", comment: "Suppression d'une séance saisie dans ZakFit.")
                 }

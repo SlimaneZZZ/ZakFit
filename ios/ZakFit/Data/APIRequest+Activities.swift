@@ -47,7 +47,7 @@ extension APIRequest {
         )
     }
 
-    // 409 : nouveau type archivé, ou identifiant Santé déjà pris (RG33).
+    // 409 : nouveau type archivé (RG29).
     static func updateActivity(id: UUID, _ body: any Encodable & Sendable) -> APIRequest {
         APIRequest(
             method: .patch,
@@ -55,6 +55,16 @@ extension APIRequest {
             access: .authenticated,
             body: body,
             conflictReason: .archivedActivityType
+        )
+    }
+
+    // Même route, corps `healthUUID` seul : son 409 dit l'identifiant Santé déjà pris (RG33), pas un type archivé.
+    static func linkActivityHealth(id: UUID, _ body: any Encodable & Sendable) -> APIRequest {
+        APIRequest(
+            method: .patch,
+            path: "/appios/activities/\(id.uuidString.lowercased())",
+            access: .authenticated,
+            body: body
         )
     }
 

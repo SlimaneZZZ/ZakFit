@@ -53,7 +53,7 @@ struct APIActivityRepository: ActivityRepository {
 
     func linkHealthWorkout(activityID: UUID, healthUUID: UUID) async throws -> Activity {
         let body = LinkActivityHealthRequest(healthUUID: healthUUID)
-        let response: ActivityResponse = try await client.send(.updateActivity(id: activityID, body))
+        let response: ActivityResponse = try await client.send(.linkActivityHealth(id: activityID, body))
         return response.activity
     }
 

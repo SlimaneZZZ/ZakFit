@@ -47,6 +47,8 @@ enum UITestLaunchArgument {
     static let fakeSignedInSession = "-ZakFitUITestsFakeSignedInSession"
     // Même session, sans consentement ni objectif : l'écran de consentement, sans API.
     static let fakeConsentPendingSession = "-ZakFitUITestsFakeConsentPendingSession"
+    // Mêmes faux (consentement donné), sans session : l'accueil, puis une connexion par FakeAuthRepository, sans API.
+    static let fakeSignedOutSession = "-ZakFitUITestsFakeSignedOutSession"
 }
 
 extension ZakFitApp {
@@ -59,7 +61,8 @@ extension ZakFitApp {
     private static func uiTestEnvironment() -> AppEnvironment? {
         let arguments = CommandLine.arguments
         let consentPending = arguments.contains(UITestLaunchArgument.fakeConsentPendingSession)
-        guard consentPending || arguments.contains(UITestLaunchArgument.fakeSignedInSession) else { return nil }
+        let signedOut = arguments.contains(UITestLaunchArgument.fakeSignedOutSession)
+        guard consentPending || signedOut || arguments.contains(UITestLaunchArgument.fakeSignedInSession) else { return nil }
         let sample = UserProfile.sample
         let profile = UserProfile(
             id: sample.id,
@@ -72,7 +75,7 @@ extension ZakFitApp {
             healthConsentActive: !consentPending,
             calorieGoalDefined: false
         )
-        return .preview(profile: profile, signedIn: true)
+        return .preview(profile: profile, signedIn: !signedOut)
     }
 }
 #endif

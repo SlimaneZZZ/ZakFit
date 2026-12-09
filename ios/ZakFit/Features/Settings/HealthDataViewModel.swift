@@ -14,18 +14,19 @@ final class HealthDataViewModel {
     @ObservationIgnored private let repository: any HealthConsentRepository
     @ObservationIgnored private let session: SessionStore
     @ObservationIgnored private let onWithdrawn: @MainActor (ConsentWithdrawal) -> Void
-    @ObservationIgnored private let onGranted: @MainActor () async -> Void
+    // Accord donné, ou état changé sur un autre appareil : l'onglet Objectifs relit l'état du serveur.
+    @ObservationIgnored private let onConsentChanged: @MainActor () async -> Void
 
     init(
         repository: any HealthConsentRepository,
         session: SessionStore,
         onWithdrawn: @escaping @MainActor (ConsentWithdrawal) -> Void = { _ in },
-        onGranted: @escaping @MainActor () async -> Void = {}
+        onConsentChanged: @escaping @MainActor () async -> Void = {}
     ) {
         self.repository = repository
         self.session = session
         self.onWithdrawn = onWithdrawn
-        self.onGranted = onGranted
+        self.onConsentChanged = onConsentChanged
     }
 
     var activeConsent: HealthConsent? { state.loadedValue ?? nil }
@@ -58,9 +59,13 @@ final class HealthDataViewModel {
             didWithdraw = true
             state = .loaded(nil)
         } catch AppError.conflict(reason: .noActiveHealthConsent) {
-            // Déjà retiré (autre appareil) : le résultat est le même.
+            // Déjà retiré (autre appareil) : le serveur est déjà en objectif saisi.
+            // L'onglet Objectifs le relit, sinon sa carte resterait « Calculé » (relecture du lot B, R1).
+            guard generation == session.generation else { return }
             markConsent(active: false, generation: generation)
+            didWithdraw = true
             state = .loaded(nil)
+            await onConsentChanged()
         } catch let error as AppError {
             guard generation == session.generation else { return }
             if !session.handle(error, from: generation) { self.error = error }
@@ -80,10 +85,13 @@ final class HealthDataViewModel {
             markConsent(active: true, generation: generation)
             didWithdraw = false
             state = .loaded(consent)
-            await onGranted()
+            await onConsentChanged()
         } catch AppError.conflict(reason: .healthConsentAlreadyActive) {
+            // Déjà donné (autre appareil) : même relecture que pour un retrait déjà fait.
+            guard generation == session.generation else { return }
             markConsent(active: true, generation: generation)
             await load()
+            await onConsentChanged()
         } catch let error as AppError {
             guard generation == session.generation else { return }
             if !session.handle(error, from: generation) { self.error = error }

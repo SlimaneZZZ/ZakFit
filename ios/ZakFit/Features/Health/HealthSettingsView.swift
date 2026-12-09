@@ -153,14 +153,31 @@ struct HealthSettingsView: View {
             .accessibilityIdentifier("health.importNow")
 
             if let error = store.appError {
-                ErrorBanner(error: error)
-                    .accessibilityIdentifier("health.importError")
+                Group {
+                    if let message = Self.importErrorMessage(error) {
+                        ErrorBanner(message)
+                    } else {
+                        ErrorBanner(error: error)
+                    }
+                }
+                .accessibilityIdentifier("health.importError")
             } else if let error = store.healthError {
                 ErrorBanner(error.message)
                     .accessibilityIdentifier("health.importError")
             }
         }
         .card()
+    }
+
+    // Lot refusé par l'API (413, 400, 5xx…) : un texte propre à l'import plutôt que l'erreur générique du serveur
+    // (relecture du lot C, C2). Les autres erreurs (réseau, accord retiré, trop de requêtes) gardent le leur.
+    static func importErrorMessage(_ error: AppError) -> LocalizedStringResource? {
+        switch error {
+        case .server, .validation:
+            LocalizedStringResource("L'import n'a pas abouti. Rien n'est perdu : réessaie.", comment: "App Santé : un lot de l'import a été refusé par le serveur ; rien n'est perdu, l'import peut être relancé.")
+        default:
+            nil
+        }
     }
 
     // MARK: - Dernier bilan

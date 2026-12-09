@@ -433,7 +433,7 @@
 				INFOPLIST_FILE = ZakFit/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ZakFit;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "ZakFit lit tes séances, ton poids et ton énergie active dans Santé pour les copier sur le serveur ZakFit, seulement avec ton accord santé. Ces données ne servent à rien d’autre.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ZakFit écrit dans Santé les séances et les pesées que tu saisis dans l’app. Elles ne servent à rien d’autre.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ZakFit écrit dans Santé les séances (avec leur énergie active) et les pesées que tu saisis dans l’app. Elles ne servent à rien d’autre.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ZakFit communique avec l’API ZakFit sur ton réseau local.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -471,7 +471,7 @@
 				INFOPLIST_FILE = ZakFit/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ZakFit;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "ZakFit lit tes séances, ton poids et ton énergie active dans Santé pour les copier sur le serveur ZakFit, seulement avec ton accord santé. Ces données ne servent à rien d’autre.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ZakFit écrit dans Santé les séances et les pesées que tu saisis dans l’app. Elles ne servent à rien d’autre.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ZakFit écrit dans Santé les séances (avec leur énergie active) et les pesées que tu saisis dans l’app. Elles ne servent à rien d’autre.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ZakFit communique avec l’API ZakFit sur ton réseau local.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

@@ -41,26 +41,40 @@ struct HealthKitService: HealthService, HealthDataReader {
 
     // MARK: - Écriture (RG33)
 
+    // Dates de la copie dans Santé. Une séance qui finirait dans le futur (début = maintenant, cas par défaut
+    // de l'éditeur) est copiée sur [maintenant − durée, maintenant] ; l'API garde performedAt tel quel.
+    static func workoutInterval(start: Date, durationMin: Int, now: Date) -> DateInterval {
+        let duration = TimeInterval(durationMin * 60)
+        guard start.addingTimeInterval(duration) > now else { return DateInterval(start: start, duration: duration) }
+        return DateInterval(start: now.addingTimeInterval(-duration), duration: duration)
+    }
+
     func saveWorkout(compendiumCode: String, start: Date, durationMin: Int, kcal: Double?) async throws -> UUID? {
         guard isAvailable, durationMin > 0,
               store.authorizationStatus(for: Self.workoutType) == .sharingAuthorized else { return nil }
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = HealthWorkoutTypeName.activityType(forCompendiumCode: compendiumCode)
-        let end = start.addingTimeInterval(TimeInterval(durationMin * 60))
+        let interval = Self.workoutInterval(start: start, durationMin: durationMin, now: Date())
         let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: .local())
-        try await builder.beginCollection(at: start)
-        if let kcal, kcal > 0, store.authorizationStatus(for: Self.activeEnergyType) == .sharingAuthorized {
-            let energy = HKQuantitySample(
-                type: Self.activeEnergyType,
-                quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kcal),
-                start: start,
-                end: end
-            )
-            try await builder.addSamples([energy])
+        do {
+            try await builder.beginCollection(at: interval.start)
+            if let kcal, kcal > 0, store.authorizationStatus(for: Self.activeEnergyType) == .sharingAuthorized {
+                let energy = HKQuantitySample(
+                    type: Self.activeEnergyType,
+                    quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kcal),
+                    start: interval.start,
+                    end: interval.end
+                )
+                try await builder.addSamples([energy])
+            }
+            try await builder.endCollection(at: interval.end)
+            let workout = try await builder.finishWorkout()
+            return workout?.uuid
+        } catch {
+            // Collecte abandonnée : rien ne reste ouvert dans Santé (relecture du lot C, C4).
+            builder.discardWorkout()
+            throw error
         }
-        try await builder.endCollection(at: end)
-        let workout = try await builder.finishWorkout()
-        return workout?.uuid
     }
 
     // Une pesée saisie aujourd'hui garde l'heure de la saisie ; un autre jour est daté à midi, heure du profil.

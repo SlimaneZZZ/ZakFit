@@ -9,7 +9,7 @@ enum AppError: Error, Equatable, Sendable {
     // 401 de POST /auth/login : email ou mot de passe faux (RG04), la session n'est pas touchée.
     case invalidCredentials
     // 403 : compte bloqué ou suspendu (RG06). `reason` est le texte français de l'API,
-    // gardé seulement s'il vient de AccountStatusMiddleware (voir APIClient.forbiddenError).
+    // gardé seulement si la réponse porte le code account_blocked ou account_suspended (voir APIClient.forbiddenError).
     case forbidden(reason: String?)
     // 403 métier : l'action est refusée, la session continue (aliment de base sur /appios/foods).
     case actionDenied

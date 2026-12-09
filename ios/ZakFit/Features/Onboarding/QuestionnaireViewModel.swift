@@ -305,7 +305,11 @@ final class QuestionnaireViewModel {
 
     private func saveGoalStep() async throws {
         if showsManualGoal {
-            guard let kcal = Int(manualKcalText.filter(\.isNumber)), CalorieBounds.manualKcal.contains(kcal) else {
+            guard let kcal = Self.wholeNumber(from: manualKcalText) else {
+                fieldErrors[.manualKcal] = LocalizedStringResource("Nombre entier attendu.", comment: "Erreur : objectif saisi avec une virgule, un point ou d'autres caractères que des chiffres.")
+                return
+            }
+            guard CalorieBounds.manualKcal.contains(kcal) else {
                 fieldErrors[.manualKcal] = LocalizedStringResource("Entre 1 200 et 6 000 kcal.", comment: "Erreur : objectif saisi hors bornes (RG35).")
                 return
             }
@@ -313,6 +317,21 @@ final class QuestionnaireViewModel {
         } else if let goal = computedGoal.loadedValue {
             savedGoal = goal
         }
+    }
+
+    // Objectif saisi : des chiffres seulement. « 1500,5 » ou « 250,0 » sont refusés, au lieu d'être lus 15005
+    // et 2500 en retirant le séparateur (relecture du lot B). Le séparateur de milliers est permis s'il sépare
+    // des groupes de 3 chiffres : une espace (« 1 800 ») ou celui de la langue (« 1,800 » en anglais,
+    // « 1.800 » en allemand), jamais une décimale (« 1800.5 », relecture R2, m1).
+    static func wholeNumber(from text: String, locale: Locale = .current) -> Int? {
+        let grouping = locale.groupingSeparator ?? ""
+        let groups = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(omittingEmptySubsequences: false) { $0.isWhitespace || String($0) == grouping }
+        guard let first = groups.first,
+              groups.allSatisfy({ !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber } }),
+              groups.count == 1 || (first.count <= 3 && groups.dropFirst().allSatisfy { $0.count == 3 })
+        else { return nil }
+        return Int(groups.joined())
     }
 
     // 22:286 : l'API calcule et enregistre l'objectif (PUT en mode calculé), l'écran en montre le détail.
@@ -357,11 +376,14 @@ final class QuestionnaireViewModel {
     }
 
     // « Autoriser les notifications » : puis les rappels activés sont programmés (RG42).
+    // Les rappels lus pour un compte qui n'est plus connecté ne sont pas programmés (relecture du lot B, Q1).
     func requestNotifications() async {
+        let generation = session.generation
         let granted = await notificationScheduler.requestAuthorization()
+        guard generation == session.generation else { return }
         notificationsGranted = granted
         guard granted else { return }
-        if let settings = try? await reminderRepository.fetchReminderSettings() {
+        if let settings = try? await reminderRepository.fetchReminderSettings(), generation == session.generation {
             await notificationScheduler.schedule(settings)
         }
     }

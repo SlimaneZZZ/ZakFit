@@ -322,8 +322,9 @@ private struct EnergyCheckText: View {
                 .foregroundStyle(.statusDangerText)
             } else if let check {
                 let formula = Self.formula(check)
-                let computed = NutritionFormat.kcal(check.computed)
-                let declared = Self.number(check.declared)
+                let shown = EnergyCheckFormat.values(check)
+                let computed = shown.computed
+                let declared = shown.declared
                 if check.isConsistent {
                     Label {
                         Text("Contrôle : \(formula) = \(computed) kcal, proche des \(declared) saisies. C'est cohérent.", comment: "Contrôle RG18 réussi : formule, énergie calculée, énergie saisie.")
@@ -333,7 +334,7 @@ private struct EnergyCheckText: View {
                     .foregroundStyle(.textSecondary)
                 } else {
                     Label {
-                        Text("Contrôle : \(formula) = \(computed) kcal, trop loin des \(declared) saisies (écart toléré : \(Self.number(check.tolerance)) kcal). Corrige l'énergie ou les macronutriments.", comment: "Contrôle RG18 échoué : formule, énergie calculée, énergie saisie, écart toléré.")
+                        Text("Contrôle : \(formula) = \(computed) kcal, trop loin des \(declared) saisies (écart toléré : \(shown.tolerance) kcal). Corrige l'énergie ou les macronutriments.", comment: "Contrôle RG18 échoué : formule, énergie calculée, énergie saisie, écart toléré.")
                     } icon: {
                         Image(systemName: "exclamationmark.triangle")
                     }
@@ -360,9 +361,46 @@ private struct EnergyCheckText: View {
         if check.includesAlcohol { parts.append(String(localized: "7 × alcool", comment: "Terme de l'alcool dans la formule de l'énergie.")) }
         return parts.joined(separator: " + ")
     }
+}
 
-    private static func number(_ value: Decimal) -> String {
-        value.rounded(scale: 1).formatted(.number.precision(.fractionLength(0...1)))
+// Chiffres du contrôle RG18 (énergie saisie, calculée, écart toléré), tels qu'ils s'affichent : ils ne doivent jamais
+// faire lire le contraire du verdict (relectures M5 et m1). Par défaut : saisie et écart à 1 décimale, calculé à 2.
+// Si, sur les chiffres affichés, l'écart lu tombe du mauvais côté de la tolérance (100,04 saisies, 80 calculées,
+// 20,008 tolérées → « 100 », « 80 », « 20 » : un écart de 20 qui paraît accepté), les trois chiffres gagnent une
+// décimale, jusqu'à 3 pour la saisie (l'arrondi comparé) et 4 pour le calculé et l'écart (la précision du calcul) :
+// à ce niveau, ce sont les valeurs exactes du contrôle, et la lecture suit forcément le verdict.
+enum EnergyCheckFormat {
+    struct Shown: Equatable {
+        let declared: String
+        let computed: String
+        let tolerance: String
+    }
+
+    static func values(_ check: EnergyCheck, locale: Locale = .autoupdatingCurrent) -> Shown {
+        for level in 1...4 {
+            let declaredDigits = min(level, 3)
+            let computedDigits = max(level, 2)
+            let declared = check.declared.rounded(scale: 3).rounded(scale: declaredDigits)
+            let computed = check.computed.rounded(scale: computedDigits)
+            let tolerance = check.tolerance.rounded(scale: level)
+            let readsConsistent = abs(declared - computed) <= tolerance
+            if readsConsistent == check.isConsistent || level == 4 {
+                return Shown(
+                    declared: text(declared, digits: declaredDigits, locale: locale),
+                    computed: text(computed, digits: computedDigits, locale: locale),
+                    tolerance: text(tolerance, digits: level, locale: locale)
+                )
+            }
+        }
+        preconditionFailure("Le niveau 4 renvoie toujours.")
+    }
+
+    static func computed(_ check: EnergyCheck, locale: Locale = .autoupdatingCurrent) -> String {
+        values(check, locale: locale).computed
+    }
+
+    private static func text(_ value: Decimal, digits: Int, locale: Locale) -> String {
+        value.formatted(.number.precision(.fractionLength(0...digits)).locale(locale))
     }
 }
 

@@ -75,14 +75,14 @@ struct HistoryChart: View {
                     y: .value("Brûlé", Self.double(bar.burnedKcal ?? 0)),
                     series: .value("Série", "burned")
                 )
-                .foregroundStyle(Color.macroProtein)
+                .foregroundStyle(Color.historyBurned)
                 .lineStyle(StrokeStyle(lineWidth: 2))
                 .accessibilityHidden(true)
                 PointMark(
                     x: .value("Jour", bar.id),
                     y: .value("Brûlé", Self.double(bar.burnedKcal ?? 0))
                 )
-                .foregroundStyle(Color.macroProtein)
+                .foregroundStyle(Color.historyBurned)
                 .symbolSize(36)
                 .accessibilityHidden(true)
             }
@@ -175,7 +175,7 @@ struct HistoryChartLegend: View {
         Label {
             Text("Brûlé", comment: "Légende du graphique : kcal des séances (RG40).")
         } icon: {
-            Circle().fill(Color.macroProtein).frame(width: 8, height: 8)
+            Circle().fill(Color.historyBurned).frame(width: 8, height: 8)
         }
         if !targets.isEmpty {
             Label {
@@ -194,4 +194,10 @@ private struct DashedLine: Shape {
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
         return path
     }
+}
+
+extension Color {
+    // Série « Brûlé » du graphique et de sa légende (relecture H S2) : une couleur neutre de la palette, sans le sens
+    // « protéines » du tableau de bord, distincte des barres (accent) et de la ligne d'objectif (texte secondaire).
+    static let historyBurned = Color.textPrimary
 }
