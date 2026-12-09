@@ -84,7 +84,7 @@ struct FavoriteMealsView: View {
             .buttonStyle(.secondaryAction)
         case .loaded(let favorites) where favorites.isEmpty:
             ContentUnavailableView {
-                Label("Aucun favori pour l'instant", systemImage: "star")
+                Label { Text("Aucun favori pour l'instant") } icon: { ScaledPictogramView(.favorite, size: PictogramSize.emptyState, relativeTo: .largeTitle) }
             } description: {
                 Text("Enregistre un repas comme favori depuis son menu « … » sur l'écran Repas.")
             }

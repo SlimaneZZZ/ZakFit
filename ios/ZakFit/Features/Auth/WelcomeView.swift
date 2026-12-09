@@ -40,17 +40,17 @@ struct WelcomeView: View {
 
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     WelcomeFeatureRow(
-                        systemImage: "fork.knife",
+                        pictogram: .meal,
                         title: "Tes repas, simplement",
-                        detail: "Plus de 300 aliments de la base CIQUAL, tes favoris, et une estimation par photo."
+                        detail: "Plus de 300 aliments de la base CIQUAL et tes favoris."
                     )
                     WelcomeFeatureRow(
-                        systemImage: "dumbbell",
+                        pictogram: .activity,
                         title: "Tes activités",
                         detail: "Saisis tes séances, ou importe-les depuis l'app Santé."
                     )
                     WelcomeFeatureRow(
-                        systemImage: "target",
+                        pictogram: .goal,
                         title: "Un objectif à ta mesure",
                         detail: "Calculé selon ton profil, ou fixé par toi."
                     )
@@ -103,7 +103,7 @@ struct WelcomeView: View {
 }
 
 private struct WelcomeFeatureRow: View {
-    let systemImage: String
+    let pictogram: Pictogram
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
 
@@ -111,12 +111,7 @@ private struct WelcomeFeatureRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.md) {
-            Image(systemName: systemImage)
-                .font(.title3)
-                .foregroundStyle(.accentStrong)
-                .frame(width: tileSize, height: tileSize)
-                .background(.accentSoft, in: .rect(cornerRadius: Radius.iconTile, style: .continuous))
-                .accessibilityHidden(true)
+            PictogramView(pictogram, size: tileSize)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(title)
                     .font(AppFont.headline)

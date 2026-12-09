@@ -428,10 +428,7 @@ private struct EmptyActivities: View {
 
     var body: some View {
         VStack(spacing: Spacing.sm) {
-            Image(systemName: "figure.run")
-                .font(.largeTitle)
-                .foregroundStyle(.textTertiary)
-                .accessibilityHidden(true)
+            ScaledPictogramView(.activity, size: PictogramSize.emptyState, relativeTo: .largeTitle)
             if hasFilters {
                 Text("Aucune séance pour ces filtres.")
                     .font(AppFont.body)

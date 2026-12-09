@@ -53,7 +53,7 @@ struct HealthDataView: View {
     @ViewBuilder
     private func activeContent(_ consent: HealthConsent) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Label("Accord donné", systemImage: "checkmark.shield")
+            Label { Text("Accord donné") } icon: { ScaledPictogramView(.consent, size: 26, relativeTo: .headline) }
                 .font(AppFont.headline)
                 .foregroundStyle(.statusSuccessText)
             Text("Le \(consent.grantedAt.formatted(date: .long, time: .omitted)), texte \(consent.textVersion)", comment: "Date et version de l'accord santé.")
@@ -77,7 +77,7 @@ struct HealthDataView: View {
         )
         ListCard(
             title: Text("Gardé"),
-            systemImage: "archivebox",
+            pictogram: .archive,
             tint: .textSecondary,
             items: [
                 Text("Ton compte, tes repas et tes séances saisies"),
@@ -125,14 +125,44 @@ struct HealthDataView: View {
 
 // Carte titrée avec une liste à puces.
 struct ListCard: View {
+    private enum Icon {
+        case pictogram(Pictogram)
+        case symbol(String)
+    }
+
     let title: Text
-    let systemImage: String
+    private let icon: Icon
     let tint: Color
     let items: [Text]
 
+    // Carte illustrée par un pictogramme (« Gardé »).
+    init(title: Text, pictogram: Pictogram, tint: Color, items: [Text]) {
+        self.title = title
+        self.icon = .pictogram(pictogram)
+        self.tint = tint
+        self.items = items
+    }
+
+    // Carte d'action (« Effacé ») : la poubelle reste un SF Symbol, teinté comme le titre.
+    init(title: Text, systemImage: String, tint: Color, items: [Text]) {
+        self.title = title
+        self.icon = .symbol(systemImage)
+        self.tint = tint
+        self.items = items
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Label { title } icon: { Image(systemName: systemImage) }
+            Label {
+                title
+            } icon: {
+                switch icon {
+                case .pictogram(let pictogram):
+                    ScaledPictogramView(pictogram, size: 26, relativeTo: .headline)
+                case .symbol(let systemImage):
+                    Image(systemName: systemImage)
+                }
+            }
                 .font(AppFont.headline)
                 .foregroundStyle(tint)
             ForEach(items.indices, id: \.self) { index in

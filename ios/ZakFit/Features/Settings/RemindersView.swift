@@ -24,7 +24,11 @@ struct RemindersView: View {
                         ErrorBanner(error: error)
                     }
                     if viewModel.notificationsDenied {
-                        Label("Les notifications sont refusées : autorise-les pour ZakFit dans Réglages, puis Notifications, pour recevoir tes rappels.", systemImage: "bell.slash")
+                        Label {
+                            Text("Les notifications sont refusées : autorise-les pour ZakFit dans Réglages, puis Notifications, pour recevoir tes rappels.")
+                        } icon: {
+                            ScaledPictogramView(.notificationsOff, size: 22, relativeTo: .footnote)
+                        }
                             .font(AppFont.footnote)
                             .foregroundStyle(.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)

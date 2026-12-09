@@ -567,7 +567,7 @@ private struct PermissionsStep: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             if viewModel.consentActive {
                 PermissionCard(
-                    systemImage: "heart.fill",
+                    pictogram: .health,
                     title: Text("App Santé"),
                     text: Text("Importe tes séances et tes pesées, et écris dans Santé celles que tu notes ici."),
                     buttonTitle: viewModel.healthAccessRequested ? Text("Demande envoyée") : Text("Autoriser l'accès à Santé"),
@@ -578,7 +578,7 @@ private struct PermissionsStep: View {
                 .accessibilityIdentifier("questionnaire.health")
             }
             PermissionCard(
-                systemImage: "bell.fill",
+                pictogram: .reminder,
                 title: Text("Rappels"),
                 text: Text("Un rappel par jour à 18 h, que tu règles dans Objectifs."),
                 buttonTitle: notificationTitle,
@@ -600,21 +600,18 @@ private struct PermissionsStep: View {
 }
 
 private struct PermissionCard: View {
-    let systemImage: String
+    let pictogram: Pictogram
     let title: Text
     let text: Text
     let buttonTitle: Text
     let isDone: Bool
     let action: () -> Void
+    @ScaledMetric(relativeTo: .headline) private var pictogramSize: CGFloat = 44
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(spacing: Spacing.sm) {
-                Image(systemName: systemImage)
-                    .foregroundStyle(.accentStrong)
-                    .frame(width: 44, height: 44)
-                    .background(.accentSoft, in: .rect(cornerRadius: Radius.iconTile, style: .continuous))
-                    .accessibilityHidden(true)
+                PictogramView(pictogram, size: pictogramSize)
                 title
                     .font(AppFont.headline)
                     .foregroundStyle(.textPrimary)

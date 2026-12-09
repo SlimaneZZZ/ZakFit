@@ -216,14 +216,14 @@ private struct NoResultsView: View {
             .accessibilityIdentifier("search.noResult")
         case .noCustomFood:
             ContentUnavailableView {
-                Label("Aucun aliment à toi pour l'instant", systemImage: "fork.knife")
+                Label { Text("Aucun aliment à toi pour l'instant") } icon: { ScaledPictogramView(.meal, size: PictogramSize.emptyState, relativeTo: .largeTitle) }
             } description: {
                 Text("Les aliments que tu crées apparaissent ici.")
             }
             .accessibilityIdentifier("search.noCustomFood")
         case .customFoodsHidden(let count):
             ContentUnavailableView {
-                Label("Tes aliments sont masqués", systemImage: "eye.slash")
+                Label { Text("Tes aliments sont masqués") } icon: { ScaledPictogramView(.hidden, size: PictogramSize.emptyState, relativeTo: .largeTitle) }
             } description: {
                 if count == 1 {
                     Text("1 aliment à toi ne va pas avec ton profil. Active « Afficher les incompatibles » pour le voir.", comment: "« Mes aliments » sans texte : le seul aliment personnel est masqué (RG21).")
@@ -234,7 +234,7 @@ private struct NoResultsView: View {
             .accessibilityIdentifier("search.customFoodsHidden")
         case .customFoodsMaybeHidden:
             ContentUnavailableView {
-                Label("Aucun aliment à toi à afficher", systemImage: "eye.slash")
+                Label { Text("Aucun aliment à toi à afficher") } icon: { ScaledPictogramView(.hidden, size: PictogramSize.emptyState, relativeTo: .largeTitle) }
             } description: {
                 Text("Ceux qui ne vont pas avec ton profil sont masqués. Active « Afficher les incompatibles » pour les voir.", comment: "« Mes aliments » sans texte, compte des masqués inconnu (RG21).")
             }

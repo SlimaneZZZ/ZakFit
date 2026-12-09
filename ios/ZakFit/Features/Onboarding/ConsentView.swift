@@ -8,6 +8,7 @@ struct ConsentView: View {
     // Hauteur de l'écran et des boutons, relues à chaque changement de taille (Duo plié ou déplié).
     @State private var availableHeight: CGFloat = 0
     @State private var actionsHeight: CGFloat = 0
+    @ScaledMetric(relativeTo: .title) private var headerPictogramSize: CGFloat = 44
 
     init(viewModel: ConsentViewModel) {
         self.viewModel = viewModel
@@ -27,10 +28,10 @@ struct ConsentView: View {
                     Text("Ce qu'on enregistre")
                         .font(AppFont.headline)
                         .foregroundStyle(.textPrimary)
-                    ConsentItemRow(systemImage: "calendar", text: "Année de naissance et sexe, pour le calcul seulement")
-                    ConsentItemRow(systemImage: "scalemass", text: "Taille, poids, niveau d'activité et orientation")
-                    ConsentItemRow(systemImage: "leaf", text: "Régimes et allergènes")
-                    ConsentItemRow(systemImage: "heart", text: "Séances importées de Santé, si tu l'autorises")
+                    ConsentItemRow(pictogram: .calendar, text: "Année de naissance et sexe, pour le calcul seulement")
+                    ConsentItemRow(pictogram: .scale, text: "Taille, poids, niveau d'activité et orientation")
+                    ConsentItemRow(pictogram: .diet, text: "Régimes et allergènes")
+                    ConsentItemRow(pictogram: .health, text: "Séances importées de Santé, si tu l'autorises")
                 }
                 .card()
 
@@ -118,12 +119,7 @@ struct ConsentView: View {
                     .accessibilityIdentifier("consent.later")
             }
             HStack(alignment: .center, spacing: Spacing.sm) {
-                Image(systemName: "checkmark.shield")
-                    .font(.title3)
-                    .foregroundStyle(.accentStrong)
-                    .frame(width: 44, height: 44)
-                    .background(.accentSoft, in: .rect(cornerRadius: Radius.iconTile, style: .continuous))
-                    .accessibilityHidden(true)
+                PictogramView(.consent, size: headerPictogramSize)
                 Text("Tes données de santé")
                     .font(AppFont.title1)
                     .foregroundStyle(.textPrimary)
@@ -135,8 +131,9 @@ struct ConsentView: View {
 }
 
 private struct ConsentItemRow: View {
-    let systemImage: String
+    let pictogram: Pictogram
     let text: LocalizedStringKey
+    @ScaledMetric(relativeTo: .body) private var pictogramSize: CGFloat = 26
 
     var body: some View {
         Label {
@@ -144,8 +141,7 @@ private struct ConsentItemRow: View {
                 .foregroundStyle(.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: systemImage)
-                .foregroundStyle(.accentStrong)
+            PictogramView(pictogram, size: pictogramSize)
         }
         .font(AppFont.body)
     }

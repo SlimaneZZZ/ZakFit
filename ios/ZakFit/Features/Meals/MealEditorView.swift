@@ -184,11 +184,7 @@ struct MealEditorView: View {
                         .padding(.vertical, Spacing.sm)
                     } else {
                         HStack(spacing: Spacing.sm) {
-                            Image(systemName: "clock")
-                                .foregroundStyle(.accentStrong)
-                                .frame(width: 32, height: 32)
-                                .background(.accentSoft, in: .rect(cornerRadius: 10, style: .continuous))
-                                .accessibilityHidden(true)
+                            ScaledPictogramView(.calendar, size: 32, relativeTo: .body)
                             Text("Quand")
                                 .foregroundStyle(.textPrimary)
                             Spacer(minLength: Spacing.xs)

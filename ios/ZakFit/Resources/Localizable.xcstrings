@@ -7334,6 +7334,22 @@
         }
       }
     },
+    "Plus de 300 aliments de la base CIQUAL et tes favoris." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than 300 foods from the CIQUAL database, and your favorites."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de 300 aliments de la base CIQUAL et tes favoris."
+          }
+        }
+      }
+    },
     "Plus de 300 aliments de la base CIQUAL, tes favoris, et une estimation par photo." : {
       "localizations" : {
         "en" : {

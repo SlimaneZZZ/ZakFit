@@ -50,7 +50,7 @@ struct WeightView: View {
             ProgressView().frame(maxWidth: .infinity, minHeight: 200)
         case .failed(.conflict(reason: .healthConsentRequired)):
             ContentUnavailableView {
-                Label("Pesées indisponibles", systemImage: "lock.shield")
+                Label { Text("Pesées indisponibles") } icon: { ScaledPictogramView(.scale, size: PictogramSize.emptyState, relativeTo: .largeTitle) }
             } description: {
                 Text("Les pesées sont des données de santé : elles demandent ton accord, dans Réglages › Données de santé.")
             }

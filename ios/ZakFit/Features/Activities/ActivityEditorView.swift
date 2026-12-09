@@ -126,7 +126,7 @@ struct ActivityEditorView: View {
             Button {
                 path = [.typePicker]
             } label: {
-                EditorRow(systemImage: "figure.run", title: Text("Type")) {
+                EditorRow(pictogram: .activity, title: Text("Type")) {
                     if let name = viewModel.typeName {
                         Text(verbatim: name.localized)
                             .foregroundStyle(.textSecondary)
@@ -157,7 +157,7 @@ struct ActivityEditorView: View {
                 }
                 .padding(Spacing.md)
             } else {
-                EditorRow(systemImage: "clock", title: Text("Date")) {
+                EditorRow(pictogram: .calendar, title: Text("Date")) {
                     datePicker
                 }
             }
@@ -223,7 +223,7 @@ struct ActivityEditorView: View {
         case .none:
             EmptyView()
         case .loading:
-            EstimateCard(systemImage: "flame", title: Text("Estimation…"), detail: nil)
+            EstimateCard(pictogram: .energy, title: Text("Estimation…"), detail: nil)
                 .redacted(reason: .placeholder)
         case .failed(let error):
             ErrorBanner(error: error)
@@ -239,17 +239,14 @@ private enum ActivityEditorRoute: Hashable {
 
 // Ligne de la carte Type / Date : pictogramme, libellé, valeur à droite.
 private struct EditorRow<Value: View>: View {
-    let systemImage: String
+    let pictogram: Pictogram
     let title: Text
     @ViewBuilder let value: () -> Value
+    @ScaledMetric(relativeTo: .body) private var pictogramSize: CGFloat = 32
 
     var body: some View {
         HStack(spacing: Spacing.sm) {
-            Image(systemName: systemImage)
-                .foregroundStyle(.accentStrong)
-                .frame(width: 32, height: 32)
-                .background(.accentSoft, in: .rect(cornerRadius: 10, style: .continuous))
-                .accessibilityHidden(true)
+            PictogramView(pictogram, size: pictogramSize)
             title
                 .foregroundStyle(.textPrimary)
                 .fixedSize()
@@ -320,7 +317,7 @@ private struct EstimateContent: View {
             .accessibilityIdentifier("activityEditor.noConsent")
         case .noWeight:
             EstimateCard(
-                systemImage: "scalemass",
+                pictogram: .scale,
                 title: Text("Pas encore d'estimation"),
                 detail: Text("Ajoute une pesée dans Objectifs pour estimer les calories de tes séances.")
             )
@@ -328,7 +325,7 @@ private struct EstimateContent: View {
         case nil:
             if let kcal = estimate.kcal, let weight = estimate.weightKg {
                 EstimateCard(
-                    systemImage: "flame.fill",
+                    pictogram: .energy,
                     title: Text("Estimation : ≈ \(NutritionFormat.kcal(kcal)) kcal", comment: "Carte d'estimation d'une séance (27:713)."),
                     detail: formula(weight: weight)
                 )
@@ -351,15 +348,42 @@ private struct EstimateContent: View {
 }
 
 private struct EstimateCard: View {
-    let systemImage: String
+    private enum Icon {
+        case pictogram(Pictogram)
+        case symbol(String)
+    }
+
+    private let icon: Icon
     let title: Text
     let detail: Text?
+    @ScaledMetric(relativeTo: .headline) private var pictogramSize: CGFloat = 28
+
+    // Carte illustrée (estimation, pesée manquante).
+    init(pictogram: Pictogram, title: Text, detail: Text?) {
+        self.icon = .pictogram(pictogram)
+        self.title = title
+        self.detail = detail
+    }
+
+    // Carte d'état sans pictogramme maison (cadenas : pas d'accord santé).
+    init(systemImage: String, title: Text, detail: Text?) {
+        self.icon = .symbol(systemImage)
+        self.title = title
+        self.detail = detail
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-            Image(systemName: systemImage)
-                .foregroundStyle(.accentStrong)
-                .accessibilityHidden(true)
+            switch icon {
+            case .pictogram(let pictogram):
+                // Ligne de base au trois quarts de l'image : le pictogramme se cale sur la première ligne du titre.
+                PictogramView(pictogram, size: pictogramSize)
+                    .alignmentGuide(.firstTextBaseline) { $0.height * 0.75 }
+            case .symbol(let systemImage):
+                Image(systemName: systemImage)
+                    .foregroundStyle(.accentStrong)
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 title
                     .font(AppFont.headline)

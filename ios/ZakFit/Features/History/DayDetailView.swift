@@ -62,7 +62,7 @@ struct DayDetailView: View {
             DayCaloriesCard(viewModel: viewModel, day: day)
             if day.isEmpty {
                 ContentUnavailableView {
-                    Label("Rien de saisi ce jour-là", systemImage: "calendar")
+                    Label { Text("Rien de saisi ce jour-là") } icon: { ScaledPictogramView(.calendar, size: PictogramSize.emptyState, relativeTo: .largeTitle) }
                 } description: {
                     Text("Aucun repas ni aucune séance pour ce jour.")
                 }

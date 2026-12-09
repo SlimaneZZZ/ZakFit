@@ -129,7 +129,7 @@ struct GoalsView: View {
             VStack(spacing: 0) {
                 NavigationLink(value: GoalsDestination.weight) {
                     SettingsRowLabel(
-                        systemImage: "scalemass",
+                        pictogram: .scale,
                         title: Text("Dernière pesée"),
                         value: overview.latestWeighIn.map { Text("\(WeightInput.text($0.weightKg)) kg", comment: "Poids d'une pesée.") }
                             ?? (viewModel.consentActive ? Text(verbatim: "–") : Text("Accord santé requis")),
@@ -158,7 +158,7 @@ struct GoalsView: View {
                 Button {
                     openQuestionnaire(.editProfile)
                 } label: {
-                    SettingsRowLabel(systemImage: "person", title: Text("Profil"), value: viewModel.profile.map { Text(verbatim: $0.firstName) }, showsChevron: true)
+                    SettingsRowLabel(pictogram: .profile, title: Text("Profil"), value: viewModel.profile.map { Text(verbatim: $0.firstName) }, showsChevron: true)
                 }
                 .buttonStyle(.plain)
                 .disabled(!viewModel.consentActive)
@@ -167,7 +167,7 @@ struct GoalsView: View {
                 Button {
                     openQuestionnaire(.editDiet)
                 } label: {
-                    SettingsRowLabel(systemImage: "leaf", title: Text("Régimes et allergènes"), showsChevron: true)
+                    SettingsRowLabel(pictogram: .diet, title: Text("Régimes et allergènes"), showsChevron: true)
                 }
                 .buttonStyle(.plain)
                 .disabled(!viewModel.consentActive)
@@ -175,7 +175,7 @@ struct GoalsView: View {
                 Divider().padding(.leading, Spacing.md)
                 NavigationLink(value: GoalsDestination.reminders) {
                     SettingsRowLabel(
-                        systemImage: "bell",
+                        pictogram: .reminder,
                         title: Text("Rappels"),
                         value: viewModel.reminderSummary.map { Text(verbatim: ReminderFormat.short($0, locale: locale)) } ?? Text("Coupés"),
                         showsChevron: true
@@ -186,7 +186,7 @@ struct GoalsView: View {
                 Divider().padding(.leading, Spacing.md)
                 NavigationLink(value: GoalsDestination.healthApp) {
                     SettingsRowLabel(
-                        systemImage: "heart",
+                        pictogram: .health,
                         title: Text("App Santé"),
                         value: viewModel.consentActive && viewModel.environment.healthService.isAvailable ? Text("Connectée") : Text("Non connectée"),
                         showsChevron: true
@@ -206,7 +206,7 @@ struct GoalsView: View {
             VStack(spacing: 0) {
                 NavigationLink(value: GoalsDestination.healthData) {
                     SettingsRowLabel(
-                        systemImage: "checkmark.shield",
+                        pictogram: .consent,
                         title: Text("Données de santé"),
                         value: viewModel.consentActive ? Text("Accordé") : Text("Non accordé"),
                         showsChevron: true
@@ -216,7 +216,7 @@ struct GoalsView: View {
                 .accessibilityIdentifier("goals.healthData")
                 Divider().padding(.leading, Spacing.md)
                 NavigationLink(value: GoalsDestination.account) {
-                    SettingsRowLabel(systemImage: "envelope", title: Text("Compte et mot de passe"), showsChevron: true)
+                    SettingsRowLabel(pictogram: .account, title: Text("Compte et mot de passe"), showsChevron: true)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("goals.account")
@@ -415,23 +415,42 @@ private struct ActivityGoalRow: View {
     }
 }
 
-// Ligne de réglage : icône orange sur tuile douce, titre, valeur, chevron. 44 pt au moins.
+// Ligne de réglage : pictogramme maison (ou, pour une commande comme « Ajouter », icône orange sur tuile douce),
+// titre, valeur, chevron. 44 pt au moins.
 struct SettingsRowLabel: View {
-    let systemImage: String
+    private enum Icon {
+        case pictogram(Pictogram)
+        case symbol(String)
+    }
+
+    private let icon: Icon
     let title: Text
     var value: Text?
     var tinted = false
     var showsChevron = false
     @ScaledMetric(relativeTo: .body) private var tileSize: CGFloat = 30
 
+    // Ligne illustrée par un pictogramme (réglages, pesée).
+    init(pictogram: Pictogram, title: Text, value: Text? = nil, tinted: Bool = false, showsChevron: Bool = false) {
+        self.icon = .pictogram(pictogram)
+        self.title = title
+        self.value = value
+        self.tinted = tinted
+        self.showsChevron = showsChevron
+    }
+
+    // Ligne de commande (« Ajouter… ») : le SF Symbol garde sa tuile orange.
+    init(systemImage: String, title: Text, value: Text? = nil, tinted: Bool = false, showsChevron: Bool = false) {
+        self.icon = .symbol(systemImage)
+        self.title = title
+        self.value = value
+        self.tinted = tinted
+        self.showsChevron = showsChevron
+    }
+
     var body: some View {
         HStack(spacing: Spacing.sm) {
-            Image(systemName: systemImage)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.accentStrong)
-                .frame(width: tileSize, height: tileSize)
-                .background(.accentSoft, in: .rect(cornerRadius: 8, style: .continuous))
-                .accessibilityHidden(true)
+            iconView
             ViewThatFits(in: .horizontal) {
                 HStack {
                     titleText
@@ -457,6 +476,21 @@ struct SettingsRowLabel: View {
         .frame(minHeight: Metrics.minTapTarget + 8)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var iconView: some View {
+        switch icon {
+        case .pictogram(let pictogram):
+            PictogramView(pictogram, size: tileSize)
+        case .symbol(let systemImage):
+            Image(systemName: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.accentStrong)
+                .frame(width: tileSize, height: tileSize)
+                .background(.accentSoft, in: .rect(cornerRadius: 8, style: .continuous))
+                .accessibilityHidden(true)
+        }
     }
 
     private var titleText: some View {
