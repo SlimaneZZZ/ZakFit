@@ -17,12 +17,16 @@ struct AppEnvironment: Sendable {
     let calorieGoalRepository: any CalorieGoalRepository
     let activityGoalRepository: any ActivityGoalRepository
     let weighInRepository: any WeighInRepository
+    // Lot H (historique, 09/12).
+    let historyRepository: any HistoryRepository
     let reminderSettingsRepository: any ReminderSettingsRepository
     let notificationScheduler: any NotificationScheduler
     let healthService: any HealthService
     // Lecture dans Santé et import vers l'API (lot HealthKit) : bilan et fenêtre gardés en mémoire pour la session.
     let healthReader: any HealthDataReader
     let healthImport: HealthImportStore
+    // Lot D (09/12) : tableau de bord de l'onglet Aujourd'hui.
+    let dashboardRepository: any DashboardRepository
     let clock: any Clock
     let session: SessionStore
 
@@ -47,6 +51,8 @@ struct AppEnvironment: Sendable {
         healthReader: any HealthDataReader = UnavailableHealthService(),
         healthImportRepository: any HealthImportRepository = UnavailableHealthImportRepository(),
         healthImportConsentRepository: (any HealthConsentRepository)? = nil,
+        dashboardRepository: any DashboardRepository = UnavailableDashboardRepository(),
+        historyRepository: any HistoryRepository = UnavailableHistoryRepository(),
         clock: any Clock,
         sessionState: SessionState = .launching,
         onTokenSaved: @escaping @MainActor () -> Void = {}
@@ -64,6 +70,7 @@ struct AppEnvironment: Sendable {
         self.calorieGoalRepository = calorieGoalRepository
         self.activityGoalRepository = activityGoalRepository
         self.weighInRepository = weighInRepository
+        self.historyRepository = historyRepository
         self.reminderSettingsRepository = reminderSettingsRepository
         self.notificationScheduler = notificationScheduler
         self.healthService = healthService
@@ -74,6 +81,7 @@ struct AppEnvironment: Sendable {
             consentRepository: healthImportConsentRepository ?? healthConsentRepository,
             clock: clock
         ))
+        self.dashboardRepository = dashboardRepository
         self.clock = clock
         self.session = SessionStore(
             tokenStore: tokenStore,
@@ -112,6 +120,8 @@ struct AppEnvironment: Sendable {
             healthService: health,
             healthReader: health,
             healthImportRepository: APIHealthImportRepository(client: client),
+            dashboardRepository: APIDashboardRepository(client: client),
+            historyRepository: APIHistoryRepository(client: client),
             clock: SystemClock(),
             onTokenSaved: { FirstLaunchTokenPurge.markDone(defaults: .standard) }
         )
@@ -137,6 +147,20 @@ struct AppEnvironment: Sendable {
         // Un seul drapeau de consentement pour les faux du profil : le retrait se voit partout.
         let consent = FakeConsentFlag(isActive: profile.healthConsentActive)
         let today = LocalDate(clock.now(), in: TimeZone(identifier: profile.timeZone) ?? .current)
+        // Partagés avec le faux tableau de bord : une séance ou un objectif saisis s'y voient (lot D).
+        let activities = FakeActivityRepository(
+            clock: clock,
+            timeZone: TimeZone(identifier: profile.timeZone) ?? .current,
+            hasConsent: profile.healthConsentActive
+        )
+        let activityGoals = FakeActivityGoalRepository(clock: clock)
+        // L'historique lit les mêmes faux repas et séances : une saisie dans un onglet s'y retrouve.
+        let history = FakeHistoryRepository(
+            meals: meals,
+            activities: activities,
+            clock: clock,
+            timeZone: TimeZone(identifier: profile.timeZone) ?? .current
+        )
         return AppEnvironment(
             tokenStore: tokenStore,
             authRepository: FakeAuthRepository(
@@ -156,17 +180,13 @@ struct AppEnvironment: Sendable {
             mealRepository: meals,
             dayRepository: meals,
             favoriteMealRepository: FakeFavoriteMealRepository(),
-            activityRepository: FakeActivityRepository(
-                clock: clock,
-                timeZone: TimeZone(identifier: profile.timeZone) ?? .current,
-                hasConsent: profile.healthConsentActive
-            ),
+            activityRepository: activities,
             healthProfileRepository: FakeHealthProfileRepository(consent: consent),
             calorieGoalRepository: FakeCalorieGoalRepository(
                 goal: profile.calorieGoalDefined ? .sampleComputed : nil,
                 consent: consent
             ),
-            activityGoalRepository: FakeActivityGoalRepository(clock: clock),
+            activityGoalRepository: activityGoals,
             weighInRepository: FakeWeighInRepository(weighIns: WeighIn.samples(today: today), consent: consent),
             reminderSettingsRepository: FakeReminderSettingsRepository(),
             notificationScheduler: FakeNotificationScheduler(),
@@ -174,6 +194,15 @@ struct AppEnvironment: Sendable {
             healthReader: health,
             healthImportRepository: FakeHealthImportRepository(consentActive: profile.healthConsentActive),
             healthImportConsentRepository: FakeHealthConsentRepository(consents: importConsents, clock: clock),
+            dashboardRepository: FakeDashboardRepository(
+                days: meals,
+                activities: activities,
+                activityGoals: activityGoals,
+                clock: clock,
+                timeZone: TimeZone(identifier: profile.timeZone) ?? .current,
+                activeEnergyKcal: profile.healthConsentActive ? 412 : nil
+            ),
+            historyRepository: history,
             clock: clock,
             sessionState: sessionState
         )

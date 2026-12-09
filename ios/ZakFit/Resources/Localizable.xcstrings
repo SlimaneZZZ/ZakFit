@@ -13,6 +13,74 @@
       },
       "shouldTranslate" : false
     },
+    "%@ %% de l'objectif" : {
+      "comment" : "Day detail : consommé en pourcentage de la cible du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% of goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %% de l'objectif"
+          }
+        }
+      }
+    },
+    "%@ %@ g" : {
+      "comment" : "Day detail : une macro et ses grammes du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ g"
+          }
+        }
+      }
+    },
+    "%@ %@ g · %@ %@ g · %@ %@ g" : {
+      "comment" : "Day detail : grammes de protéines, glucides et lipides du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ g · %3$@ %4$@ g · %5$@ %6$@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ g · %@ %@ g · %@ %@ g"
+          }
+        }
+      }
+    },
+    "%@ / %@ g" : {
+      "comment" : "Macro : grammes consommés / objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / %@ g"
+          }
+        }
+      }
+    },
     "%@ / %@ kcal" : {
       "comment" : "Bandeau du jour : consommé / cible.",
       "localizations" : {
@@ -115,6 +183,74 @@
         }
       }
     },
+    "%@ kcal brûlées" : {
+      "comment" : "VoiceOver, barre de l'historique.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal burned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal brûlées"
+          }
+        }
+      }
+    },
+    "%@ kcal consommées" : {
+      "comment" : "VoiceOver, barre de l'historique.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal eaten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal consommées"
+          }
+        }
+      }
+    },
+    "%@ kcal sur %@ kcal" : {
+      "comment" : "Anneau des calories lu par VoiceOver : consommé et cible.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kcal of %2$@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal sur %@ kcal"
+          }
+        }
+      }
+    },
+    "%@ kcal · %lld min d'activité" : {
+      "comment" : "Liste des semaines : consommé et minutes de séances.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kcal · %2$lld min of activity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal · %lld min d'activité"
+          }
+        }
+      }
+    },
     "%@ kg" : {
       "comment" : "Poids d'une pesée.",
       "localizations" : {
@@ -166,6 +302,23 @@
         }
       }
     },
+    "%@ · %@. Une plage compte 366 jours au plus." : {
+      "comment" : "Feuille Date range : plage trop longue (limite de l'API).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@. A range is 366 days at most."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@. Une plage compte 366 jours au plus."
+          }
+        }
+      }
+    },
     "%@ · ton allergie" : {
       "comment" : "Badge : l'aliment contient un allergène du profil (« Arachides · ton allergie »).",
       "localizations" : {
@@ -201,6 +354,23 @@
         }
       }
     },
+    "%@, %lld pour cent de l'objectif, %@ grammes sur %@" : {
+      "comment" : "VoiceOver d'un anneau de macro : nom, pourcentage, grammes consommés et objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld percent of your goal, %3$@ grams of %4$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %lld pour cent de l'objectif, %@ grammes sur %@"
+          }
+        }
+      }
+    },
     "%lld %%" : {
       "comment" : "Part de l'énergie d'une macro.",
       "localizations" : {
@@ -214,6 +384,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld %%"
+          }
+        }
+      }
+    },
+    "%lld aliments" : {
+      "comment" : "Nombre d'aliments d'un repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld foods"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld aliments"
           }
         }
       }
@@ -371,6 +558,23 @@
         }
       }
     },
+    "%lld jours" : {
+      "comment" : "Nombre de jours d'une plage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jours"
+          }
+        }
+      }
+    },
     "%lld min" : {
       "comment" : "Durée d'une séance, en minutes.",
       "localizations" : {
@@ -388,6 +592,159 @@
         }
       }
     },
+    "%lld min cette semaine" : {
+      "comment" : "Minutes de toutes les séances de la semaine, sans objectif d'activité.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min this week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min cette semaine"
+          }
+        }
+      }
+    },
+    "%lld min d'%@ pour atteindre ton objectif" : {
+      "comment" : "Suggestion d'activité : minutes et activité. Élision devant une voyelle (« d'elliptique »).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min of %2$@ to reach your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min d'%@ pour atteindre ton objectif"
+          }
+        }
+      }
+    },
+    "%lld min d'%@ pour atteindre ton objectif · %@ kcal" : {
+      "comment" : "Suggestion d'activité : minutes, activité, kcal estimées. Élision devant une voyelle (« d'elliptique »).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min of %2$@ to reach your goal · %3$@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min d'%@ pour atteindre ton objectif · %@ kcal"
+          }
+        }
+      }
+    },
+    "%lld min d'activité" : {
+      "comment" : "Liste des jours : minutes de séances du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min of activity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min d'activité"
+          }
+        }
+      }
+    },
+    "%lld min d'activité pour atteindre ton objectif" : {
+      "comment" : "Suggestion d'activité sans nom d'activité : minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min of activity to reach your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min d'activité pour atteindre ton objectif"
+          }
+        }
+      }
+    },
+    "%lld min d'activité pour atteindre ton objectif · %@ kcal" : {
+      "comment" : "Suggestion d'activité sans nom d'activité : minutes, kcal estimées.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min of activity to reach your goal · %2$@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min d'activité pour atteindre ton objectif · %@ kcal"
+          }
+        }
+      }
+    },
+    "%lld min de %@ pour atteindre ton objectif" : {
+      "comment" : "Suggestion d'activité : minutes et activité.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min of %2$@ to reach your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min de %@ pour atteindre ton objectif"
+          }
+        }
+      }
+    },
+    "%lld min de %@ pour atteindre ton objectif · %@ kcal" : {
+      "comment" : "Suggestion d'activité : minutes, activité, kcal estimées.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min of %2$@ to reach your goal · %3$@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min de %@ pour atteindre ton objectif · %@ kcal"
+          }
+        }
+      }
+    },
+    "%lld séances" : {
+      "comment" : "Nombre de séances.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sessions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld séances"
+          }
+        }
+      }
+    },
     "(%@ − 1) MET × %@ kg × %@ h, avec ta dernière pesée. Affichée « estimé » dans tes séances." : {
       "comment" : "Formule de l'estimation : MET, poids, heures (02-formules §6).",
       "localizations" : {
@@ -401,6 +758,115 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(%@ − 1) MET × %@ kg × %@ h, avec ta dernière pesée. Affichée « estimé » dans tes séances."
+          }
+        }
+      }
+    },
+    "(estimé)" : {
+      "comment" : "Kcal brûlées dont une part est estimée (RG31).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(estimated)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(estimé)"
+          }
+        }
+      }
+    },
+    "/ %@ kcal" : {
+      "comment" : "Cible d'un objectif d'activité en kcal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ %@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ %@ kcal"
+          }
+        }
+      }
+    },
+    "/ %@ min" : {
+      "comment" : "Cible d'un objectif d'activité en minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ %@ min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ %@ min"
+          }
+        }
+      }
+    },
+    "/ %lld séances" : {
+      "comment" : "Cible d'un objectif d'activité en séances.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "/ %lld session"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "/ %lld sessions"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "/ %lld séance"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "/ %lld séances"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1 aliment" : {
+      "comment" : "Repas d'un seul aliment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 food"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 aliment"
           }
         }
       }
@@ -524,6 +990,23 @@
         }
       }
     },
+    "1 jour" : {
+      "comment" : "Nombre de jours d'une plage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 jour"
+          }
+        }
+      }
+    },
     "1 mois" : {
       "comment" : "Plage de la courbe des pesées.",
       "localizations" : {
@@ -537,6 +1020,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 mois"
+          }
+        }
+      }
+    },
+    "1 séance" : {
+      "comment" : "Nombre de séances.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 séance"
           }
         }
       }
@@ -1011,6 +1511,23 @@
         }
       }
     },
+    "Activité de la semaine" : {
+      "comment" : "Titre de la carte d'activité du tableau de bord.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This week's activity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité de la semaine"
+          }
+        }
+      }
+    },
     "Activités" : {
       "localizations" : {
         "en" : {
@@ -1039,6 +1556,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adresse e-mail"
+          }
+        }
+      }
+    },
+    "Afficher ce jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show this day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher ce jour"
+          }
+        }
+      }
+    },
+    "Afficher cette période" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show this period"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher cette période"
           }
         }
       }
@@ -1455,6 +2004,22 @@
         }
       }
     },
+    "Appliquer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquer"
+          }
+        }
+      }
+    },
     "Arachides" : {
       "comment" : "Allergène, libellé court d'une puce.",
       "localizations" : {
@@ -1550,6 +2115,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun favori pour l'instant"
+          }
+        }
+      }
+    },
+    "Aucun repas ni aucune séance pour ce jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No meal and no session for this day."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun repas ni aucune séance pour ce jour."
           }
         }
       }
@@ -1736,6 +2317,91 @@
         }
       }
     },
+    "Brûlé" : {
+      "comment" : "Légende du graphique : kcal des séances (RG40).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brûlé"
+          }
+        }
+      }
+    },
+    "Brûlées" : {
+      "comment" : "Carte Calories : kcal brûlées par les séances du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brûlées"
+          }
+        }
+      }
+    },
+    "Brûlées %@ kcal (incomplet) · %@ · %lld min" : {
+      "comment" : "Totaux de la période : kcal brûlées (une séance sans calories), séances, minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burned %1$@ kcal (incomplete) · %2$@ · %3$lld min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brûlées %@ kcal (incomplet) · %@ · %lld min"
+          }
+        }
+      }
+    },
+    "Brûlées %@ kcal · %@ · %lld min" : {
+      "comment" : "Totaux de la période : kcal brûlées, séances, minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burned %1$@ kcal · %2$@ · %3$lld min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brûlées %@ kcal · %@ · %lld min"
+          }
+        }
+      }
+    },
+    "Brûlées : %@ kcal" : {
+      "comment" : "Day detail : kcal brûlées par les séances du jour (RG40).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burned: %@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brûlées : %@ kcal"
+          }
+        }
+      }
+    },
     "C'est définitif" : {
       "localizations" : {
         "en" : {
@@ -1830,6 +2496,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calories (facultatif)"
+          }
+        }
+      }
+    },
+    "Calories consommées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories eaten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories consommées"
           }
         }
       }
@@ -2197,6 +2879,22 @@
         }
       }
     },
+    "Choisir une période" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a period"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une période"
+          }
+        }
+      }
+    },
     "Collation" : {
       "comment" : "Type de repas.",
       "localizations" : {
@@ -2355,6 +3053,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conservation et effacement"
+          }
+        }
+      }
+    },
+    "Consommé" : {
+      "comment" : "Légende du graphique : kcal des repas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eaten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consommé"
+          }
+        }
+      }
+    },
+    "Consommées" : {
+      "comment" : "Carte Calories : kcal des repas du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consommées"
           }
         }
       }
@@ -3019,6 +3751,23 @@
         }
       }
     },
+    "Du %@ au %@" : {
+      "comment" : "Plage de dates, par exemple « Du 1er au 7 novembre ».",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du %@ au %@"
+          }
+        }
+      }
+    },
     "Durée" : {
       "comment" : "Tri des séances : les plus longues d'abord.",
       "localizations" : {
@@ -3135,6 +3884,23 @@
         }
       }
     },
+    "Dépassement" : {
+      "comment" : "Carte Calories : kcal au-delà de l'objectif du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépassement"
+          }
+        }
+      }
+    },
     "Dépense de repos (Mifflin-St Jeor)" : {
       "localizations" : {
         "en" : {
@@ -3147,6 +3913,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépense de repos (Mifflin-St Jeor)"
+          }
+        }
+      }
+    },
+    "Détail" : {
+      "comment" : "Lien de la carte Macros vers le détail du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détail"
+          }
+        }
+      }
+    },
+    "Détail du jour" : {
+      "comment" : "Indication VoiceOver du lien « Détail » de la carte Macros.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day details"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détail du jour"
           }
         }
       }
@@ -3246,6 +4046,81 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En créant un compte, tu acceptes les [conditions d'utilisation](zakfit-legal://terms) et la [politique de confidentialité](zakfit-legal://privacy)."
+          }
+        }
+      }
+    },
+    "Encore %@ kcal" : {
+      "comment" : "Reste à faire pour un objectif d'activité en kcal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal to go"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore %@ kcal"
+          }
+        }
+      }
+    },
+    "Encore %@ min" : {
+      "comment" : "Reste à faire pour un objectif d'activité en minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min to go"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore %@ min"
+          }
+        }
+      }
+    },
+    "Encore %lld séances" : {
+      "comment" : "Reste à faire pour un objectif d'activité en séances.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld session to go"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessions to go"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Encore %lld séance"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Encore %lld séances"
+                }
+              }
+            }
           }
         }
       }
@@ -3650,6 +4525,40 @@
         }
       }
     },
+    "Glucides : %@ %% de ton objectif" : {
+      "comment" : "Alerte du tableau de bord : macro au-dessus de 110 % de l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carbs: %@%% of your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glucides : %@ %% de ton objectif"
+          }
+        }
+      }
+    },
+    "Glucides : seulement %@ %% de ton objectif" : {
+      "comment" : "Alerte du soir du tableau de bord : macro sous 80 % de l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carbs: only %@%% of your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glucides : seulement %@ %% de ton objectif"
+          }
+        }
+      }
+    },
     "Gluten" : {
       "comment" : "Allergène, libellé court d'une puce.",
       "localizations" : {
@@ -3878,6 +4787,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il sert déjà à un repas ou à un favori : il est archivé. Il disparaît de la recherche, l'historique reste lisible."
+          }
+        }
+      }
+    },
+    "Il te manque %@ g de glucides" : {
+      "comment" : "Conseil du soir du tableau de bord : grammes manquants pour l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're %@ g short on carbs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il te manque %@ g de glucides"
+          }
+        }
+      }
+    },
+    "Il te manque %@ g de lipides" : {
+      "comment" : "Conseil du soir du tableau de bord : grammes manquants pour l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're %@ g short on fat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il te manque %@ g de lipides"
+          }
+        }
+      }
+    },
+    "Il te manque %@ g de protéines" : {
+      "comment" : "Conseil du soir du tableau de bord : grammes manquants pour l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're %@ g short on protein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il te manque %@ g de protéines"
           }
         }
       }
@@ -4215,6 +5175,22 @@
         }
       }
     },
+    "Jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours"
+          }
+        }
+      }
+    },
     "Jours ajoutés" : {
       "comment" : "Bilan de l'import : jours d'énergie active ajoutés.",
       "localizations" : {
@@ -4534,6 +5510,23 @@
         }
       }
     },
+    "Le %@" : {
+      "comment" : "Période d'un seul jour, par exemple « Le 7 novembre ».",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le %@"
+          }
+        }
+      }
+    },
     "Le %@, texte %@" : {
       "comment" : "Date et version de l'accord santé.",
       "localizations" : {
@@ -4849,6 +5842,40 @@
         }
       }
     },
+    "Lipides : %@ %% de ton objectif" : {
+      "comment" : "Alerte du tableau de bord : macro au-dessus de 110 % de l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fat: %@%% of your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lipides : %@ %% de ton objectif"
+          }
+        }
+      }
+    },
+    "Lipides : seulement %@ %% de ton objectif" : {
+      "comment" : "Alerte du soir du tableau de bord : macro sous 80 % de l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fat: only %@%% of your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lipides : seulement %@ %% de ton objectif"
+          }
+        }
+      }
+    },
     "Lupin" : {
       "comment" : "Allergène, libellé court d'une puce.",
       "localizations" : {
@@ -4862,6 +5889,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lupin"
+          }
+        }
+      }
+    },
+    "Macros" : {
+      "comment" : "Titre de la carte des macronutriments du tableau de bord.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macros"
           }
         }
       }
@@ -5096,6 +6140,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moins"
+          }
+        }
+      }
+    },
+    "Mois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois"
+          }
+        }
+      }
+    },
+    "Mois précédent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous month"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois précédent"
+          }
+        }
+      }
+    },
+    "Mois suivant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois suivant"
           }
         }
       }
@@ -5478,6 +6570,39 @@
         }
       }
     },
+    "Objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif"
+          }
+        }
+      }
+    },
+    "Objectif %@" : {
+      "comment" : "Légende du graphique : cible(s) du jour, par exemple « Objectif 2 440 ».",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif %@"
+          }
+        }
+      }
+    },
     "Objectif (kcal par jour)" : {
       "localizations" : {
         "en" : {
@@ -5494,6 +6619,23 @@
         }
       }
     },
+    "Objectif atteint" : {
+      "comment" : "Objectif d'activité atteint sur sa période.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal reached"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif atteint"
+          }
+        }
+      }
+    },
     "Objectif calorique" : {
       "localizations" : {
         "en" : {
@@ -5506,6 +6648,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objectif calorique"
+          }
+        }
+      }
+    },
+    "Objectif calorique dépassé de %@ kcal" : {
+      "comment" : "Alerte du tableau de bord : kcal au-delà de l'objectif du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorie goal exceeded by %@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif calorique dépassé de %@ kcal"
           }
         }
       }
@@ -5690,6 +6849,23 @@
         }
       }
     },
+    "Pas d'objectif ce jour-là" : {
+      "comment" : "Day detail : jour sans objectif calorique.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No goal that day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d'objectif ce jour-là"
+          }
+        }
+      }
+    },
     "Pas encore d'estimation" : {
       "localizations" : {
         "en" : {
@@ -5785,6 +6961,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perte"
+          }
+        }
+      }
+    },
+    "Pesée : %@ kg" : {
+      "comment" : "Day detail : pesée du jour, en kilos.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh-in: %@ kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesée : %@ kg"
           }
         }
       }
@@ -6384,6 +7577,40 @@
         }
       }
     },
+    "Protéines : %@ %% de ton objectif" : {
+      "comment" : "Alerte du tableau de bord : macro au-dessus de 110 % de l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein: %@%% of your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protéines : %@ %% de ton objectif"
+          }
+        }
+      }
+    },
+    "Protéines : seulement %@ %% de ton objectif" : {
+      "comment" : "Alerte du soir du tableau de bord : macro sous 80 % de l'objectif.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein: only %@%% of your goal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protéines : seulement %@ %% de ton objectif"
+          }
+        }
+      }
+    },
     "Protéines, glucides et lipides font au plus 100 g pour 100 g." : {
       "localizations" : {
         "en" : {
@@ -6679,6 +7906,23 @@
         }
       }
     },
+    "Restantes" : {
+      "comment" : "Carte Calories : objectif du jour moins le consommé, sans les kcal brûlées.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remaining"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restantes"
+          }
+        }
+      }
+    },
     "Retape ton mot de passe" : {
       "localizations" : {
         "en" : {
@@ -6807,6 +8051,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retour"
+          }
+        }
+      }
+    },
+    "Revenir au mois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the month"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir au mois"
+          }
+        }
+      }
+    },
+    "Revenir à la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir à la semaine"
+          }
+        }
+      }
+    },
+    "Rien de saisi ce jour-là" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing logged that day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de saisi ce jour-là"
           }
         }
       }
@@ -7167,6 +8459,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se déconnecter"
+          }
+        }
+      }
+    },
+    "Semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine"
+          }
+        }
+      }
+    },
+    "Semaine précédente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine précédente"
+          }
+        }
+      }
+    },
+    "Semaine suivante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine suivante"
+          }
+        }
+      }
+    },
+    "Semaines" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weeks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaines"
           }
         }
       }
@@ -7565,6 +8921,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sédentaire"
+          }
+        }
+      }
+    },
+    "Série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série"
           }
         }
       }
@@ -8078,6 +9450,38 @@
         }
       }
     },
+    "Touche le premier jour, puis le dernier." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the first day, then the last one."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche le premier jour, puis le dernier."
+          }
+        }
+      }
+    },
+    "Touche un jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a day."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche un jour."
+          }
+        }
+      }
+    },
     "Tous" : {
       "comment" : "Pastille de la recherche : tous les aliments.",
       "localizations" : {
@@ -8444,6 +9848,22 @@
         }
       }
     },
+    "Type de période" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Period type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type de période"
+          }
+        }
+      }
+    },
     "Un aliment de ce repas a été archivé : il ne s'ajoute plus. Retire-le pour enregistrer." : {
       "comment" : "Erreur 409 : un aliment du repas est archivé (RG22) et ne peut plus être ajouté.",
       "localizations" : {
@@ -8594,6 +10014,22 @@
         }
       }
     },
+    "Une date" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One date"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une date"
+          }
+        }
+      }
+    },
     "Une petite séance aujourd'hui ? Même 15 minutes comptent." : {
       "comment" : "Notification : rappel de séance.",
       "localizations" : {
@@ -8607,6 +10043,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une petite séance aujourd'hui ? Même 15 minutes comptent."
+          }
+        }
+      }
+    },
+    "Une plage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A range"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une plage"
           }
         }
       }
@@ -8904,6 +10356,57 @@
         }
       }
     },
+    "aucune activité" : {
+      "comment" : "Liste des jours : aucune séance ce jour-là.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no activity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucune activité"
+          }
+        }
+      }
+    },
+    "aucune séance" : {
+      "comment" : "Nombre de séances : zéro.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no sessions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucune séance"
+          }
+        }
+      }
+    },
+    "en cours" : {
+      "comment" : "Jour d'aujourd'hui, pas encore terminé.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in progress"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en cours"
+          }
+        }
+      }
+    },
     "estimé" : {
       "comment" : "Calories estimées par MET (RG31).",
       "localizations" : {
@@ -8972,6 +10475,39 @@
         }
       }
     },
+    "incomplet" : {
+      "comment" : "Total des kcal brûlées : une séance n'a pas de calories (RG31).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "incomplete"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "incomplet"
+          }
+        }
+      }
+    },
+    "jours dans l'objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days on target"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jours dans l'objectif"
+          }
+        }
+      }
+    },
     "kcal" : {
       "comment" : "Unité d'énergie.",
       "localizations" : {
@@ -9002,6 +10538,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "kcal brûlées"
+          }
+        }
+      }
+    },
+    "kcal en moyenne, jours terminés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal on average, finished days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal en moyenne, jours terminés"
           }
         }
       }
@@ -9073,6 +10625,23 @@
         }
       }
     },
+    "objectif %@ kcal" : {
+      "comment" : "VoiceOver, barre de l'historique : cible du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "goal %@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objectif %@ kcal"
+          }
+        }
+      }
+    },
     "sans calories" : {
       "comment" : "Calories non renseignées (RG31).",
       "localizations" : {
@@ -9103,6 +10672,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "soit %@ g"
+          }
+        }
+      }
+    },
+    "sur %@" : {
+      "comment" : "Sous le consommé : « sur 2 440 » (cible du jour).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sur %@"
+          }
+        }
+      }
+    },
+    "sur %@ kcal" : {
+      "comment" : "Centre de l'anneau : cible du jour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sur %@ kcal"
           }
         }
       }
@@ -9288,6 +10891,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Énergie active"
+          }
+        }
+      }
+    },
+    "Énergie active (Santé) : %@ kcal" : {
+      "comment" : "Énergie active lue dans Santé, affichée à part (RG40).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active energy (Health): %@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie active (Santé) : %@ kcal"
           }
         }
       }

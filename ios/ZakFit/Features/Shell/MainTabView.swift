@@ -8,7 +8,7 @@ enum AppTab: Hashable {
     case history
 }
 
-// Arrivée : la barre à 5 onglets en verre de Figma (6:115). L'onglet Repas est branché, les autres sont provisoires.
+// Arrivée : la barre à 5 onglets en verre de Figma (6:115). Les 5 onglets sont branchés depuis le 09/12.
 struct MainTabView: View {
     let environment: AppEnvironment
     @State private var selection: AppTab = .today
@@ -18,6 +18,10 @@ struct MainTabView: View {
     @State private var activitiesViewModel: ActivitiesViewModel
     // Lot Profil : l'onglet Objectifs garde son contenu en changeant d'onglet.
     @State private var goalsViewModel: GoalsViewModel
+    // Lot D : le tableau de bord garde son dernier contenu en changeant d'onglet (rechargé au retour).
+    @State private var dashboardViewModel: DashboardViewModel
+    // Lot H : l'onglet Historique garde sa période en changeant d'onglet.
+    @State private var historyViewModel: HistoryViewModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     init(environment: AppEnvironment) {
@@ -37,6 +41,12 @@ struct MainTabView: View {
             session: environment.session
         )
         self.goalsViewModel = GoalsViewModel(environment: environment)
+        self.dashboardViewModel = DashboardViewModel(environment: environment)
+        self.historyViewModel = HistoryViewModel(
+            repository: environment.historyRepository,
+            clock: environment.clock,
+            session: environment.session
+        )
     }
 
     private var session: SessionStore { environment.session }
@@ -44,7 +54,7 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $selection) {
             Tab("Aujourd'hui", systemImage: "house", value: AppTab.today) {
-                PlaceholderTabView(title: "Aujourd'hui", systemImage: "house")
+                DashboardView(environment: environment, viewModel: dashboardViewModel)
                     .environment(\.horizontalSizeClass, horizontalSizeClass)
             }
             .accessibilityIdentifier("tab.today")
@@ -64,7 +74,7 @@ struct MainTabView: View {
             }
             .accessibilityIdentifier("tab.goals")
             Tab("Historique", systemImage: "chart.bar", value: AppTab.history) {
-                PlaceholderTabView(title: "Historique", systemImage: "chart.bar")
+                HistoryView(viewModel: historyViewModel, environment: environment)
                     .environment(\.horizontalSizeClass, horizontalSizeClass)
             }
             .accessibilityIdentifier("tab.history")
