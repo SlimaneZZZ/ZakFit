@@ -31,6 +31,8 @@ struct AppEnvironment: Sendable {
     let dashboardRepository: any DashboardRepository
     let clock: any Clock
     let session: SessionStore
+    // Vrai pour l'environnement de la visite sans compte (AppEnvironment.guestTour) : données d'exemple, aucun réseau.
+    let isGuestTour: Bool
 
     @MainActor
     init(
@@ -57,6 +59,7 @@ struct AppEnvironment: Sendable {
         historyRepository: any HistoryRepository = UnavailableHistoryRepository(),
         clock: any Clock,
         sessionState: SessionState = .launching,
+        isGuestTour: Bool = false,
         onTokenSaved: @escaping @MainActor () -> Void = {}
     ) {
         self.tokenStore = tokenStore
@@ -86,6 +89,7 @@ struct AppEnvironment: Sendable {
         self.dataRefresh = DataRefreshSignal()
         self.dashboardRepository = dashboardRepository
         self.clock = clock
+        self.isGuestTour = isGuestTour
         self.session = SessionStore(
             tokenStore: tokenStore,
             authRepository: authRepository,

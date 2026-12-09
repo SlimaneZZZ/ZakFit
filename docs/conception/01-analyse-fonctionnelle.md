@@ -11,7 +11,7 @@ Version 1 du 23/11/2026. Source : cahier des charges de ZakFit (les numéros de 
 
 | Acteur | Type | Rôle |
 |---|---|---|
-| Visiteur | Principal, humain | Personne sans compte, ou non connectée. Elle peut s'inscrire et se connecter |
+| Visiteur | Principal, humain | Personne sans compte, ou non connectée. Elle peut s'inscrire, se connecter, ou découvrir l'app sur des données d'exemple |
 | Utilisateur | Principal, humain | Personne connectée à l'app iOS. Elle suit ses repas, ses activités, ses pesées et ses objectifs |
 | Administrateur | Principal, humain | Gère les utilisateurs, les aliments et les types d'activité depuis le back-office web, et consulte les statistiques globales |
 | Santé (Apple HealthKit) | Secondaire, système | Fournit les séances d'entraînement, l'énergie active et le poids. Reçoit les séances et les pesées saisies dans ZakFit |
@@ -26,6 +26,7 @@ Le diagramme `diagrammes/cas-utilisation.drawio` suit la méthode vue en cours :
 | Cas du diagramme | Cas détaillés |
 |---|---|
 | S'inscrire | UC01 |
+| Découvrir l'app | UC37 |
 | S'authentifier | UC02 (connexion), UC06 (déconnexion), UC30 (connexion au back-office) |
 | Compléter le questionnaire de démarrage | UC03 |
 | Donner son consentement santé | UC04 |
@@ -57,6 +58,7 @@ Le diagramme `diagrammes/cas-utilisation.drawio` suit la méthode vue en cours :
 |---|---|---|---|---|---|
 | UC01 | S'inscrire | Visiteur | — | I | p. 5 |
 | UC02 | Se connecter | Visiteur | — | I | p. 6 |
+| UC37 | Découvrir l'app sans compte | Visiteur | — | M | décision du 09/12 |
 | UC03 | Compléter le questionnaire de démarrage | Utilisateur | inclut UC04 | I | p. 6, 15 |
 | UC04 | Donner son consentement santé | Utilisateur | inclus par UC03 | I | RGPD art. 9 (décision 03-reponses, Santé 4) |
 | UC28 | Retirer son consentement santé | Utilisateur | — | I | RGPD art. 7 et 9 (décision 03-reponses, Santé 4) |
@@ -118,6 +120,23 @@ Format : « En tant que…, je veux…, afin de… », suivi des critères d'acc
 - Avec des identifiants invalides, le message est le même que l'email existe ou non (RG04).
 - Un compte bloqué ou suspendu reçoit un refus explicite (RG06).
 - Au lancement suivant, un jeton encore valide ouvre directement l'app ; un jeton expiré ramène à la connexion.
+
+**US34 — Découvrir l'app sans compte (UC37, M).** En tant que visiteur, je veux parcourir l'app sur des données d'exemple, afin de savoir ce qu'elle fait avant de créer un compte.
+- **Acteur :** le Visiteur, sans compte ni session. Aucun acteur secondaire : ni l'API, ni Santé, ni les notifications.
+- **Déclencheur :** le lien « Découvrir l'app sans compte », sous « J'ai déjà un compte » sur l'accueil. L'inscription reste l'action principale.
+- **Scénario :**
+  1. Le visiteur touche « Découvrir l'app sans compte ».
+  2. L'app ouvre ses vrais onglets (Aujourd'hui, Repas, Activités, Objectifs, Historique, détail d'un jour), remplis de données d'exemple : un repas par moment de la journée, une semaine d'historique, deux séances, deux objectifs d'activité, une pesée et un objectif calorique.
+  3. Un bandeau « Exemple · Crée ton compte pour commencer » reste en haut de chaque onglet.
+  4. Le visiteur touche un bouton qui enregistrerait quelque chose (« + », modifier, supprimer, ajouter une pesée…). La feuille « Crée ton compte pour enregistrer » s'ouvre à la place.
+  5. « Créer un compte » quitte la visite et ouvre l'inscription (UC01). « Plus tard » ferme la feuille et la visite continue.
+  6. Dans Objectifs, « Quitter la visite » ramène à l'accueil.
+- **Règles :**
+  - Les données d'exemple sont visiblement fictives et cohérentes entre elles : le total d'Aujourd'hui est la somme des repas du jour, et la cible calorique est la même dans Aujourd'hui, Repas, Objectifs et Historique. Leurs dates suivent la date du jour.
+  - Pendant la visite, aucune requête n'est envoyée à l'API, rien n'est lu ni écrit dans Santé, aucune notification n'est demandée ni programmée, et aucun jeton n'est rangé dans le Trousseau.
+  - Toute écriture ouvre l'invitation et n'enregistre rien.
+  - Les réglages liés à un compte sont masqués : profil, régimes et allergènes, rappels, Santé, données de santé, compte, suppression du compte et déconnexion.
+  - Rien de la visite ne reste après la sortie.
 
 **US03 — Questionnaire de démarrage (UC03, UC04, I).** En tant que nouvel utilisateur, je veux indiquer mon profil en quelques écrans, afin d'obtenir un objectif calorique adapté sans réglage manuel.
 - Le premier écran explique pourquoi les données de santé sont demandées, rappelle que ZakFit ne remplace pas un avis médical (RG50), puis recueille le consentement (RG10).

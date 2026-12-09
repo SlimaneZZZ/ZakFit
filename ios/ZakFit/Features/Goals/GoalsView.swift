@@ -2,6 +2,7 @@ import SwiftUI
 
 // Onglet Objectifs (Figma 28:696, sombre 32:532) : objectif calorique, objectifs d'activité, poids, réglages,
 // déconnexion (identifiant goals.logOut), suppression du compte et mention médicale (RG50).
+// Pendant la visite sans compte, les réglages liés au compte sont masqués : « Quitter la visite » les remplace.
 struct GoalsView: View {
     @State private var viewModel: GoalsViewModel
     @State private var path: [GoalsDestination] = []
@@ -9,6 +10,8 @@ struct GoalsView: View {
     @State private var activityGoalEditor: ActivityGoalEditorViewModel?
     @State private var pendingGoalDeletion: ActivityGoal?
     @Environment(\.locale) private var locale
+    // Visite sans compte : chaque écriture ouvre l'invitation à créer un compte.
+    @Environment(\.writeAccess) private var writeAccess
 
     init(viewModel: GoalsViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -76,11 +79,13 @@ struct GoalsView: View {
                 ErrorBanner(error: error)
             }
             CalorieGoalCard(goal: overview.calorieGoal) {
-                openGoalEditor(hasGoal: overview.calorieGoal != nil)
+                writeAccess.perform { openGoalEditor(hasGoal: overview.calorieGoal != nil) }
             }
             activitySection(overview)
             weightSection(overview)
-            settingsSection
+            if !writeAccess.isGuestTour {
+                settingsSection
+            }
         }
     }
 
@@ -98,23 +103,25 @@ struct GoalsView: View {
                     )
                     .contextMenu {
                         Button("Modifier la valeur", systemImage: "pencil") {
-                            activityGoalEditor = viewModel.makeActivityGoalEditor(editing: goal)
+                            writeAccess.perform { activityGoalEditor = viewModel.makeActivityGoalEditor(editing: goal) }
                         }
                         Button("Supprimer", systemImage: "trash", role: .destructive) {
-                            viewModel.clearActionError()
-                            pendingGoalDeletion = goal
+                            writeAccess.perform {
+                                viewModel.clearActionError()
+                                pendingGoalDeletion = goal
+                            }
                         }
                     }
                     .accessibilityAction(named: Text("Modifier la valeur")) {
-                        activityGoalEditor = viewModel.makeActivityGoalEditor(editing: goal)
+                        writeAccess.perform { activityGoalEditor = viewModel.makeActivityGoalEditor(editing: goal) }
                     }
                     .accessibilityAction(named: Text("Supprimer")) {
-                        pendingGoalDeletion = goal
+                        writeAccess.perform { pendingGoalDeletion = goal }
                     }
                     Divider().padding(.leading, Spacing.md)
                 }
                 Button {
-                    activityGoalEditor = viewModel.makeActivityGoalEditor()
+                    writeAccess.perform { activityGoalEditor = viewModel.makeActivityGoalEditor() }
                 } label: {
                     SettingsRowLabel(systemImage: "plus", title: Text("Ajouter un objectif d'activité"), tinted: true)
                 }
@@ -142,7 +149,10 @@ struct GoalsView: View {
                 .accessibilityIdentifier("goals.weight")
                 if viewModel.consentActive {
                     Divider().padding(.leading, Spacing.md)
-                    NavigationLink(value: GoalsDestination.weight) {
+                    // Un bouton plutôt qu'un lien : la règle des écritures passe avant d'ouvrir l'écran Poids.
+                    Button {
+                        writeAccess.perform { path.append(.weight) }
+                    } label: {
                         SettingsRowLabel(systemImage: "plus", title: Text("Ajouter la pesée du jour"), tinted: true, showsChevron: true)
                     }
                     .buttonStyle(.plain)
@@ -229,7 +239,31 @@ struct GoalsView: View {
     }
 
     // Déconnexion, suppression et mention médicale : visibles même si le chargement a échoué.
+    // Pendant la visite : « Quitter la visite » à la place de la déconnexion et de la suppression.
     private var footer: some View {
+        VStack(alignment: .leading, spacing: Spacing.lg) {
+            if writeAccess.isGuestTour {
+                VStack(spacing: 0) {
+                    Button {
+                        writeAccess.leaveTour()
+                    } label: {
+                        Text("Quitter la visite", comment: "Objectifs, pendant la visite sans compte : retour à l'accueil, à la place de la déconnexion.")
+                    }
+                    .buttonStyle(.textAction)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Spacing.xxs)
+                    .accessibilityIdentifier("goals.leaveTour")
+                }
+                .card(padding: Spacing.xxs)
+            } else {
+                accountActions
+            }
+
+            MedicalNotice()
+        }
+    }
+
+    private var accountActions: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             VStack(spacing: 0) {
                 Button("Se déconnecter") { viewModel.logOut() }
@@ -254,8 +288,6 @@ struct GoalsView: View {
             if let error = session.logOutError {
                 ErrorBanner(error: error)
             }
-
-            MedicalNotice()
         }
     }
 

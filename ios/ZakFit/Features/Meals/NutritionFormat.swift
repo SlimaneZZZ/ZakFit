@@ -69,7 +69,7 @@ extension SessionStore {
         switch state {
         case .signedIn(let profile), .needsConsent(let profile):
             profile.zone
-        case .launching, .launchFailed, .signedOut:
+        case .launching, .launchFailed, .signedOut, .guestTour:
             .current
         }
     }

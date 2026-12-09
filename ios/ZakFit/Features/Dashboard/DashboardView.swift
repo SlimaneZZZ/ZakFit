@@ -7,6 +7,8 @@ struct DashboardView: View {
     let environment: AppEnvironment
     @State private var viewModel: DashboardViewModel
     @State private var editor: MealEditorViewModel?
+    // Visite sans compte : le « + » ouvre l'invitation à créer un compte.
+    @Environment(\.writeAccess) private var writeAccess
 
     init(environment: AppEnvironment, viewModel: DashboardViewModel) {
         self.environment = environment
@@ -18,7 +20,7 @@ struct DashboardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     DashboardHeader(date: viewModel.displayedDate) {
-                        editor = viewModel.makeMealEditor()
+                        writeAccess.perform { editor = viewModel.makeMealEditor() }
                     }
                     content
                 }

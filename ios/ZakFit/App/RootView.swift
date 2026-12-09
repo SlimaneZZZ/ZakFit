@@ -11,6 +11,8 @@ struct RootView: View {
     // Vrai entre le passage en arrière-plan et le retour : une alerte ou le Centre de contrôle (inactive → active)
     // ne relance ni la relecture du profil ni l'import Santé.
     @State private var cameFromBackground = false
+    // Visite sans compte : créée à l'entrée dans `.guestTour`, jetée à la sortie avec ses données d'exemple.
+    @State private var guestTour: GuestTour?
 
     private var session: SessionStore { environment.session }
 
@@ -36,6 +38,7 @@ struct RootView: View {
             }
             .onChange(of: session.state, initial: true) { _, state in
                 updateConsentViewModel(for: state)
+                updateGuestTour(for: state)
                 // Hors session : plus aucun rappel programmé (déconnexion, compte supprimé, session expirée).
                 if case .signedOut = state {
                     Task { await environment.notificationScheduler.cancelAll() }
@@ -57,6 +60,17 @@ struct RootView: View {
                 repository: environment.healthConsentRepository,
                 session: session
             )
+        }
+    }
+
+    // Un environnement d'exemple neuf par visite, sur l'horloge de l'app ; rien ne reste après la sortie.
+    private func updateGuestTour(for state: SessionState) {
+        guard case .guestTour = state else {
+            guestTour = nil
+            return
+        }
+        if guestTour == nil {
+            guestTour = GuestTour(session: session, environment: .guestTour(clock: environment.clock))
         }
     }
 
@@ -104,6 +118,13 @@ struct RootView: View {
                 QuestionnaireView(viewModel: questionnaireViewModel)
             } else {
                 MainTabView(environment: environment)
+            }
+        case .guestTour:
+            if let guestTour {
+                GuestTourView(tour: guestTour)
+            } else {
+                // Le temps d'une image, avant que onChange crée la visite.
+                Color.bgGrouped.ignoresSafeArea()
             }
         }
     }
@@ -164,6 +185,10 @@ private struct LaunchFailedView: View {
 #Preview("Signed in, dark") {
     RootView(environment: .preview(signedIn: true, sessionState: .signedIn(.sample)))
         .preferredColorScheme(.dark)
+}
+
+#Preview("Guest tour") {
+    RootView(environment: .preview(sessionState: .guestTour))
 }
 
 #Preview("Launch failed") {

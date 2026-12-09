@@ -7,6 +7,7 @@ enum AuthRoute: Hashable {
 
 // Parcours sans session : accueil, inscription, connexion. Après un 401, un 403 ou une
 // déconnexion, il s'ouvre directement sur la connexion ; le retour mène à l'accueil.
+// Depuis l'invitation de la visite sans compte, il s'ouvre sur l'inscription.
 struct AuthFlowView: View {
     let environment: AppEnvironment
     @State private var path: [AuthRoute]
@@ -18,6 +19,8 @@ struct AuthFlowView: View {
             self.path = []
         case .logIn(let notice):
             self.path = [.logIn(prefilledEmail: nil, notice: notice)]
+        case .signUp:
+            self.path = [.signUp]
         }
     }
 
@@ -25,7 +28,8 @@ struct AuthFlowView: View {
         NavigationStack(path: $path) {
             WelcomeView(
                 onCreateAccount: { path.append(.signUp) },
-                onLogIn: { path.append(.logIn(prefilledEmail: nil, notice: nil)) }
+                onLogIn: { path.append(.logIn(prefilledEmail: nil, notice: nil)) },
+                onDiscover: { environment.session.startGuestTour() }
             )
             .navigationDestination(for: AuthRoute.self) { route in
                 destination(for: route)

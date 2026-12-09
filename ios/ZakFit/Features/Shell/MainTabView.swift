@@ -56,26 +56,31 @@ struct MainTabView: View {
             Tab("Aujourd'hui", systemImage: "house", value: AppTab.today) {
                 DashboardView(environment: environment, viewModel: dashboardViewModel)
                     .environment(\.horizontalSizeClass, horizontalSizeClass)
+                    .guestTourBanner()
             }
             .accessibilityIdentifier("tab.today")
             Tab("Repas", systemImage: "fork.knife", value: AppTab.meals) {
                 MealsView(viewModel: mealsViewModel)
                     .environment(\.horizontalSizeClass, horizontalSizeClass)
+                    .guestTourBanner()
             }
             .accessibilityIdentifier("tab.meals")
             Tab("Activités", systemImage: "dumbbell", value: AppTab.activities) {
                 ActivitiesView(viewModel: activitiesViewModel)
                     .environment(\.horizontalSizeClass, horizontalSizeClass)
+                    .guestTourBanner()
             }
             .accessibilityIdentifier("tab.activities")
             Tab("Objectifs", systemImage: "target", value: AppTab.goals) {
                 GoalsView(viewModel: goalsViewModel)
                     .environment(\.horizontalSizeClass, horizontalSizeClass)
+                    .guestTourBanner()
             }
             .accessibilityIdentifier("tab.goals")
             Tab("Historique", systemImage: "chart.bar", value: AppTab.history) {
                 HistoryView(viewModel: historyViewModel, environment: environment)
                     .environment(\.horizontalSizeClass, horizontalSizeClass)
+                    .guestTourBanner()
             }
             .accessibilityIdentifier("tab.history")
         }
@@ -85,30 +90,23 @@ struct MainTabView: View {
         .environment(\.horizontalSizeClass, .compact)
         // Signal de rechargement des onglets (retour au premier plan, import Santé réussi).
         .environment(environment.dataRefresh)
+        // Les trois tâches d'ouverture de session sont sautées pendant la visite sans compte (environment.isGuestTour) :
+        // rien n'est importé de Santé, aucun fuseau n'est envoyé, aucun rappel n'est programmé.
         // Import Santé à l'ouverture de la session : seulement avec le consentement actif et l'autorisation déjà demandée.
         // S'il réussit, l'onglet affiché relit l'API : son premier chargement est parti avant l'import (I3).
-        .task { await environment.healthImport.importAutomatically(session: session, signal: environment.dataRefresh) }
+        .task {
+            guard !environment.isGuestTour else { return }
+            await environment.healthImport.importAutomatically(session: session, signal: environment.dataRefresh)
+        }
         // Fuseau de l'iPhone envoyé s'il diffère du profil (décision Q6).
-        .task { await TimeZoneSync.run(environment: environment) }
+        .task {
+            guard !environment.isGuestTour else { return }
+            await TimeZoneSync.run(environment: environment)
+        }
         // Rappels reprogrammés à l'ouverture de la session, sans demander l'autorisation (réserve R3 du lot Profil).
-        .task { await RemindersScheduling.rescheduleAtSessionStart(environment: environment) }
-    }
-}
-
-private struct PlaceholderTabView: View {
-    let title: LocalizedStringKey
-    let systemImage: String
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView {
-                Label(title, systemImage: systemImage)
-            } description: {
-                Text("Cet écran arrive bientôt.")
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.bgGrouped)
-            .navigationTitle(title)
+        .task {
+            guard !environment.isGuestTour else { return }
+            await RemindersScheduling.rescheduleAtSessionStart(environment: environment)
         }
     }
 }

@@ -16,6 +16,8 @@ struct MealsView: View {
     @State private var favoriteNameEditor: FavoriteNameEditor?
     @State private var showsFavoriteNameAlert = false
     @State private var savedFavoriteName: String?
+    // Visite sans compte : chaque écriture ouvre l'invitation à créer un compte.
+    @Environment(\.writeAccess) private var writeAccess
 
     init(viewModel: MealsViewModel) {
         self.viewModel = viewModel
@@ -41,15 +43,19 @@ struct MealsView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Nouveau repas", systemImage: "square.and.pencil") {
-                            savedFavoriteName = nil
-                            editor = viewModel.makeEditor()
+                            writeAccess.perform {
+                                savedFavoriteName = nil
+                                editor = viewModel.makeEditor()
+                            }
                         }
                         .accessibilityIdentifier("meals.add.new")
                         Button("Partir d'un favori", systemImage: "star") {
-                            savedFavoriteName = nil
-                            // Un éditeur resté d'une feuille précédente ne doit pas s'ouvrir à la fermeture de celle-ci.
-                            chosenFavoriteEditor = nil
-                            favorites = viewModel.makeFavorites()
+                            writeAccess.perform {
+                                savedFavoriteName = nil
+                                // Un éditeur resté d'une feuille précédente ne doit pas s'ouvrir à la fermeture de celle-ci.
+                                chosenFavoriteEditor = nil
+                                favorites = viewModel.makeFavorites()
+                            }
                         }
                         .accessibilityIdentifier("meals.add.favorite")
                     } label: {
@@ -147,22 +153,26 @@ struct MealsView: View {
             ForEach(viewModel.displayedSections) { section in
                 if section.meals.isEmpty {
                     EmptyMealCard(mealType: section.mealType) {
-                        editor = viewModel.makeEditor(mealType: section.mealType)
+                        writeAccess.perform { editor = viewModel.makeEditor(mealType: section.mealType) }
                     }
                 } else {
                     ForEach(section.meals) { meal in
                         MealCard(
                             meal: meal,
                             isDeleting: viewModel.deletingMealID == meal.id,
-                            onEdit: { editor = viewModel.makeEditor(for: meal) },
+                            onEdit: { writeAccess.perform { editor = viewModel.makeEditor(for: meal) } },
                             onSaveAsFavorite: {
-                                savedFavoriteName = nil
-                                favoriteNameEditor = viewModel.makeFavoriteNameEditor(for: meal)
-                                showsFavoriteNameAlert = true
+                                writeAccess.perform {
+                                    savedFavoriteName = nil
+                                    favoriteNameEditor = viewModel.makeFavoriteNameEditor(for: meal)
+                                    showsFavoriteNameAlert = true
+                                }
                             },
                             onDelete: {
-                                viewModel.clearActionError()
-                                pendingDeletion = meal
+                                writeAccess.perform {
+                                    viewModel.clearActionError()
+                                    pendingDeletion = meal
+                                }
                             }
                         )
                     }

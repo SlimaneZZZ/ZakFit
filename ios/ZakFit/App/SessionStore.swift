@@ -20,6 +20,8 @@ enum SessionNotice: Hashable, Sendable {
 enum AuthEntry: Hashable, Sendable {
     case welcome
     case logIn(notice: SessionNotice?)
+    // Inscription, depuis l'invitation de la visite sans compte ; le retour mène à l'accueil.
+    case signUp
 }
 
 // Numéro de la session courante, changé à chaque connexion et à chaque déconnexion.
@@ -35,6 +37,9 @@ enum SessionState: Equatable, Sendable {
     case signedOut(AuthEntry)
     case needsConsent(UserProfile)
     case signedIn(UserProfile)
+    // Visite sans compte (cas « Découvrir l'app ») : les onglets sur des données d'exemple, sans jeton ni API.
+    // Les écrans de la visite ont leur propre environnement (AppEnvironment.guestTour), créé par RootView.
+    case guestTour
 }
 
 // Session de l'app. Le profil reste en mémoire ; seul le jeton est gardé, par le TokenStore.
@@ -151,7 +156,7 @@ final class SessionStore {
         switch state {
         case .signedIn, .needsConsent:
             return endSessionIfNeeded(error)
-        case .launching, .launchFailed, .signedOut:
+        case .launching, .launchFailed, .signedOut, .guestTour:
             return false
         }
     }
@@ -167,6 +172,23 @@ final class SessionStore {
         } catch {
             logOutError = (error as? AppError) ?? .secureStorage
         }
+    }
+
+    // « Découvrir l'app sans compte » sur l'accueil. Le jeton n'est ni lu ni écrit.
+    func startGuestTour() {
+        guard case .signedOut = state else { return }
+        startNewGeneration()
+        logOutError = nil
+        isQuestionnairePending = false
+        state = .guestTour
+    }
+
+    // Fin de la visite : « Quitter la visite » (accueil) ou « Créer un compte » (inscription).
+    // Rien n'en reste : l'environnement d'exemple est jeté par RootView, et aucun jeton n'a été écrit.
+    func endGuestTour(to entry: AuthEntry) {
+        guard state == .guestTour else { return }
+        startNewGeneration()
+        state = .signedOut(entry)
     }
 
     // Au retour au premier plan : vérifie que la session vaut toujours (compte supprimé, bloqué).

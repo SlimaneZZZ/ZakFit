@@ -4,6 +4,8 @@ import SwiftUI
 struct WelcomeView: View {
     let onCreateAccount: () -> Void
     let onLogIn: () -> Void
+    // Visite sans compte (cas « Découvrir l'app ») : lien discret, sous les deux boutons.
+    let onDiscover: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     // Hauteur de l'écran (ou de la fenêtre) et des boutons, relues à chaque changement de taille.
@@ -96,6 +98,19 @@ struct WelcomeView: View {
             Button("J'ai déjà un compte", action: onLogIn)
                 .buttonStyle(.textAction)
                 .accessibilityIdentifier("welcome.logIn")
+            // Plus petit et en gris : l'inscription reste l'action principale.
+            Button(action: onDiscover) {
+                Text("Découvrir l'app sans compte", comment: "Accueil : lien discret vers la visite avec des données d'exemple, sous « J'ai déjà un compte ».")
+                    .font(AppFont.subheadline)
+                    .foregroundStyle(.textSecondary)
+                    .underline()
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, Spacing.xs)
+                    .frame(minHeight: Metrics.minTapTarget)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("welcome.discover")
         }
         // Même largeur dans la barre et dans le défilement : la hauteur ne change pas en passant de l'un à l'autre.
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionsHeight = $0 }
@@ -129,13 +144,13 @@ private struct WelcomeFeatureRow: View {
 
 #Preview("Welcome, light") {
     NavigationStack {
-        WelcomeView(onCreateAccount: {}, onLogIn: {})
+        WelcomeView(onCreateAccount: {}, onLogIn: {}, onDiscover: {})
     }
 }
 
 #Preview("Welcome, dark") {
     NavigationStack {
-        WelcomeView(onCreateAccount: {}, onLogIn: {})
+        WelcomeView(onCreateAccount: {}, onLogIn: {}, onDiscover: {})
     }
     .preferredColorScheme(.dark)
 }

@@ -8,6 +8,8 @@ struct ActivitiesView: View {
     @State private var editor: ActivityEditorViewModel?
     // Séance dont la suppression attend la confirmation.
     @State private var pendingDeletion: Activity?
+    // Visite sans compte : chaque écriture ouvre l'invitation à créer un compte.
+    @Environment(\.writeAccess) private var writeAccess
 
     init(viewModel: ActivitiesViewModel) {
         self.viewModel = viewModel
@@ -36,7 +38,7 @@ struct ActivitiesView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        editor = viewModel.makeEditor()
+                        writeAccess.perform { editor = viewModel.makeEditor() }
                     } label: {
                         Label("Nouvelle séance", systemImage: "plus")
                     }
@@ -120,7 +122,7 @@ struct ActivitiesView: View {
         case .loaded:
             if viewModel.sections.isEmpty {
                 EmptyActivities(hasFilters: viewModel.filters != ActivityFilters()) {
-                    editor = viewModel.makeEditor()
+                    writeAccess.perform { editor = viewModel.makeEditor() }
                 }
                 .plainCardRow()
             }
@@ -142,23 +144,27 @@ struct ActivitiesView: View {
                     .plainCardRow()
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button("Supprimer", systemImage: "trash", role: .destructive) {
-                            viewModel.clearMessages()
-                            pendingDeletion = activity
+                            writeAccess.perform {
+                                viewModel.clearMessages()
+                                pendingDeletion = activity
+                            }
                         }
                         .accessibilityIdentifier("activities.delete")
                         Button("Modifier", systemImage: "pencil") {
-                            editor = viewModel.makeEditor(for: activity)
+                            writeAccess.perform { editor = viewModel.makeEditor(for: activity) }
                         }
                         .tint(.gray)
                         .accessibilityIdentifier("activities.edit")
                     }
                     .contextMenu {
                         Button("Modifier", systemImage: "pencil") {
-                            editor = viewModel.makeEditor(for: activity)
+                            writeAccess.perform { editor = viewModel.makeEditor(for: activity) }
                         }
                         Button("Supprimer", systemImage: "trash", role: .destructive) {
-                            viewModel.clearMessages()
-                            pendingDeletion = activity
+                            writeAccess.perform {
+                                viewModel.clearMessages()
+                                pendingDeletion = activity
+                            }
                         }
                     }
                 }

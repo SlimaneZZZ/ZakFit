@@ -2849,22 +2849,6 @@
         }
       }
     },
-    "Cet écran arrive bientôt." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This screen is coming soon."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet écran arrive bientôt."
-          }
-        }
-      }
-    },
     "Cette action demande ton accord pour les données de santé." : {
       "comment" : "Erreur 409 : consentement santé nécessaire (RG10).",
       "localizations" : {
@@ -3441,6 +3425,23 @@
         }
       }
     },
+    "Crée ton compte pour enregistrer" : {
+      "comment" : "Titre de la feuille ouverte par une écriture pendant la visite sans compte.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create your account to save"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crée ton compte pour enregistrer"
+          }
+        }
+      }
+    },
     "Crée un repas à partir de ce favori." : {
       "localizations" : {
         "en" : {
@@ -3970,6 +3971,23 @@
         }
       }
     },
+    "Découvrir l'app sans compte" : {
+      "comment" : "Accueil : lien discret vers la visite avec des données d'exemple, sous « J'ai déjà un compte ».",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore the app without an account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Découvrir l'app sans compte"
+          }
+        }
+      }
+    },
     "Définir mon objectif" : {
       "localizations" : {
         "en" : {
@@ -4445,6 +4463,23 @@
         }
       }
     },
+    "Exemple · Crée ton compte pour commencer" : {
+      "comment" : "Bandeau permanent en haut des onglets de la visite sans compte : les données affichées sont fictives.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample · Create your account to get started"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemple · Crée ton compte pour commencer"
+          }
+        }
+      }
+    },
     "Facile" : {
       "comment" : "Difficulté d'un type d'activité (RG29).",
       "localizations" : {
@@ -4807,6 +4842,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Homme"
+          }
+        }
+      }
+    },
+    "Ici, tout est un exemple : rien n'est enregistré. Avec un compte, tu notes tes vrais repas, tes séances et ton poids." : {
+      "comment" : "Texte de la feuille d'invitation de la visite sans compte.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything here is a sample: nothing is saved. With an account, you log your real meals, workouts and weight."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ici, tout est un exemple : rien n'est enregistré. Avec un compte, tu notes tes vrais repas, tes séances et ton poids."
           }
         }
       }
@@ -7908,6 +7960,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelques infos pour commencer."
+          }
+        }
+      }
+    },
+    "Quitter la visite" : {
+      "comment" : "Objectifs, pendant la visite sans compte : retour à l'accueil, à la place de la déconnexion.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave the tour"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter la visite"
           }
         }
       }

@@ -6,6 +6,8 @@ import SwiftUI
 struct WeightView: View {
     @State private var viewModel: WeightViewModel
     @State private var showsEntry = false
+    // Visite sans compte : la pesée ouvre l'invitation à créer un compte.
+    @Environment(\.writeAccess) private var writeAccess
 
     init(viewModel: WeightViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -26,8 +28,10 @@ struct WeightView: View {
         .safeAreaBar(edge: .bottom) {
             if viewModel.consentActive {
                 Button("Ajouter la pesée du jour") {
-                    viewModel.prepareEntry()
-                    showsEntry = true
+                    writeAccess.perform {
+                        viewModel.prepareEntry()
+                        showsEntry = true
+                    }
                 }
                 .buttonStyle(.primaryAction)
                 .padding(.horizontal, Spacing.screenMargin)
