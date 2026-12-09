@@ -30,10 +30,11 @@ enum MealFixtures {
     "totals":{"kcal":361.4,"proteinG":19.64,"carbsG":34.68,"fatG":14.52}}
     """
 
+    // Forme réelle de GET /appios/history/days/{date} (C8, 09/12) : `burned` = {kcal, sessions, minutes, incomplete}.
     static func historyDayJSON(target: String?) -> String {
         """
         {"date":"2026-12-07","meals":[\(mealJSON)],"consumed":{"kcal":361.4,"proteinG":19.64,"carbsG":34.68,"fatG":14.52},\
-        "activities":[],"burned":{"totalKcal":0,"incomplete":false},"activeEnergyKcal":null,\
+        "activities":[],"burned":{"kcal":0,"sessions":0,"minutes":0,"incomplete":false},"activeEnergyKcal":null,\
         "calorieTarget":\(target ?? "null"),"weighIn":null}
         """
     }
