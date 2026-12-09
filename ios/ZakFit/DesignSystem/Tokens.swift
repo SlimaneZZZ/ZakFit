@@ -21,7 +21,6 @@ enum Spacing {
 }
 
 enum Radius {
-    static let stepSegment: CGFloat = 2
     static let checkbox: CGFloat = 7
     static let iconTile: CGFloat = 12
     static let banner: CGFloat = 14

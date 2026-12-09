@@ -113,8 +113,6 @@ final class FoodSearchViewModel {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    var isTextLongEnough: Bool { searchedText.count >= Self.minimumLength }
-
     // Rien à signaler pour un champ vide ; sinon le texte doit compter de 2 à 100 caractères.
     var textProblem: FoodSearchTextProblem? {
         let count = searchedText.count

@@ -138,7 +138,6 @@ struct DashboardViewModelTests {
         await viewModel.load()
         #expect(viewModel.dashboard == first)
         #expect(viewModel.error == .network)
-        #expect(!viewModel.isLoading)
     }
 
     @Test func expiredSessionSignsOut() async throws {
@@ -192,7 +191,6 @@ struct DashboardViewModelTests {
         await viewModel.load()
         #expect(viewModel.dashboard == first)
         #expect(viewModel.error == nil)
-        #expect(!viewModel.isLoading)
 
         // Premier chargement annulé : rien à afficher, mais aucune erreur.
         let empty = DashboardViewModel(
@@ -204,7 +202,6 @@ struct DashboardViewModelTests {
         await empty.load()
         #expect(empty.dashboard == nil)
         #expect(empty.error == nil)
-        #expect(!empty.isLoading)
     }
 
     @Test func savingAMealFromThePlusButtonReloads() async throws {

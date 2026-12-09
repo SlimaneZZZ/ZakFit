@@ -61,7 +61,6 @@ struct ActivityGoalLine: Sendable, Identifiable {
 final class DashboardViewModel {
     private(set) var dashboard: Dashboard?
     private(set) var error: AppError?
-    private(set) var isLoading = false
     // Référentiel des activités : nom du type suggéré et nom de la catégorie d'un objectif.
     private(set) var categories: [ActivityCategory] = []
 
@@ -126,7 +125,6 @@ final class DashboardViewModel {
     func load() async {
         loadNumber += 1
         let number = loadNumber
-        isLoading = true
         // Lue avant la requête : la réponse d'une session close ne touche pas la suivante.
         let generation = session.generation
         do {
@@ -141,17 +139,13 @@ final class DashboardViewModel {
             }
             dashboard = result
             error = nil
-            isLoading = false
         } catch let error as AppError {
             guard number == loadNumber, generation == session.generation else { return }
-            isLoading = false
             if !session.handle(error, from: generation) {
                 self.error = error
             }
         } catch {
             // Tâche annulée (onglet quitté) : le chargement suivant prend le relais.
-            guard number == loadNumber else { return }
-            isLoading = false
         }
     }
 

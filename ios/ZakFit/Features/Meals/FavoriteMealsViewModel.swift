@@ -56,11 +56,6 @@ final class FavoriteNameEditor: Identifiable {
         return String(localized: "\(type) du \(day)", comment: "Nom proposé pour un favori : type du repas et jour (JJ/MM).")
     }
 
-    var isCreating: Bool {
-        if case .create = purpose { return true }
-        return false
-    }
-
     var hasLines: Bool {
         if case .create(let lines) = purpose { return !lines.isEmpty }
         return true

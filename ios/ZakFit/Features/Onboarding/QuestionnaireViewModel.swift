@@ -134,7 +134,6 @@ final class QuestionnaireViewModel {
     var showsLater: Bool { mode == .onboarding && step != .permissions }
     // Le poids ne se saisit qu'au démarrage : il devient la première pesée (RG39).
     var asksWeight: Bool { mode == .onboarding }
-    var healthAvailable: Bool { healthService.isAvailable }
 
     var currentYear: Int { LocalDate(clock.now(), in: session.profileTimeZone).year }
 
