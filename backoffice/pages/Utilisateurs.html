@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr" data-protegee>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Utilisateurs · Back-office ZakFit</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="../css/base.css">
+  <script src="../js/config.js"></script>
+  <script src="../js/services/session.js"></script>
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" data-actif="utilisateurs"></aside>
+
+    <main id="contenu" class="contenu" tabindex="-1">
+      <header class="entete">
+        <div>
+          <h1 class="titre-page">Utilisateurs</h1>
+          <p class="sous-titre"><span id="compte-total">…</span> Aucune donnée de santé individuelle n'est affichée.</p>
+        </div>
+      </header>
+
+      <form id="filtres" class="filtres" role="search" aria-label="Filtrer les utilisateurs">
+        <div class="recherche">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"/><path d="M21 21l-4.3-4.3"/></svg>
+          <label for="filtre-recherche" class="sr-only">Rechercher un nom ou un email</label>
+          <input type="search" id="filtre-recherche" name="search" placeholder="Rechercher un nom ou un email" maxlength="100" aria-describedby="aide-filtres">
+        </div>
+        <label class="sr-only" for="filtre-statut">Statut</label>
+        <select id="filtre-statut" name="status">
+          <option value="">Statut : tous</option>
+          <option value="active">Actifs</option>
+          <option value="blocked">Bloqués</option>
+          <option value="suspended">Suspendus</option>
+        </select>
+        <label class="sr-only" for="filtre-role">Rôle</label>
+        <select id="filtre-role" name="role">
+          <option value="">Rôle : tous</option>
+          <option value="user">Utilisateurs</option>
+          <option value="admin">Administrateurs</option>
+        </select>
+        <label class="sr-only" for="filtre-objectif">Objectif atteint la semaine dernière</label>
+        <select id="filtre-objectif" name="goalReached">
+          <option value="">Objectif atteint : tous</option>
+          <option value="true">Objectif atteint : oui</option>
+          <option value="false">Objectif atteint : non</option>
+        </select>
+        <label class="sr-only" for="filtre-tri">Trier par</label>
+        <select id="filtre-tri" name="sort">
+          <option value="createdAt">Tri : inscription</option>
+          <option value="lastName">Tri : nom</option>
+          <option value="email">Tri : email</option>
+          <option value="status">Tri : statut</option>
+          <option value="activitiesCount">Tri : activités</option>
+          <option value="lastLoginAt">Tri : dernière connexion</option>
+        </select>
+        <label class="sr-only" for="filtre-ordre">Ordre du tri</label>
+        <select id="filtre-ordre" name="order">
+          <option value="desc">Décroissant</option>
+          <option value="asc">Croissant</option>
+        </select>
+
+        <details class="filtres-plus">
+          <summary>Inscription et nombre d'activités</summary>
+          <div class="filtres">
+            <span class="filtre-groupe">
+              <label for="filtre-inscrit-du">Inscrits du</label>
+              <input type="date" id="filtre-inscrit-du" name="registeredFrom">
+              <label for="filtre-inscrit-au">au</label>
+              <input type="date" id="filtre-inscrit-au" name="registeredTo">
+            </span>
+            <span class="filtre-groupe">
+              <label for="filtre-min">Activités de</label>
+              <input type="number" id="filtre-min" name="minActivities" min="0" step="1" inputmode="numeric">
+              <label for="filtre-max">à</label>
+              <input type="number" id="filtre-max" name="maxActivities" min="0" step="1" inputmode="numeric">
+            </span>
+            <button type="reset" class="btn btn-secondaire btn-petit">Effacer les filtres</button>
+          </div>
+        </details>
+        <p id="aide-filtres" class="aide-filtre" role="alert"></p>
+      </form>
+
+      <div id="message-succes" class="bandeau bandeau-succes" role="status" hidden></div>
+      <div id="message-erreur" class="bandeau bandeau-erreur" role="alert" hidden></div>
+
+      <div class="carte-tableau">
+        <table class="tableau">
+          <caption class="sr-only">Comptes, sans donnée de santé</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nom</th>
+              <th scope="col">Email</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Inscription</th>
+              <th scope="col" class="nombre">Activités</th>
+              <th scope="col">Objectifs définis</th>
+              <th scope="col">Dernière connexion</th>
+              <th scope="col" class="colonne-actions"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="lignes"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="pagination"></div>
+      <p id="annonce" class="sr-only" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script src="../js/utils/erreurs.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/requetes.js"></script>
+  <script src="../js/utils/validation.js"></script>
+  <script src="../js/services/api.js"></script>
+  <script src="../js/components/dom.js"></script>
+  <script src="../js/components/icones.js"></script>
+  <script src="../js/components/modal.js"></script>
+  <script src="../js/components/menu.js"></script>
+  <script src="../js/components/pagination.js"></script>
+  <script src="../js/components/sidebar.js"></script>
+  <script src="../js/controllers/Utilisateurs.js"></script>
+</body>
+</html>

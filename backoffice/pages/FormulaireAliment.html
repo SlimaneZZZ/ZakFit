@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr" data-protegee>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Aliment de base · Back-office ZakFit</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/Formulaire.css">
+  <script src="../js/config.js"></script>
+  <script src="../js/services/session.js"></script>
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" data-actif="aliments"></aside>
+
+    <main id="contenu" class="contenu" tabindex="-1">
+      <header class="entete">
+        <div>
+          <p class="fil"><a href="Aliments.html">Aliments de base</a> › <span id="fil-page">Ajouter</span></p>
+          <h1 class="titre-page" id="titre">Ajouter un aliment</h1>
+          <p class="sous-titre">Valeurs pour 100 g. Les contrôles reprennent ceux de l'API (RG18 à RG21) ; l'API reste juge.</p>
+        </div>
+      </header>
+
+      <div id="message-succes" class="bandeau bandeau-succes" role="status" hidden></div>
+      <div id="message-erreur" class="bandeau bandeau-erreur" role="alert" hidden></div>
+      <p id="chargement" class="etat-element" role="status">Chargement…</p>
+
+      <div id="etat-aliment" class="etat-element" hidden></div>
+
+      <form id="formulaire-aliment" class="formulaire carte" novalidate hidden>
+        <fieldset class="section-formulaire">
+          <legend>Nom et groupe</legend>
+          <div class="grille-2">
+            <div class="champ">
+              <label for="nameFr">Nom en français</label>
+              <input type="text" id="nameFr" name="nameFr" maxlength="150" required aria-describedby="erreur-nameFr">
+              <p class="champ-message" id="erreur-nameFr" data-erreur-pour="nameFr"></p>
+            </div>
+            <div class="champ">
+              <label for="nameEn">Nom en anglais</label>
+              <input type="text" id="nameEn" name="nameEn" maxlength="150" required aria-describedby="erreur-nameEn">
+              <p class="champ-message" id="erreur-nameEn" data-erreur-pour="nameEn"></p>
+            </div>
+          </div>
+          <div class="champ">
+            <label for="foodGroupID">Groupe CIQUAL</label>
+            <select id="foodGroupID" name="foodGroupID" required aria-describedby="erreur-foodGroupID">
+              <option value="">Choisir un groupe</option>
+            </select>
+            <p class="champ-message" id="erreur-foodGroupID" data-erreur-pour="foodGroupID"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="section-formulaire">
+          <legend>Valeurs pour 100 g</legend>
+          <div class="grille-3">
+            <div class="champ">
+              <label for="kcal100g">Énergie (kcal)</label>
+              <input type="text" inputmode="decimal" id="kcal100g" name="kcal100g" required aria-describedby="aide-kcal erreur-kcal100g">
+              <p class="champ-aide" id="aide-kcal">De 0 à 900.</p>
+              <p class="champ-message" id="erreur-kcal100g" data-erreur-pour="kcal100g"></p>
+            </div>
+            <div class="champ">
+              <label for="protein100g">Protéines (g)</label>
+              <input type="text" inputmode="decimal" id="protein100g" name="protein100g" required aria-describedby="erreur-protein100g">
+              <p class="champ-message" id="erreur-protein100g" data-erreur-pour="protein100g"></p>
+            </div>
+            <div class="champ">
+              <label for="carbs100g">Glucides (g)</label>
+              <input type="text" inputmode="decimal" id="carbs100g" name="carbs100g" required aria-describedby="erreur-carbs100g">
+              <p class="champ-message" id="erreur-carbs100g" data-erreur-pour="carbs100g"></p>
+            </div>
+            <div class="champ">
+              <label for="fat100g">Lipides (g)</label>
+              <input type="text" inputmode="decimal" id="fat100g" name="fat100g" required aria-describedby="erreur-fat100g">
+              <p class="champ-message" id="erreur-fat100g" data-erreur-pour="fat100g"></p>
+            </div>
+            <div class="champ">
+              <label for="fiber100g">Fibres (g, facultatif)</label>
+              <input type="text" inputmode="decimal" id="fiber100g" name="fiber100g" aria-describedby="erreur-fiber100g">
+              <p class="champ-message" id="erreur-fiber100g" data-erreur-pour="fiber100g"></p>
+            </div>
+            <div class="champ">
+              <label for="alcohol100g">Alcool (g, facultatif)</label>
+              <input type="text" inputmode="decimal" id="alcohol100g" name="alcohol100g" aria-describedby="erreur-alcohol100g">
+              <p class="champ-message" id="erreur-alcohol100g" data-erreur-pour="alcohol100g"></p>
+            </div>
+          </div>
+          <p class="indication-energie" id="indication-energie"></p>
+        </fieldset>
+
+        <fieldset class="section-formulaire">
+          <legend>Étiquettes</legend>
+          <div class="cases">
+            <label class="case"><input type="checkbox" name="containsMeat"> Viande</label>
+            <label class="case"><input type="checkbox" name="containsPork"> Porc</label>
+            <label class="case"><input type="checkbox" name="containsAnimalProduct"> Produit animal</label>
+            <label class="case"><input type="checkbox" name="containsAlcohol"> Alcool</label>
+            <label class="case"><input type="checkbox" name="labelsVerified"> Étiquettes et allergènes vérifiés</label>
+          </div>
+          <p class="champ-aide">Le porc implique la viande, la viande implique un produit animal, et 0,5 g d'alcool pour 100 g ou plus implique l'étiquette alcool.</p>
+          <p class="champ-message" data-erreur-pour="containsMeat"></p>
+          <p class="champ-message" data-erreur-pour="containsAnimalProduct"></p>
+          <p class="champ-message" data-erreur-pour="containsAlcohol"></p>
+        </fieldset>
+
+        <fieldset class="section-formulaire">
+          <legend>Allergènes</legend>
+          <div class="cases" id="allergenes"></div>
+        </fieldset>
+
+        <div class="actions-formulaire">
+          <a href="Aliments.html" class="btn btn-secondaire">Annuler</a>
+          <button type="submit" id="bouton-enregistrer" class="btn btn-principal">Enregistrer</button>
+        </div>
+      </form>
+
+      <section id="section-unites" class="formulaire carte" aria-labelledby="titre-unites" hidden>
+        <h2 class="titre-section" id="titre-unites">Unités</h2>
+        <p class="champ-aide">Chaque unité a un libellé en français et en anglais et un poids en grammes. Une unité déjà utilisée dans un repas ou un favori ne se retire pas.</p>
+        <div class="carte-tableau">
+          <table class="tableau">
+            <caption class="sr-only">Unités de l'aliment</caption>
+            <thead>
+              <tr>
+                <th scope="col">Libellé</th>
+                <th scope="col">Libellé anglais</th>
+                <th scope="col" class="nombre">Grammes</th>
+                <th scope="col">Provenance</th>
+                <th scope="col" class="colonne-actions"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="lignes-unites"></tbody>
+          </table>
+        </div>
+
+        <form id="formulaire-unite" class="unites-ajout" novalidate>
+          <div class="champ">
+            <label for="labelFr">Libellé en français</label>
+            <input type="text" id="labelFr" name="labelFr" maxlength="120" placeholder="1 tranche" aria-describedby="erreur-labelFr">
+            <p class="champ-message" id="erreur-labelFr" data-erreur-pour="labelFr"></p>
+          </div>
+          <div class="champ">
+            <label for="labelEn">Libellé en anglais</label>
+            <input type="text" id="labelEn" name="labelEn" maxlength="120" placeholder="1 slice" aria-describedby="erreur-labelEn">
+            <p class="champ-message" id="erreur-labelEn" data-erreur-pour="labelEn"></p>
+          </div>
+          <div class="champ">
+            <label for="grams">Grammes</label>
+            <input type="text" inputmode="decimal" id="grams" name="grams" aria-describedby="erreur-grams">
+            <p class="champ-message" id="erreur-grams" data-erreur-pour="grams"></p>
+          </div>
+          <div class="champ">
+            <label for="provenance">Provenance (facultatif)</label>
+            <input type="text" id="provenance" name="provenance" maxlength="200" placeholder="estimation ZakFit" aria-describedby="erreur-provenance">
+            <p class="champ-message" id="erreur-provenance" data-erreur-pour="provenance"></p>
+          </div>
+          <button type="submit" class="btn btn-principal">Ajouter l'unité</button>
+        </form>
+      </section>
+      <p id="annonce" class="sr-only" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script src="../js/utils/erreurs.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/requetes.js"></script>
+  <script src="../js/utils/validation.js"></script>
+  <script src="../js/services/api.js"></script>
+  <script src="../js/components/dom.js"></script>
+  <script src="../js/components/illustration.js"></script>
+  <script src="../js/components/icones.js"></script>
+  <script src="../js/components/modal.js"></script>
+  <script src="../js/components/sidebar.js"></script>
+  <script src="../js/controllers/FormulaireAliment.js"></script>
+</body>
+</html>

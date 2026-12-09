@@ -1,0 +1,96 @@
+/* Formulaires d'ajout et de modification (non maquettés) : cartes et champs dans le style des maquettes */
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 920px;
+}
+
+.section-formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: none;
+}
+
+.section-formulaire legend,
+.titre-section {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  margin-bottom: 10px;
+}
+
+.grille-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.grille-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px 16px;
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.case input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--text-tint);
+  flex-shrink: 0;
+}
+
+.actions-formulaire {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.etat-element {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+}
+
+.indication-energie {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.unites-ajout {
+  display: grid;
+  grid-template-columns: 1fr 1fr 120px 1.2fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+@media (max-width: 1100px) {
+  .grille-3,
+  .unites-ajout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .grille-2,
+  .grille-3,
+  .unites-ajout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

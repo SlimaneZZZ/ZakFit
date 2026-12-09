@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr" data-protegee>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Journal des actions · Back-office ZakFit</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="../css/base.css">
+  <script src="../js/config.js"></script>
+  <script src="../js/services/session.js"></script>
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" data-actif="journal"></aside>
+
+    <main id="contenu" class="contenu" tabindex="-1">
+      <header class="entete">
+        <div>
+          <h1 class="titre-page">Journal des actions</h1>
+          <p class="sous-titre"><span id="compte-total">…</span> Lecture seule. Le journal ne garde ni le nom ni l'email de la cible (RG48).</p>
+        </div>
+      </header>
+
+      <form id="filtres" class="filtres" aria-label="Filtrer le journal">
+        <label class="sr-only" for="filtre-action">Action</label>
+        <select id="filtre-action" name="action">
+          <option value="">Action : toutes</option>
+          <option value="block">Blocage</option>
+          <option value="suspend">Suspension</option>
+          <option value="reactivate">Réactivation</option>
+          <option value="delete_user">Suppression de compte</option>
+          <option value="create">Création</option>
+          <option value="update">Modification</option>
+          <option value="archive">Archivage</option>
+          <option value="delete">Suppression</option>
+        </select>
+        <label class="sr-only" for="filtre-cible">Type de cible</label>
+        <select id="filtre-cible" name="targetKind">
+          <option value="">Cible : toutes</option>
+          <option value="user">Utilisateurs</option>
+          <option value="food">Aliments</option>
+          <option value="activity_type">Types d'activité</option>
+        </select>
+        <span class="filtre-groupe">
+          <label for="filtre-du">Du</label>
+          <input type="date" id="filtre-du" name="from" aria-describedby="aide-dates">
+          <label for="filtre-au">au</label>
+          <input type="date" id="filtre-au" name="to" aria-describedby="aide-dates">
+        </span>
+        <span class="filtre-groupe" id="aide-dates">jours UTC</span>
+        <button type="reset" class="btn btn-secondaire btn-petit">Effacer les filtres</button>
+        <p id="aide-filtres" class="aide-filtre" role="alert"></p>
+      </form>
+
+      <div class="carte-tableau">
+        <table class="tableau">
+          <caption class="sr-only">Actions d'administration, de la plus récente à la plus ancienne</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Administrateur</th>
+              <th scope="col">Action</th>
+              <th scope="col">Cible</th>
+              <th scope="col">Identifiant de la cible</th>
+            </tr>
+          </thead>
+          <tbody id="lignes"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="pagination"></div>
+      <p id="annonce" class="sr-only" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script src="../js/utils/erreurs.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/requetes.js"></script>
+  <script src="../js/utils/validation.js"></script>
+  <script src="../js/services/api.js"></script>
+  <script src="../js/components/dom.js"></script>
+  <script src="../js/components/icones.js"></script>
+  <script src="../js/components/pagination.js"></script>
+  <script src="../js/components/sidebar.js"></script>
+  <script src="../js/controllers/Journal.js"></script>
+</body>
+</html>

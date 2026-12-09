@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr" data-protegee>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Tableau de bord · Back-office ZakFit</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/TableauDeBord.css">
+  <script src="../js/config.js"></script>
+  <script src="../js/services/session.js"></script>
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" data-actif="tableau"></aside>
+
+    <main id="contenu" class="contenu" tabindex="-1">
+      <header class="entete">
+        <div>
+          <h1 class="titre-page">Tableau de bord</h1>
+          <p class="sous-titre">Vue d'ensemble de l'usage de ZakFit. Données agrégées, sans aucune donnée individuelle.</p>
+        </div>
+        <form id="filtres" class="filtres filtres-periode" aria-label="Période des statistiques">
+          <label class="sr-only" for="choix-plage">Période</label>
+          <select id="choix-plage" name="plage">
+            <option value="7">7 derniers jours</option>
+            <option value="30" selected>30 derniers jours</option>
+            <option value="90">90 derniers jours</option>
+            <option value="365">12 derniers mois</option>
+            <option value="perso">Période personnalisée</option>
+          </select>
+          <label class="sr-only" for="choix-granularite">Découpage des séries</label>
+          <select id="choix-granularite" name="granularity">
+            <option value="day">Par jour</option>
+            <option value="week" selected>Par semaine</option>
+            <option value="month">Par mois</option>
+          </select>
+          <span class="filtre-groupe" id="plage-perso" hidden>
+            <label for="plage-du">Du</label>
+            <input type="date" id="plage-du" name="from">
+            <label for="plage-au">au</label>
+            <input type="date" id="plage-au" name="to">
+            <button type="submit" class="btn btn-secondaire btn-petit">Appliquer</button>
+          </span>
+          <p id="aide-filtres" class="aide-filtre" role="alert"></p>
+        </form>
+      </header>
+
+      <p id="periode" class="periode-affichee"></p>
+      <div id="etat-stats" class="etat-stats" role="status">Chargement des statistiques…</div>
+
+      <div id="tableau" hidden>
+        <section class="cartes-chiffres" aria-label="Chiffres clés">
+          <article class="carte carte-chiffre">
+            <h2 class="chiffre-titre"><span class="chiffre-icone" data-icone="utilisateurs"></span>Inscrits</h2>
+            <p class="chiffre" id="kpi-inscrits"></p>
+            <p class="chiffre-detail" id="kpi-inscrits-detail"></p>
+            <p class="chiffre-detail" id="kpi-statuts"></p>
+          </article>
+          <article class="carte carte-chiffre">
+            <h2 class="chiffre-titre"><span class="chiffre-icone" data-icone="personne"></span>Actifs</h2>
+            <p class="chiffre" id="kpi-actifs"></p>
+            <p class="chiffre-detail">connectés sur la période</p>
+            <p class="chiffre-detail" id="kpi-connexions"></p>
+          </article>
+          <article class="carte carte-chiffre">
+            <h2 class="chiffre-titre"><span class="chiffre-icone" data-icone="aliments"></span>Repas saisis</h2>
+            <p class="chiffre" id="kpi-repas"></p>
+            <p class="chiffre-detail" id="kpi-repas-detail"></p>
+          </article>
+          <article class="carte carte-chiffre">
+            <h2 class="chiffre-titre"><span class="chiffre-icone" data-icone="activites"></span>Séances</h2>
+            <p class="chiffre" id="kpi-seances"></p>
+            <p class="chiffre-detail" id="kpi-seances-detail"></p>
+          </article>
+        </section>
+
+        <div class="grille-tableau">
+          <section class="carte" aria-labelledby="titre-graphique">
+            <div class="carte-entete">
+              <h2 class="titre-carte" id="titre-graphique">Repas et séances</h2>
+              <p class="legende" aria-hidden="true">
+                <span class="legende-item"><span class="pastille pastille-repas"></span>Repas</span>
+                <span class="legende-item"><span class="pastille pastille-seances"></span>Séances</span>
+              </p>
+            </div>
+            <div id="graphique" class="graphique" aria-hidden="true"></div>
+            <details class="donnees-graphique">
+              <summary>Voir les données de la série</summary>
+              <div class="carte-tableau">
+                <table class="tableau">
+                  <caption class="sr-only">Séries par période</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Période</th>
+                      <th scope="col" class="nombre">Inscriptions</th>
+                      <th scope="col" class="nombre">Connexions</th>
+                      <th scope="col" class="nombre">Actifs</th>
+                      <th scope="col" class="nombre">Repas</th>
+                      <th scope="col" class="nombre">Séances</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lignes-series"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+
+          <section class="carte" aria-labelledby="titre-objectifs">
+            <h2 class="titre-carte" id="titre-objectifs">Objectifs</h2>
+            <div id="objectifs" class="liste-objectifs"></div>
+          </section>
+        </div>
+
+        <div class="grille-tableau grille-egale">
+          <section class="carte" aria-labelledby="titre-repas">
+            <h2 class="titre-carte" id="titre-repas">Repas par type</h2>
+            <div id="repas-par-type" class="liste-barres"></div>
+          </section>
+          <section class="carte" aria-labelledby="titre-categories">
+            <h2 class="titre-carte" id="titre-categories">Séances par catégorie</h2>
+            <div id="seances-par-categorie" class="liste-barres"></div>
+          </section>
+        </div>
+
+        <section class="carte" aria-labelledby="titre-repartitions">
+          <div class="carte-entete">
+            <h2 class="titre-carte" id="titre-repartitions">Répartitions des utilisateurs consentants</h2>
+            <p class="chiffre-detail">Un groupe de moins de 5 personnes est masqué</p>
+          </div>
+          <div id="repartitions" class="repartitions"></div>
+        </section>
+      </div>
+      <p id="annonce" class="sr-only" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script src="../js/utils/erreurs.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/requetes.js"></script>
+  <script src="../js/utils/validation.js"></script>
+  <script src="../js/utils/stats.js"></script>
+  <script src="../js/services/api.js"></script>
+  <script src="../js/components/dom.js"></script>
+  <script src="../js/components/icones.js"></script>
+  <script src="../js/components/sidebar.js"></script>
+  <script src="../js/controllers/TableauDeBord.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr" data-protegee>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Type d'activité · Back-office ZakFit</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/Formulaire.css">
+  <script src="../js/config.js"></script>
+  <script src="../js/services/session.js"></script>
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" data-actif="types"></aside>
+
+    <main id="contenu" class="contenu" tabindex="-1">
+      <header class="entete">
+        <div>
+          <p class="fil"><a href="TypesActivite.html">Types d'activité</a> › <span id="fil-page">Ajouter</span></p>
+          <h1 class="titre-page" id="titre">Ajouter un type d'activité</h1>
+          <p class="sous-titre">Code et MET du Compendium of Physical Activities 2024, recopiés tels quels (RG29).</p>
+        </div>
+      </header>
+
+      <div id="message-succes" class="bandeau bandeau-succes" role="status" hidden></div>
+      <div id="message-erreur" class="bandeau bandeau-erreur" role="alert" hidden></div>
+      <p id="chargement" class="etat-element" role="status">Chargement…</p>
+
+      <div id="etat-type" class="etat-element" hidden></div>
+
+      <form id="formulaire-type" class="formulaire carte" novalidate hidden>
+        <fieldset class="section-formulaire">
+          <legend>Compendium</legend>
+          <div class="grille-2">
+            <div class="champ">
+              <label for="compendiumCode">Code du Compendium</label>
+              <input type="text" inputmode="numeric" id="compendiumCode" name="compendiumCode" maxlength="5" required aria-describedby="aide-code erreur-compendiumCode">
+              <p class="champ-aide" id="aide-code">5 chiffres, par exemple 17200.</p>
+              <p class="champ-message" id="erreur-compendiumCode" data-erreur-pour="compendiumCode"></p>
+            </div>
+            <div class="champ">
+              <label for="met">MET</label>
+              <input type="text" inputmode="decimal" id="met" name="met" maxlength="5" required aria-describedby="aide-met erreur-met">
+              <p class="champ-aide" id="aide-met">De 1 à 999,9, une décimale au plus.</p>
+              <p class="champ-message" id="erreur-met" data-erreur-pour="met"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="section-formulaire">
+          <legend>Nom et classement</legend>
+          <div class="grille-2">
+            <div class="champ">
+              <label for="nameFr">Nom en français</label>
+              <input type="text" id="nameFr" name="nameFr" maxlength="80" required aria-describedby="erreur-nameFr">
+              <p class="champ-message" id="erreur-nameFr" data-erreur-pour="nameFr"></p>
+            </div>
+            <div class="champ">
+              <label for="nameEn">Nom en anglais</label>
+              <input type="text" id="nameEn" name="nameEn" maxlength="80" required aria-describedby="erreur-nameEn">
+              <p class="champ-message" id="erreur-nameEn" data-erreur-pour="nameEn"></p>
+            </div>
+            <div class="champ">
+              <label for="activityCategoryID">Catégorie</label>
+              <select id="activityCategoryID" name="activityCategoryID" required aria-describedby="erreur-activityCategoryID">
+                <option value="">Choisir une catégorie</option>
+              </select>
+              <p class="champ-message" id="erreur-activityCategoryID" data-erreur-pour="activityCategoryID"></p>
+            </div>
+            <div class="champ">
+              <label for="difficulty">Difficulté</label>
+              <select id="difficulty" name="difficulty" aria-describedby="aide-difficulte">
+                <option value="" id="option-difficulte-auto">Tirée du MET (par défaut)</option>
+                <option value="easy">Facile</option>
+                <option value="moderate">Modérée</option>
+                <option value="hard">Difficile</option>
+              </select>
+              <p class="champ-aide" id="aide-difficulte">Par défaut : facile sous 3 MET, modérée de 3 à 5,9, difficile à partir de 6.</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="section-formulaire">
+          <legend>Instructions (facultatives)</legend>
+          <div class="grille-2">
+            <div class="champ">
+              <label for="instructionsFr">En français</label>
+              <textarea id="instructionsFr" name="instructionsFr" maxlength="2000" aria-describedby="erreur-instructionsFr"></textarea>
+              <p class="champ-message" id="erreur-instructionsFr" data-erreur-pour="instructionsFr"></p>
+            </div>
+            <div class="champ">
+              <label for="instructionsEn">En anglais</label>
+              <textarea id="instructionsEn" name="instructionsEn" maxlength="2000" aria-describedby="erreur-instructionsEn"></textarea>
+              <p class="champ-message" id="erreur-instructionsEn" data-erreur-pour="instructionsEn"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="section-formulaire">
+          <legend>Groupes musculaires</legend>
+          <div class="cases" id="groupes-musculaires"></div>
+        </fieldset>
+
+        <div class="actions-formulaire">
+          <a href="TypesActivite.html" class="btn btn-secondaire">Annuler</a>
+          <button type="submit" id="bouton-enregistrer" class="btn btn-principal">Enregistrer</button>
+        </div>
+      </form>
+      <p id="annonce" class="sr-only" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script src="../js/utils/erreurs.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/requetes.js"></script>
+  <script src="../js/utils/validation.js"></script>
+  <script src="../js/services/api.js"></script>
+  <script src="../js/components/dom.js"></script>
+  <script src="../js/components/icones.js"></script>
+  <script src="../js/components/modal.js"></script>
+  <script src="../js/components/sidebar.js"></script>
+  <script src="../js/controllers/FormulaireTypeActivite.js"></script>
+</body>
+</html>

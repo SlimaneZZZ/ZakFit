@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr" data-protegee>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Types d'activité · Back-office ZakFit</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="../css/base.css">
+  <script src="../js/config.js"></script>
+  <script src="../js/services/session.js"></script>
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" data-actif="types"></aside>
+
+    <main id="contenu" class="contenu" tabindex="-1">
+      <header class="entete">
+        <div>
+          <h1 class="titre-page">Types d'activité</h1>
+          <p class="sous-titre"><span id="compte-total">…</span> Tirés du Compendium of Physical Activities 2024.</p>
+        </div>
+        <a href="FormulaireTypeActivite.html" class="btn btn-principal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          Ajouter un type
+        </a>
+      </header>
+
+      <form id="filtres" class="filtres" role="search" aria-label="Filtrer les types d'activité">
+        <div class="recherche">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"/><path d="M21 21l-4.3-4.3"/></svg>
+          <label for="filtre-recherche" class="sr-only">Rechercher un type</label>
+          <input type="search" id="filtre-recherche" name="search" placeholder="Rechercher un type" maxlength="80" aria-describedby="aide-filtres">
+        </div>
+        <label class="sr-only" for="filtre-categorie">Catégorie</label>
+        <select id="filtre-categorie" name="activityCategoryID">
+          <option value="">Catégorie : toutes</option>
+        </select>
+        <label class="sr-only" for="filtre-archive">Statut</label>
+        <select id="filtre-archive" name="archived">
+          <option value="all">Statut : actifs et archivés</option>
+          <option value="false">Statut : actifs</option>
+          <option value="true">Statut : archivés</option>
+        </select>
+        <p id="aide-filtres" class="aide-filtre" role="alert"></p>
+      </form>
+
+      <div class="bandeau bandeau-info">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="M12 8h.01"/><path d="M12 12v4"/></svg>
+        <p>Le MET vient du Compendium et ne se modifie pas, comme le demandent ses conditions d'usage. La difficulté se modifie ; elle part de la classe d'intensité. Un type déjà utilisé par une séance est archivé, pas supprimé.</p>
+      </div>
+
+      <div id="message-succes" class="bandeau bandeau-succes" role="status" hidden></div>
+      <div id="message-erreur" class="bandeau bandeau-erreur" role="alert" hidden></div>
+
+      <div class="carte-tableau">
+        <table class="tableau">
+          <caption class="sr-only">Types d'activité du Compendium</caption>
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Catégorie</th>
+              <th scope="col">Code</th>
+              <th scope="col" class="nombre">MET</th>
+              <th scope="col">Difficulté</th>
+              <th scope="col">Groupes musculaires</th>
+              <th scope="col">Statut</th>
+              <th scope="col" class="colonne-actions"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="lignes"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="pagination"></div>
+      <p id="annonce" class="sr-only" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script src="../js/utils/erreurs.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/requetes.js"></script>
+  <script src="../js/utils/validation.js"></script>
+  <script src="../js/services/api.js"></script>
+  <script src="../js/components/dom.js"></script>
+  <script src="../js/components/illustration.js"></script>
+  <script src="../js/components/icones.js"></script>
+  <script src="../js/components/modal.js"></script>
+  <script src="../js/components/menu.js"></script>
+  <script src="../js/components/pagination.js"></script>
+  <script src="../js/components/sidebar.js"></script>
+  <script src="../js/controllers/TypesActivite.js"></script>
+</body>
+</html>

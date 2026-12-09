@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Connexion · Back-office ZakFit</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/Connexion.css">
+  <script src="../js/config.js"></script>
+  <script src="../js/services/session.js"></script>
+</head>
+<body class="page-connexion">
+  <main class="carte-connexion">
+    <img class="connexion-logo" src="../assets/logo.png" alt="ZakFit, la forme, c'est pas sorcier, c'est Zak !">
+    <div class="connexion-entete">
+      <h1 class="titre-page">Back-office</h1>
+      <p class="sous-titre">Accès réservé aux administrateurs.</p>
+    </div>
+
+    <div id="message-erreur" class="bandeau bandeau-erreur connexion-alerte" role="alert" hidden></div>
+
+    <form id="formulaire-connexion" class="connexion-formulaire" method="post" action="#" novalidate>
+      <div class="champ">
+        <label for="email">Adresse e-mail</label>
+        <div class="champ-icone">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3z"/><path d="m3 6 9 7 9-7"/></svg>
+          <input type="email" id="email" name="email" autocomplete="username" required maxlength="254">
+        </div>
+      </div>
+      <div class="champ">
+        <label for="mot-de-passe">Mot de passe</label>
+        <div class="champ-icone">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6z"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <input type="password" id="mot-de-passe" name="password" autocomplete="current-password" required>
+        </div>
+      </div>
+      <button type="submit" id="bouton-connexion" class="btn btn-principal btn-large">Se connecter</button>
+    </form>
+
+    <p class="connexion-note">Le jeton est gardé le temps de l'onglet, puis effacé.</p>
+  </main>
+
+  <script src="../js/utils/erreurs.js"></script>
+  <script src="../js/services/api.js"></script>
+  <script src="../js/components/icones.js"></script>
+  <script src="../js/controllers/Connexion.js"></script>
+</body>
+</html>

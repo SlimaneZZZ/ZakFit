@@ -1,0 +1,297 @@
+/* Écran « Dashboard » de la maquette : chiffres clés, barres, objectifs, répartitions */
+
+.filtres-periode {
+  justify-content: flex-end;
+  max-width: 620px;
+}
+
+.periode-affichee {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+  margin-top: -8px;
+}
+
+.etat-stats {
+  color: var(--text-secondary);
+}
+
+.etat-stats-erreur {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+
+#tableau {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#tableau[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.cartes-chiffres {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.chiffre-titre {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.chiffre-icone {
+  display: inline-flex;
+  color: var(--text-tint);
+}
+
+.chiffre {
+  margin-top: 6px;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chiffre-detail {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.grille-tableau {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.grille-egale {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.carte-entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titre-carte {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  margin-bottom: 14px;
+}
+
+.legende {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.legende-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pastille {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.pastille-repas,
+.barre-repas {
+  background: var(--accent);
+}
+
+.pastille-seances,
+.barre-seances {
+  background: var(--bleu);
+}
+
+/* Barres verticales de la série */
+.graphique {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 200px;
+  overflow-x: auto;
+  padding: 10px 4px 0;
+}
+
+.groupe-barres {
+  flex: 1 0 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.barres {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+}
+
+.barre {
+  width: 40%;
+  max-width: 22px;
+  min-height: 1px;
+  border-radius: 3px 3px 0 0;
+}
+
+.etiquette {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.graphique-vide {
+  margin: auto;
+  color: var(--text-secondary);
+}
+
+.donnees-graphique {
+  margin-top: 14px;
+}
+
+.donnees-graphique summary {
+  cursor: pointer;
+  color: var(--text-tint);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* Objectifs et barres horizontales */
+.liste-objectifs {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.objectif-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.objectif-entete strong {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.progression {
+  display: block;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill-secondary);
+  overflow: hidden;
+}
+
+.progression-remplie {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+/* Groupe masqué : hachures grises, jamais une barre vide qui ressemblerait à 0 */
+.progression-masquee {
+  background: repeating-linear-gradient(135deg, #c7c7cc 0 4px, var(--fill-secondary) 4px 8px);
+}
+
+.liste-barres {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ligne-barre {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.ligne-barre-valeur {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.valeur-masquee {
+  font-weight: 600;
+  color: var(--neutral-text);
+  font-style: italic;
+}
+
+.repartitions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.repartition {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.repartition-titre {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.repartition-masquee {
+  color: var(--neutral-text);
+  font-style: italic;
+}
+
+@media (max-width: 1200px) {
+  .cartes-chiffres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grille-tableau,
+  .grille-egale,
+  .repartitions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.carte-chiffre {
+  padding: 18px 20px;
+}
+
+@media (max-width: 900px) {
+  .filtres-periode {
+    justify-content: flex-start;
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .cartes-chiffres {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

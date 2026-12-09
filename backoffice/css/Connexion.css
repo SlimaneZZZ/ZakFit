@@ -1,0 +1,71 @@
+/* Écrans « Log in » et « Log in refused » de la maquette */
+
+.page-connexion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.carte-connexion {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 32px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--rayon-carte);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.connexion-logo {
+  width: 184px;
+  height: auto;
+}
+
+.connexion-entete {
+  text-align: center;
+}
+
+.connexion-alerte {
+  width: 100%;
+  font-weight: 400;
+}
+
+.connexion-formulaire {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.connexion-note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Champ avec icône à gauche (enveloppe, cadenas), comme le composant Text Field */
+.champ-icone {
+  position: relative;
+}
+
+.champ-icone svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.champ-icone input {
+  height: 52px;
+  padding-left: 46px !important;
+  border-radius: 16px !important;
+  box-shadow: var(--ombre-carte);
+}
