@@ -48,8 +48,9 @@ backend/Sources/ZakFitAPI/
 ├── Migrations/          une migration par table, dans l'ordre du script MPD
 ├── Middleware/          JWTMiddleware, AccountStatusMiddleware, AdminMiddleware
 ├── Errors/              un enum par ressource, conforme à AbortError
-├── Services/            calculs et règles réutilisés par plusieurs controllers
-├── Repositories/        requêtes SQL écrites à la main (statistiques)
+├── Services/            règles et requêtes de chaque ressource, SQL écrit à la main compris (statistiques)
+├── Support/             horloge injectée, jours locaux, aides communes
+├── Commands/            commandes en ligne (données de démo)
 └── JWT/                 UserPayload
 ```
 
@@ -80,15 +81,17 @@ Les routes `/auth` passent en plus par un **limiteur de débit**, Gatekeeper, co
 | Service | Rôle | Règles |
 |---|---|---|
 | `EnergyCalculator` | Dépense de repos (Mifflin-St Jeor), niveau d'activité, objectif calculé, plancher et plafond, kcal d'une séance en MET net, suggestion d'activité | 02-formules §1-3, §6, §8 ; RG31, RG34, RG41 |
-| `NutritionCalculator` | Valeurs figées d'une ligne, totaux d'un repas et d'un jour, contrôle RG18, macros proposées en grammes | RG18, RG24-RG26, RG36 |
+| `NutritionRules`, `NutritionLines` | Valeurs figées d'une ligne, totaux d'un repas et d'un jour, contrôle RG18, macros proposées en grammes | RG18, RG24-RG26, RG36 |
 | `CompatibilityService` | Compatibilité d'un aliment avec les régimes et les allergènes d'un utilisateur | RG16, RG17, RG21 |
 | `GoalService` | Version de l'objectif à chaque changement, objectif d'un jour passé, versions des objectifs d'activité | RG37, RG52 |
 | `ConsentService` | Donner ou retirer le consentement, et effacer ce que RG11 efface, en une transaction | RG10, RG11 |
 | `AccountDeletionService` | Supprimer les repas, puis les favoris, puis le compte, en une transaction | RG43 |
-| `HealthImportService` | Import en lot de séances, de pesées et d'énergie active, sans doublon, avec la table de correspondance des types | RG33, RG39, RG40 |
-| `StatsRepository` | Requêtes SQL écrites à la main (SQLKit) pour l'historique, les rapports et le tableau de bord d'administration, avec masquage des groupes de moins de 5 | RG47, p. 25-26 du cahier |
+| `ActivityService.importWorkouts`, `WeighInService.importWeighIns`, `ActiveEnergyService.importDays` | Import en lot de séances, de pesées et d'énergie active, sans doublon, avec la table de correspondance des types (`HealthWorkoutMapping`) | RG33, RG39, RG40 |
+| `HistoryService`, `DashboardService`, `AdminStatsService` | Historique, tableau de bord, rapports et statistiques d'administration ; SQL écrit à la main (SQLKit) pour les statistiques, avec masquage des groupes de moins de 5 | RG47, p. 25-26 du cahier |
 
-Les controllers restent fins : ils décodent le DTO, valident (`Validatable`), appellent un service, puis renvoient un DTO.
+Les autres services suivent le même modèle, un par ressource (`MealService`, `FoodService`, `ExportService`, `AdminUserService`…).
+
+Les controllers restent fins : ils décodent le DTO, appellent un service, puis renvoient un DTO. Le service contrôle les règles et lève l'erreur typée de la ressource (`ActivityGoalsError.alreadyCurrent`, par exemple).
 
 ### 2.5 Tests
 
@@ -104,7 +107,7 @@ Les controllers restent fins : ils décodent le DTO, valident (`Validatable`), a
 - **Critère d'acceptation :** sur une base créée par les migrations, `modele/tester_sql.py` donne le même résultat que sur une base créée par le script, soit 47 refus.
 - Les référentiels (`sql/02-referentiels.sql`) se chargent par une migration de données, les données de démo par une commande séparée.
 
-**Injection côté API.** Les services sont des protocoles (par exemple `EnergyCalculating`). L'implémentation réelle est rangée dans `Application.storage` au démarrage, puis exposée par une extension de `Request` (`req.energy`). Les tests remplacent l'implémentation par un faux.
+**Injection côté API.** Les services sont des `enum` sans état, à fonctions statiques : ils reçoivent tout ce dont ils ont besoin en paramètres (le compte, la base `req.db`, l'instant `now`). La seule dépendance injectée est l'horloge, rangée dans `Application.storage` et lue par `req.application.clock`. Les tests passent par les routes, sur une base de test dédiée, avec une horloge fixe.
 
 **Une horloge injectée.** Plusieurs règles dépendent de l'instant présent :
 - la fin d'un blocage (RG06) ;
@@ -128,22 +131,21 @@ Elles lisent toutes `now()` dans un protocole `Clock` (`SystemClock` en producti
 flowchart TB
     V[Vues SwiftUI] --> VM[ViewModels @Observable, @MainActor]
     VM --> R[Protocoles de dépôts<br>MealRepository, ActivityRepository…]
-    VM --> S[Protocoles de services<br>HealthService, NotificationScheduler,<br>MealPhotoAnalyzer, TokenStore]
+    VM --> S[Protocoles de services<br>HealthService, NotificationScheduler,<br>TokenStore, Clock]
     R --> API[APIClient<br>URLSession async/await]
     S --> HK[HealthKit]
     S --> UN[UserNotifications]
-    S --> FM[Foundation Models]
     S --> KC[Keychain]
 ```
 
 ```
 ios/ZakFit/
 ├── App/             ZakFitApp, AppEnvironment (racine de composition : crée et injecte les dépendances)
-├── Features/        un dossier par écran : Auth, Onboarding, Dashboard, Meals, Activities, Goals, History, Settings, PhotoMeal
+├── Features/        un dossier par écran : Auth, Onboarding, Dashboard, Meals, Activities, Goals, History, Settings, Health, Legal, Shell, Shared
 │   └── Meals/       MealsView, MealsViewModel, MealEditorView, MealEditorViewModel…
 ├── Domain/          modèles en valeurs (struct), enums de domaine, erreurs typées
-├── Data/            APIClient, DTO, implémentations des dépôts
-├── Services/        HealthKitService, LocalNotificationScheduler, FoundationModelsMealAnalyzer, KeychainTokenStore
+├── Data/            APIClient, DTO, implémentations des dépôts, faux pour les tests et les aperçus (Fakes, DEBUG seulement)
+├── Services/        HealthKitService, HealthImporter, LocalNotificationScheduler, KeychainTokenStore
 ├── DesignSystem/    couleurs, typographie, espacements et composants tirés du Figma
 └── Resources/       Localizable.xcstrings (français, anglais)
 ```
@@ -153,9 +155,9 @@ ios/ZakFit/
 | Principe | Dans ZakFit |
 |---|---|
 | **Responsabilité unique (SOLID)** | Une vue affiche, un ViewModel prépare l'état de l'écran, un dépôt parle à l'API, un service parle à un framework d'Apple. Pas de calcul nutritionnel dans les vues. |
-| **Ouvert-fermé, substitution** | Les ViewModels dépendent de protocoles. Remplacer `FoundationModelsMealAnalyzer` par une autre analyse ne touche pas l'écran. |
+| **Ouvert-fermé, substitution** | Les ViewModels dépendent de protocoles. Remplacer `HealthKitService` par le faux `FakeHealthService` ne touche pas l'écran : c'est ce que font les tests et les aperçus. |
 | **Injection de dépendances** | Les dépendances passent par l'initialiseur ou par `AppEnvironment`, l'unique racine de composition. Aucun singleton caché (`shared`) dans les ViewModels. |
-| **Programmation par protocoles** | `MealRepository`, `HealthService`, `MealPhotoAnalyzer`, `TokenStore`, `NotificationScheduler`. Chacun a son implémentation réelle et un faux pour les tests et les aperçus SwiftUI. |
+| **Programmation par protocoles** | `MealRepository`, `HealthService`, `TokenStore`, `NotificationScheduler`, `Clock`. Chacun a son implémentation réelle et un faux pour les tests et les aperçus SwiftUI. |
 | **États impossibles non représentables** | `enum LoadState<Value> { case idle, loading, loaded(Value), failed(AppError) }` remplace un trio `isLoading`, `data?`, `error?` incohérent. Même idée pour l'objectif calorique (`case computed / manual(kcal:)`), le consentement et l'état des kcal d'une séance (`entered`, `estimated`, `unknown`). Le principe vaut aussi pour les DTO, des deux côtés : la quantité d'une ligne se décode en `enum Quantity { case grams(Decimal), portions(id: UUID, count: Decimal) }`, et l'objectif calorique en `enum CalorieGoalInput { case computed, manual(kcal: Int) }`, plutôt qu'en champs facultatifs qui pourraient se contredire. |
 | **Immutabilité** | Les modèles du domaine et les DTO sont des `struct` en `let`. Un ViewModel publie un nouvel état au lieu de modifier des objets partagés. |
 | **Fail fast** | Validation à la saisie (formulaires), puis validation de l'API. Erreurs typées (`AppError` : `network`, `unauthorized`, `forbidden`, `notFound`, `conflict(reason:)`, `validation(reason:)`) affichées clairement ; un jeton expiré renvoie à la connexion. |
@@ -169,7 +171,7 @@ ios/ZakFit/
 - **Back-office web :** le jeton est gardé en `sessionStorage`, et effacé à la fermeture de l'onglet. Les données sont insérées avec `textContent`, jamais `innerHTML`, contre l'injection de script (XSS).
 - **Santé :** l'autorisation est demandée type par type. ZakFit lit les séances, l'énergie active et le poids, et écrit les séances saisies et les pesées. Il ignore ce qu'il a écrit lui-même (RG33).
 - **Notifications locales :** reprogrammées après chaque saisie, d'après les données de l'API (RG42).
-- **Bonus photo :** `MealPhotoAnalyzer` n'existe que si iOS 27 et Apple Intelligence sont disponibles (`#available` et contrôle de disponibilité du modèle). Sinon, le bouton n'apparaît pas (RG28).
+- **Bonus photo : non réalisé pour le rendu.** Prévu : une analyse par Foundation Models, seulement si iOS 27 et Apple Intelligence sont disponibles (`#available` et contrôle de disponibilité du modèle), sinon pas de bouton (RG28).
 - **Langues :** catalogue `Localizable.xcstrings` en français et en anglais. Le nom d'un aliment est pris dans la langue de l'appareil (RG49).
 - **iPad :** mise en page adaptative, sans écran dédié.
 
