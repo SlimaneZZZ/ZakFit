@@ -90,6 +90,23 @@ Ces écarts viennent des décisions de Slimane du 07/12, complétées le 08/12. 
   - le contrôle RG18 affiche aussi un texte d'échec, avec l'écart toléré ;
   - un aliment personnalisé se supprime depuis sa fiche. Ce n'est pas maquetté.
 
+### Écarts du bonus photo (09/12, écran Photo meal — Proposal)
+
+L'app suit le plan du 09/12 pour la photo. Figma n'est pas corrigé.
+
+- **Accès :** le bouton « Photo » est dans l'éditeur d'un nouveau repas, à côté de « Ajouter un aliment ». Figma le place dans les en-têtes Aujourd'hui et Repas. Il n'est montré que sur iOS 27, si le modèle d'Apple sait lire une image.
+- **Titre :** « Photo d'un plat », et non « Repas en photo ».
+- **Avant l'analyse :** un écran de choix (« Choisir une photo », « Prendre une photo ») et une note de confidentialité. Pendant l'analyse, la photo s'affiche avec « Annuler l'analyse ». Ces états ne sont pas maquettés.
+- **Après l'analyse :** la photo est relâchée (RG28). L'en-tête affiche une icône et le nom du plat vu, et non la photo.
+- **Aucune présélection :** Figma montre des aliments déjà choisis (saumon, riz, brocolis) avec « ≈ g · touche pour ajuster ». L'app affiche le nom vu par le modèle, « 200 g estimés », « À choisir », puis jusqu'à trois résultats de la recherche. L'utilisateur coche le bon aliment.
+- **Recherche dans la ligne :** chaque ligne a un champ « Autre nom à chercher », prérempli avec le nom vu, et un bouton « Chercher » (jusqu'à cinq résultats). Sans résultat, la ligne dit « Aucun aliment trouvé pour « … ». Cherche un autre nom, ou retire la ligne. » Non maquetté.
+- **Grammes :** un champ par ligne, et non un réglage à toucher.
+- **Pas de « Ajouter un aliment oublié »** dans la feuille : l'aliment s'ajoute ensuite dans l'éditeur, par la recherche habituelle.
+- **Bouton :** « Ajouter au dîner » (ou au repas choisi) ajoute les lignes au brouillon, sans enregistrer. Figma dit « Valider et ajouter au dîner ». L'enregistrement reste le bouton de l'éditeur.
+- **Note :** « Analyse faite sur l'appareil… », sans le nom d'Apple Intelligence, et « appareil » au lieu d'« iPhone » (l'app tourne aussi sur iPad).
+- **Lecture de la photo :** « Lecture de la photo… » avec « Annuler », pendant que la photothèque rend l'image. Non maquetté.
+- **Erreurs :** un message et deux sorties, « Choisir une autre photo » (absente si le modèle est indisponible) et « Saisir à la main ». Non maquetté.
+
 ## 3. Back-office web
 
 | Cas d'utilisation | Priorité | Écrans |

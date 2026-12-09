@@ -73,7 +73,7 @@ Le diagramme `diagrammes/cas-utilisation.drawio` suit la méthode vue en cours :
 | UC13 | Créer un aliment personnalisé | Utilisateur (via UC12) | étend UC12, si l'aliment est introuvable | I | p. 12 |
 | UC14 | Ajouter un repas | Utilisateur | inclut UC12 (cas nominal : chaque ligne vient d'une recherche) ; étendu par UC15 et UC16 | I | p. 12-13 |
 | UC15 | Partir d'un repas favori | Utilisateur (via UC14) | étend UC14, si l'utilisateur choisit un favori | M | décision du 23/11 |
-| UC16 | Analyser la photo d'un plat | Utilisateur (via UC14), Modèle d'Apple | étend UC14, sur iOS 27 et sur un appareil compatible | B | décision du 23/11 |
+| UC16 | Analyser la photo d'un plat | Utilisateur (via UC14), Modèle d'Apple | étend UC14, à la création d'un repas, sur iOS 27 et sur un appareil compatible ; le modèle nomme les aliments vus, l'utilisateur choisit chaque aliment par la recherche (UC12) | B | décision du 23/11 |
 | UC17 | Gérer ses repas favoris | Utilisateur | — | M | décision du 23/11 |
 | UC18 | Consulter les repas d'une journée et les filtrer | Utilisateur | — | I | p. 13 |
 | UC19 | Modifier ou supprimer un repas | Utilisateur | — | I | — |
@@ -213,8 +213,12 @@ Format : « En tant que…, je veux…, afin de… », suivi des critères d'acc
 - Les totaux du repas et du jour, le tableau de bord et l'historique se mettent à jour.
 
 **US17 — Photo d'un plat (UC16, B).** En tant qu'utilisateur, je veux photographier mon assiette, afin d'obtenir une proposition de repas à valider.
-- Le bouton n'apparaît que sur iOS 27 et sur un appareil compatible.
-- La proposition est une liste d'aliments de la base avec leurs grammes. Chaque ligne est modifiable ou supprimable, et l'utilisateur peut en ajouter.
+- Le bouton « Photo » est dans l'éditeur d'un nouveau repas saisi à la main. Il n'apparaît que sur iOS 27, si le modèle d'Apple est disponible et sait lire une image.
+- Pas de photo pour un repas parti d'un favori, ni en modification (décision de Slimane, 09/12) : un repas n'a qu'une seule origine (manuel, favori ou photo), et l'API n'accepte les grammes estimés que pour l'origine photo. Pour un aliment oublié dans un repas parti d'un favori, la recherche classique suffit.
+- La photo vient de la photothèque ou de l'appareil photo. La lecture de la photo et l'analyse peuvent être annulées. Chaque échec a un message clair : modèle indisponible, refus, délai dépassé, modèle occupé, photo trop chargée, aucun aliment vu.
+- La proposition a une ligne par aliment vu, avec ses grammes estimés (« poulet · 200 g estimés »). Sous chaque ligne, les premiers résultats de la recherche d'aliments. Aucun aliment n'est choisi d'avance : l'utilisateur choisit celui de la base qui correspond.
+- Si le nom vu ne trouve rien, ou si l'utilisateur veut d'autres aliments, il cherche un autre nom dans la ligne : le champ est prérempli avec le nom vu, et les résultats sont ceux de la recherche de l'app, toujours sans présélection.
+- Chaque ligne a des grammes modifiables et peut être retirée. L'ajout au repas n'est possible que si chaque ligne gardée a un aliment. D'autres aliments s'ajoutent ensuite dans l'éditeur, comme d'habitude.
 - Rien n'est enregistré sans validation. La photo ne quitte pas l'appareil et n'est pas conservée (RG28).
 
 ### Objectifs, pesées, tableau de bord

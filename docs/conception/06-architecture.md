@@ -135,6 +135,7 @@ flowchart TB
     R --> API[APIClient<br>URLSession async/await]
     S --> HK[HealthKit]
     S --> UN[UserNotifications]
+    S --> FMS[Foundation Models<br>analyse de la photo]
     S --> KC[Keychain]
 ```
 
@@ -142,10 +143,10 @@ flowchart TB
 ios/ZakFit/
 ├── App/             ZakFitApp, AppEnvironment (racine de composition : crée et injecte les dépendances)
 ├── Features/        un dossier par écran : Auth, Onboarding, Dashboard, Meals, Activities, Goals, History, Settings, Health, Legal, Shell, Shared
-│   └── Meals/       MealsView, MealsViewModel, MealEditorView, MealEditorViewModel…
+│   └── Meals/       MealsView, MealsViewModel, MealEditorView, MealEditorViewModel, MealPhotoView, MealPhotoViewModel…
 ├── Domain/          modèles en valeurs (struct), enums de domaine, erreurs typées
 ├── Data/            APIClient, DTO, implémentations des dépôts, faux pour les tests et les aperçus (Fakes, DEBUG seulement)
-├── Services/        HealthKitService, HealthImporter, LocalNotificationScheduler, KeychainTokenStore
+├── Services/        HealthKitService, HealthImporter, LocalNotificationScheduler, KeychainTokenStore, SystemMealPhotoAnalyzer, MealPhotoImage
 ├── DesignSystem/    couleurs, typographie, espacements et composants tirés du Figma
 └── Resources/       Localizable.xcstrings (français, anglais)
 ```
@@ -171,7 +172,13 @@ ios/ZakFit/
 - **Back-office web :** le jeton est gardé en `sessionStorage`, et effacé à la fermeture de l'onglet. Les données sont insérées avec `textContent`, jamais `innerHTML`, contre l'injection de script (XSS).
 - **Santé :** l'autorisation est demandée type par type. ZakFit lit les séances, l'énergie active et le poids, et écrit les séances saisies et les pesées. Il ignore ce qu'il a écrit lui-même (RG33).
 - **Notifications locales :** reprogrammées après chaque saisie, d'après les données de l'API (RG42).
-- **Bonus photo : non réalisé pour le rendu.** Prévu : une analyse par Foundation Models, seulement si iOS 27 et Apple Intelligence sont disponibles (`#available` et contrôle de disponibilité du modèle), sinon pas de bouton (RG28).
+- **Bonus photo (UC16, RG28).** Le bouton « Photo » de l'éditeur n'existe qu'à la création d'un nouveau repas saisi à la main, et seulement si trois conditions sont réunies : iOS 27, le modèle d'Apple disponible (`SystemLanguageModel.default.availability`) et sa capacité de lecture d'image (`capabilities.contains(.vision)`). La décision tient dans une seule fonction testable, `MealPhotoAvailability.isAvailable`.
+  - **Pas de photo pour un repas parti d'un favori, ni en modification** (décision de Slimane, 09/12). Un repas n'a qu'une seule origine (`manual`, `favorite` ou `photo`), et l'API n'accepte `estimatedG` que pour l'origine `photo`. Pour un aliment oublié dans un repas parti d'un favori, la recherche classique suffit.
+  - **Protocole :** `MealPhotoAnalyzing` (`Domain/MealPhoto.swift`) a deux implémentations : `SystemMealPhotoAnalyzer` (Foundation Models, `@Generable`, image jointe au prompt) et `FakeMealPhotoAnalyzer` (DEBUG, tests et aperçus). `AppEnvironment` injecte l'analyseur.
+  - **Image :** la photo vient de `PhotosPicker`, ou de l'appareil photo quand il existe (`NSCameraUsageDescription`). La vue ne fait que fournir une fonction de lecture ; `MealPhotoViewModel` la lance dans une tâche annulable. « Fermer », « Annuler », un glissement de la feuille (`onDisappear`) ou une autre photo annulent la lecture, et l'analyseur n'est alors jamais appelé. `MealPhotoImage` réduit la photo à 1024 px au plus avec ImageIO, et encode en JPEG celle de l'appareil photo, toujours en mémoire et hors du thread principal (tâche détachée). La photo n'est jamais écrite sur disque ni envoyée. La photo réduite et les données lues sont relâchées dès la fin de l'analyse : la recherche des aliments tourne dans une autre tâche, qui ne les retient pas. Seule exception : après un délai dépassé, le travail du modèle garde l'image jusqu'à ce qu'il rende la main.
+  - **Analyse :** `MealPhotoViewModel` (sans SwiftUI) lance l'analyse avec un délai de 60 s (`MealPhotoDeadline`) et peut l'annuler. Une réponse arrivée après l'annulation ou après une nouvelle photo est ignorée (numéro d'analyse). Chaque échec a son message : modèle indisponible (ressources absentes, capacité ou langue non prises en charge), refus, délai dépassé, modèle occupé, demande trop grande, aucun aliment vu, image illisible. Le classement des erreurs du modèle tient dans `MealPhotoAnalysisError.init(_: MealPhotoModelFailure)`, testable sans iOS 27. Une annulation levée par le modèle sans que l'utilisateur ait annulé devient une erreur affichée.
+  - **Proposition :** une ligne par aliment vu, « poulet · 200 g estimés ». Sous chaque ligne, les trois premiers résultats de la recherche d'aliments existante (`FoodRepository`, même règle que UC12). Chaque ligne a aussi son champ de recherche, prérempli avec le nom vu : « Chercher » affiche jusqu'à cinq résultats de la recherche de l'app pour un autre nom, sans présélection. Aucun aliment n'est présélectionné : l'utilisateur choisit. Une nouvelle recherche oublie l'aliment choisi, et la réponse d'une recherche plus ancienne est ignorée. Un jeton expiré (401) pendant une recherche ferme la session sans rien changer aux lignes. Les grammes se corrigent et une ligne se retire. « Ajouter au repas » ne s'active que si chaque ligne gardée a un aliment et des grammes valides.
+  - **Enregistrement :** les lignes rejoignent le brouillon de l'éditeur avec leurs grammes estimés (`MealLineInput.estimatedG`). Le repas passe alors en origine `photo`. Rien n'est envoyé avant la validation de l'éditeur. `estimatedG` part dans le `POST /meals` d'un repas photo seulement, jamais dans un `PUT`.
 - **Langues :** catalogue `Localizable.xcstrings` en français et en anglais. Le nom d'un aliment est pris dans la langue de l'appareil (RG49).
 - **iPad :** mise en page adaptative, sans écran dédié.
 
