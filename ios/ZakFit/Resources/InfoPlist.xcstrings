@@ -3,7 +3,6 @@
   "strings" : {
     "NSCameraUsageDescription" : {
       "comment" : "Raison de l'accès à l'appareil photo (photo d'un plat), affichée par iOS.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {

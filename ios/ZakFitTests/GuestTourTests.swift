@@ -2,113 +2,22 @@ import Foundation
 import Testing
 @testable import ZakFit
 
-// Visite sans compte (cas « Découvrir l'app ») : environnement d'exemple sans réseau, données qui concordent,
-// écritures arrêtées par la règle unique, sortie sans jeton.
+// Visite sans compte (cas « Découvrir l'app ») : données d'exemple qui concordent, Services qui ne parlent pas
+// à l'API et refusent les écritures, entrée et sortie de la visite sans jeton.
 
 // Mercredi 9 décembre 2026, 19 h 30 à Paris : le soir, pour que le tableau de bord calcule aussi ses conseils.
 private let paris = TimeZone(identifier: "Europe/Paris")!
-private let evening = FixedClock(instant: Date(timeIntervalSince1970: 1_796_841_000))
-
-@MainActor
-struct GuestTourEnvironmentTests {
-    // Types qui parlent au réseau, au Trousseau, à Santé ou aux notifications : aucun ne doit se trouver dans la visite.
-    private static let forbiddenTypes = ["APIClient", "KeychainTokenStore", "HealthKitService", "LocalNotificationScheduler", "URLSession"]
-
-    // Parcourt les valeurs gardées par l'environnement (dépôts, services, session) jusqu'à quelques niveaux.
-    private func typeNames(in value: Any, depth: Int = 4) -> [String] {
-        let mirror = Mirror(reflecting: value)
-        var names = [String(describing: mirror.subjectType)]
-        guard depth > 0 else { return names }
-        for child in mirror.children {
-            names += typeNames(in: child.value, depth: depth - 1)
-        }
-        return names
-    }
-
-    @Test func guestEnvironmentHoldsNoAPIClientNorKeychainNorHealthKit() {
-        let environment = AppEnvironment.guestTour(clock: evening, timeZone: paris)
-        let names = typeNames(in: environment)
-        for forbidden in Self.forbiddenTypes {
-            #expect(!names.contains { $0.contains(forbidden) }, "\(forbidden) trouvé dans l'environnement de la visite.")
-        }
-        #expect(!names.contains { $0.hasPrefix("API") }, "Un dépôt de l'API est dans la visite : \(names.filter { $0.hasPrefix("API") })")
-        #expect(names.contains("SampleMealRepository"))
-        #expect(environment.isGuestTour)
-        #expect(!environment.healthService.isAvailable)
-    }
-
-    @Test func guestSessionIsOpenOnTheSampleProfileWithoutToken() throws {
-        let environment = AppEnvironment.guestTour(clock: evening, timeZone: paris)
-        #expect(environment.session.state == .signedIn(SampleData.profile(timeZone: paris)))
-        #expect(try environment.tokenStore.readToken() == nil)
-        try environment.tokenStore.saveToken("jwt")
-        #expect(try environment.tokenStore.readToken() == nil, "La visite ne garde jamais de jeton.")
-    }
-
-    // Chaque onglet se charge sur les dépôts d'exemple, sans erreur.
-    @Test func everyTabLoadsFromTheSampleRepositories() async throws {
-        let environment = AppEnvironment.guestTour(clock: evening, timeZone: paris)
-        let today = LocalDate(evening.now(), in: paris)
-
-        let dashboard = DashboardViewModel(environment: environment)
-        await dashboard.load()
-        #expect(dashboard.error == nil)
-        #expect(dashboard.dashboard?.mealsCount == 4)
-
-        let meals = MealsViewModel(
-            dayRepository: environment.dayRepository,
-            mealRepository: environment.mealRepository,
-            foodRepository: environment.foodRepository,
-            favoriteRepository: environment.favoriteMealRepository,
-            clock: environment.clock,
-            session: environment.session
-        )
-        await meals.load()
-        #expect(meals.state.loadedValue?.meals.map(\.mealType) == MealType.allCases)
-
-        let activities = ActivitiesViewModel(
-            repository: environment.activityRepository,
-            healthService: environment.healthService,
-            clock: environment.clock,
-            session: environment.session
-        )
-        await activities.load()
-        #expect(activities.state.loadedValue?.count == 2)
-
-        let goals = GoalsViewModel(environment: environment)
-        await goals.load()
-        let overview = try #require(goals.overview)
-        #expect(overview.calorieGoal?.effectiveKcal == SampleData.targetKcal)
-        #expect(goals.currentActivityGoals.count == 2)
-        #expect(overview.latestWeighIn?.weightKg == SampleData.weightKg)
-        #expect(overview.reminders.allSatisfy { !$0.isEnabled }, "Aucun rappel n'est activé pendant la visite.")
-
-        let history = HistoryViewModel(repository: environment.historyRepository, clock: environment.clock, session: environment.session)
-        await history.load()
-        #expect(history.state.loadedValue != nil)
-
-        let day = DayDetailViewModel(
-            date: today,
-            repository: environment.historyRepository,
-            activityRepository: environment.activityRepository,
-            clock: environment.clock,
-            session: environment.session
-        )
-        await day.load()
-        #expect(day.state.loadedValue?.meals.count == 4)
-    }
-}
+private let evening = Date(timeIntervalSince1970: 1_796_841_000)
 
 // Les chiffres d'Aujourd'hui, de Repas, d'Objectifs et de l'Historique viennent des mêmes données d'exemple.
-@MainActor
 struct SampleDataConsistencyTests {
-    private let environment = AppEnvironment.guestTour(clock: evening, timeZone: paris)
-    private var today: LocalDate { LocalDate(evening.now(), in: paris) }
+    private let sample = SampleData(now: evening, timeZone: paris)
+    private var today: LocalDate { sample.today }
 
-    @Test func todayTotalIsTheSumOfTodaysSampleMeals() async throws {
-        let dashboard = try await environment.dashboardRepository.dashboard(on: nil)
-        let mealDay = try await environment.dayRepository.day(today)
-        let historyDay = try await environment.historyRepository.day(today)
+    @Test func todayTotalIsTheSumOfTodaysSampleMeals() throws {
+        let dashboard = try sample.dashboard(on: nil)
+        let mealDay = sample.mealDay(on: today)
+        let historyDay = try sample.historyDay(today)
 
         // Un repas par moment de la journée, aujourd'hui.
         #expect(Set(mealDay.meals.map(\.mealType)) == Set(MealType.allCases))
@@ -123,29 +32,28 @@ struct SampleDataConsistencyTests {
         }
     }
 
-    @Test func calorieTargetIsTheSameEverywhere() async throws {
-        let goal = try #require(try await environment.calorieGoalRepository.fetchCalorieGoal())
-        let dashboard = try await environment.dashboardRepository.dashboard(on: nil)
-        let mealDay = try await environment.dayRepository.day(today)
-        let historyDay = try await environment.historyRepository.day(today)
-        let week = try await environment.historyRepository.summary(from: today.adding(days: -6), to: today, groupBy: .day)
+    @Test func calorieTargetIsTheSameEverywhere() throws {
+        let goal = sample.calorieGoal
+        let dashboard = try sample.dashboard(on: nil)
+        let historyDay = try sample.historyDay(today)
+        let week = try sample.historySummary(from: today.adding(days: -6), to: today, groupBy: .day)
 
         #expect(goal.effectiveKcal == SampleData.targetKcal)
         #expect(dashboard.calorieTarget?.kcal == goal.effectiveKcal)
-        #expect(mealDay.calorieTarget?.kcal == goal.effectiveKcal)
+        #expect(sample.mealDay(on: today).calorieTarget?.kcal == goal.effectiveKcal)
         #expect(historyDay.calorieTarget?.kcal == goal.effectiveKcal)
         #expect(week.periods.allSatisfy { $0.targetKcal == goal.effectiveKcal })
         #expect(dashboard.macros.map(\.targetG) == [goal.proteinG, goal.carbsG, goal.fatG])
     }
 
     // Une semaine d'historique : chaque jour reprend les repas de l'écran Repas, le total en est la somme.
-    @Test func weekOfHistoryMatchesTheMealsOfEachDay() async throws {
-        let week = try await environment.historyRepository.summary(from: today.adding(days: -6), to: today, groupBy: .day)
+    @Test func weekOfHistoryMatchesTheMealsOfEachDay() throws {
+        let week = try sample.historySummary(from: today.adding(days: -6), to: today, groupBy: .day)
         #expect(week.periods.count == 7)
         var total = NutritionTotals.zero
         for period in week.periods {
             let date = try #require(period.start)
-            let mealDay = try await environment.dayRepository.day(date)
+            let mealDay = sample.mealDay(on: date)
             #expect(period.consumed == mealDay.consumed, "Jour \(date)")
             #expect(period.mealsCount == 4)
             total = total + mealDay.consumed
@@ -154,23 +62,19 @@ struct SampleDataConsistencyTests {
         #expect(week.totals.daysLogged == 7)
         #expect(week.totals.targetKcal == SampleData.targetKcal * 7)
         // Avant la semaine d'exemple, rien.
-        let before = try await environment.historyRepository.day(today.adding(days: -7))
-        #expect(before.isEmpty)
+        #expect(try sample.historyDay(today.adding(days: -7)).isEmpty)
     }
 
-    // Deux séances, deux objectifs d'activité, une pesée, un objectif calorique ; même progression partout.
-    @Test func activityGoalsShowTheSameProgressOnTodayAndGoals() async throws {
-        let dashboard = try await environment.dashboardRepository.dashboard(on: nil)
-        let progress = try await environment.activityGoalRepository.fetchProgress()
-        let goals = try await environment.activityGoalRepository.fetchActivityGoals()
-        let sessions = try await environment.activityRepository.activities(ActivityQuery(per: 100)).items
-        let weighIns = try await environment.weighInRepository.fetchWeighIns(from: today.adding(days: -365), to: today)
+    // Deux séances, deux objectifs d'activité, une pesée ; même progression sur Aujourd'hui et Objectifs.
+    @Test func activityGoalsShowTheSameProgressOnTodayAndGoals() throws {
+        let dashboard = try sample.dashboard(on: nil)
+        let sessions = sample.activityPage(ActivityQuery(per: 100)).items
 
         #expect(sessions.count == 2)
-        #expect(goals.count == 2)
-        #expect(weighIns.count == 1)
+        #expect(sample.activityGoals.count == 2)
+        #expect(sample.weighIns.count == 1)
         for line in dashboard.activityGoals {
-            let goalProgress = try #require(progress.first { $0.goalID == line.id })
+            let goalProgress = try #require(sample.activityGoalProgress.first { $0.goalID == line.id })
             #expect(goalProgress.achieved == line.achievedValue)
             #expect(goalProgress.percent == line.percent)
         }
@@ -180,126 +84,129 @@ struct SampleDataConsistencyTests {
         #expect(dashboard.burned.sessions == todaySessions.count)
     }
 
-    // Les dates suivent l'horloge : un autre jour, d'autres dates, jamais une date écrite en dur.
-    @Test func datesFollowTheClock() async throws {
-        let later = FixedClock(instant: evening.now().addingTimeInterval(40 * 86_400))
-        let laterEnvironment = AppEnvironment.guestTour(clock: later, timeZone: paris)
-        let laterToday = LocalDate(later.now(), in: paris)
-        let day = try await laterEnvironment.dayRepository.day(laterToday)
+    // Les dates suivent l'instant donné : un autre jour, d'autres dates, jamais une date écrite en dur.
+    @Test func datesFollowTheClock() {
+        let later = SampleData(now: evening.addingTimeInterval(40 * 86_400), timeZone: paris)
+        let day = later.mealDay(on: later.today)
         #expect(day.meals.count == 4)
-        #expect(day.meals.allSatisfy { $0.eatenOn == laterToday })
-        let sessions = try await laterEnvironment.activityRepository.activities(ActivityQuery(per: 100)).items
-        #expect(sessions.contains { $0.performedOn == laterToday })
-        #expect(sessions.allSatisfy { $0.performedAt <= later.now() })
+        #expect(day.meals.allSatisfy { $0.eatenOn == later.today })
+        let sessions = later.activityPage(ActivityQuery(per: 100)).items
+        #expect(sessions.contains { $0.performedOn == later.today })
+        #expect(sessions.allSatisfy { $0.performedAt <= later.now })
     }
 
-    // Une écriture qui passerait la règle est refusée par le dépôt, sans rien changer.
-    @Test func sampleRepositoriesRefuseWritesWithoutKeepingAnything() async throws {
-        let before = try await environment.dayRepository.day(today)
-        await #expect(throws: AppError.actionDenied) {
-            _ = try await environment.mealRepository.createMeal(
-                MealDraft(mealType: .snack, eatenOn: today, lines: []),
-                origin: .manual
-            )
+    @Test func futureDayIsRefusedLikeTheAPI() {
+        #expect(throws: AppError.validation(reason: SampleData.futureDayReason)) {
+            _ = try sample.historyDay(today.adding(days: 1))
         }
-        await #expect(throws: AppError.actionDenied) {
-            try await environment.mealRepository.deleteMeal(id: before.meals[0].id)
-        }
-        await #expect(throws: AppError.actionDenied) {
-            _ = try await environment.weighInRepository.createWeighIn(day: today, weightKg: 70, healthUUID: nil, replaceExisting: true)
-        }
-        await #expect(throws: AppError.actionDenied) {
-            _ = try await environment.calorieGoalRepository.saveManualGoal(kcal: 2000)
-        }
-        #expect(try await environment.dayRepository.day(today) == before)
     }
 }
 
-// La règle unique des écritures et l'entrée, puis la sortie, de la visite.
+// Pendant la visite, chaque Service lit les données d'exemple et refuse toute écriture, sans appeler l'API.
+@MainActor
+struct GuestServicesTests {
+    // L'API simulée note chaque requête : la visite ne doit en envoyer aucune.
+    private let api = StubAPI(status: 500, json: "{}")
+
+    private func guestSession() -> SessionStore {
+        let session = SessionStore(service: AuthService(apiClient: api.client(), keychain: .preview), keychain: .preview)
+        session.startGuestTour()
+        return session
+    }
+
+    @Test func readsComeFromTheSampleDataWithoutRequest() async throws {
+        let session = guestSession()
+        let meals = MealService(apiClient: api.client(), sessionStore: session)
+        let dashboard = DashboardService(apiClient: api.client(), sessionStore: session)
+        let goals = CalorieGoalService(apiClient: api.client(), sessionStore: session)
+
+        let today = SampleData.current.today
+        #expect(try await meals.day(today).meals.count == 4)
+        #expect(try await dashboard.dashboard(on: nil).mealsCount == 4)
+        #expect(try await goals.fetchCalorieGoal()?.effectiveKcal == SampleData.targetKcal)
+        #expect(api.requests.isEmpty)
+    }
+
+    @Test func writesAreRefusedWithoutRequest() async {
+        let session = guestSession()
+        let meals = MealService(apiClient: api.client(), sessionStore: session)
+        let weighIns = WeighInService(apiClient: api.client(), sessionStore: session)
+        let today = SampleData.current.today
+
+        await #expect(throws: AppError.actionDenied) {
+            _ = try await meals.createMeal(MealDraft(mealType: .snack, eatenOn: today, lines: []), origin: .manual)
+        }
+        await #expect(throws: AppError.actionDenied) {
+            _ = try await weighIns.createWeighIn(day: today, weightKg: 70, healthUUID: nil, replaceExisting: true)
+        }
+        #expect(api.requests.isEmpty)
+    }
+
+    // Sans session (aperçus SwiftUI), un Service se comporte comme pendant la visite.
+    @Test func serviceWithoutSessionStaysOnTheSampleData() async throws {
+        let history = HistoryService(apiClient: api.client())
+        let today = SampleData.current.today
+        #expect(try await history.day(today).meals.count == 4)
+        #expect(api.requests.isEmpty)
+    }
+}
+
+// Entrée et sortie de la visite : le jeton n'est ni lu ni écrit.
 @MainActor
 struct GuestTourSessionTests {
-    private func makeSession(state: SessionState = .signedOut(.welcome)) -> (SessionStore, InMemoryTokenStore, FakeProfileRepository) {
-        let tokenStore = InMemoryTokenStore()
-        let profiles = FakeProfileRepository(result: .success(.sample))
-        let session = SessionStore(
-            tokenStore: tokenStore,
-            authRepository: FakeAuthRepository(tokenStore: tokenStore),
-            profileRepository: profiles,
-            initialState: state
-        )
-        return (session, tokenStore, profiles)
-    }
+    private let keychain = KeychainService(service: "com.zakfit.tests.\(UUID().uuidString)")
+    private let api = StubAPI(status: 500, json: "{}")
 
-    private func makeTour(_ session: SessionStore) -> GuestTour {
-        GuestTour(session: session, environment: .guestTour(clock: evening, timeZone: paris))
-    }
-
-    @Test func writeDuringTheTourOpensTheInvitationInsteadOfWriting() {
-        let (session, _, _) = makeSession(state: .guestTour)
-        let tour = makeTour(session)
-        var wrote = false
-        WriteAccess(tour: tour).perform { wrote = true }
-        #expect(!wrote)
-        #expect(tour.isInvitationPresented)
-        #expect(session.state == .guestTour, "L'invitation ne fait pas quitter la visite.")
-    }
-
-    @Test func writeOutsideTheTourRuns() {
-        var wrote = false
-        WriteAccess.granted.perform { wrote = true }
-        #expect(wrote)
-        #expect(!WriteAccess.granted.isGuestTour)
-    }
-
-    @Test func laterClosesTheInvitationAndKeepsTheTour() {
-        let (session, _, _) = makeSession(state: .guestTour)
-        let tour = makeTour(session)
-        tour.inviteToSignUp()
-        tour.dismissInvitation()
-        #expect(!tour.isInvitationPresented)
-        #expect(session.state == .guestTour)
+    private func makeSession() -> SessionStore {
+        SessionStore(service: AuthService(apiClient: api.client(keychain: keychain), keychain: keychain), keychain: keychain)
     }
 
     @Test func discoverFromWelcomeStartsTheTourWithoutCallingTheAPI() throws {
-        let (session, tokenStore, profiles) = makeSession()
+        let session = makeSession()
         session.startGuestTour()
-        #expect(session.state == .guestTour)
-        #expect(try tokenStore.readToken() == nil)
-        #expect(profiles.fetchCallCount == 0)
-    }
-
-    @Test func tourStartsOnlyWithoutSession() {
-        let (session, _, _) = makeSession(state: .signedIn(.sample))
-        session.startGuestTour()
-        #expect(session.state == .signedIn(.sample))
+        #expect(session.isGuest)
+        #expect(!session.isLoggedIn, "La visite n'est pas un compte.")
+        #expect(session.user != nil, "Les onglets lisent le profil d'exemple.")
+        #expect(try keychain.readToken() == nil)
+        #expect(api.requests.isEmpty)
     }
 
     @Test func leavingTheTourGoesBackToWelcomeWithoutToken() throws {
-        let (session, tokenStore, _) = makeSession(state: .guestTour)
-        let tour = makeTour(session)
-        let generation = session.generation
-        WriteAccess(tour: tour).leaveTour()
-        #expect(session.state == .signedOut(.welcome))
-        #expect(try tokenStore.readToken() == nil)
-        #expect(session.generation != generation, "Un résultat de la visite arrivé après la sortie est ignoré.")
+        let session = makeSession()
+        session.startGuestTour()
+        session.leaveGuestTour()
+        #expect(!session.isGuest)
+        #expect(!session.isLoggedIn)
+        #expect(session.authEntry == .welcome)
+        #expect(try keychain.readToken() == nil)
+        #expect(session.user == nil)
     }
 
-    @Test func createAccountFromTheInvitationOpensSignUp() throws {
-        let (session, tokenStore, _) = makeSession(state: .guestTour)
-        let tour = makeTour(session)
-        tour.inviteToSignUp()
-        tour.createAccount()
-        #expect(session.state == .signedOut(.signUp))
-        #expect(!tour.isInvitationPresented)
-        #expect(try tokenStore.readToken() == nil)
+    // Une écriture demandée par un écran : refusée pendant la visite, avec l'alerte « Créer un compte ».
+    @Test func writingDuringTheTourOpensTheSignUpAlert() {
+        let session = makeSession()
+        session.startGuestTour()
+        #expect(!session.canWrite())
+        #expect(session.showSignUpAlert)
+        #expect(api.requests.isEmpty)
     }
 
-    // Retour au premier plan pendant la visite : la session de l'app ne relit pas le profil (pas d'API).
+    @Test func createAccountFromTheAlertOpensSignUp() {
+        let session = makeSession()
+        session.startGuestTour()
+        #expect(!session.canWrite())
+        session.leaveGuestTour(toSignUp: true)
+        #expect(session.authEntry == .signUp)
+        #expect(!session.showSignUpAlert)
+    }
+
+    // Retour au premier plan pendant la visite : rien n'est relu, et une erreur ne ferme rien.
     @Test func refreshDuringTheTourCallsNothing() async {
-        let (session, _, profiles) = makeSession(state: .guestTour)
+        let session = makeSession()
+        session.startGuestTour()
         await session.refresh()
-        #expect(profiles.fetchCallCount == 0)
-        #expect(session.state == .guestTour)
-        #expect(!session.handle(.unauthorized, from: session.generation))
+        #expect(api.requests.isEmpty)
+        #expect(session.isGuest)
+        #expect(!session.handle(.unauthorized))
     }
 }

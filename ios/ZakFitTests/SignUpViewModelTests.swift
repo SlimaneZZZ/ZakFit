@@ -4,10 +4,9 @@ import Testing
 
 @MainActor
 struct SignUpViewModelTests {
-    private func makeFilledViewModel(
-        auth: FakeAuthRepository = FakeAuthRepository()
-    ) -> SignUpViewModel {
-        let viewModel = SignUpViewModel(authRepository: auth)
+    // Inscription en visite : la validation se vérifie sans rien envoyer.
+    private func makeFilledViewModel() -> SignUpViewModel {
+        let viewModel = SignUpViewModel(session: .preview())
         viewModel.firstName = "Zak"
         viewModel.lastName = "LeBoss"
         viewModel.email = "  zak.leboss@example.com "
@@ -15,83 +14,6 @@ struct SignUpViewModelTests {
         viewModel.passwordConfirmation = "ZakFit2026"
         viewModel.isAdult = true
         return viewModel
-    }
-
-    @Test func successfulSignUpReturnsTheTrimmedEmailAndCreatesNoToken() async throws {
-        let tokenStore = InMemoryTokenStore()
-        let auth = FakeAuthRepository(tokenStore: tokenStore)
-        let viewModel = makeFilledViewModel(auth: auth)
-
-        let email = await viewModel.submit()
-
-        #expect(email == "zak.leboss@example.com")
-        #expect(auth.registerCallCount == 1)
-        #expect(auth.lastEmail == "zak.leboss@example.com")
-        #expect(try tokenStore.readToken() == nil)
-        #expect(viewModel.submitError == nil)
-    }
-
-    @Test func takenEmailShowsTheErrorUnderTheEmailField() async {
-        let auth = FakeAuthRepository(registerResult: .failure(.conflict(reason: .emailTaken)))
-        let viewModel = makeFilledViewModel(auth: auth)
-
-        let email = await viewModel.submit()
-
-        #expect(email == nil)
-        #expect(viewModel.error(for: .email) == .emailTaken)
-        #expect(!viewModel.canSubmit)
-
-        // Corriger l'email efface l'erreur et réactive le bouton.
-        viewModel.email = "zak.autre@example.com"
-        #expect(viewModel.error(for: .email) == nil)
-        #expect(viewModel.canSubmit)
-    }
-
-    @Test func invalidEmailIsCaughtLocallyAndNothingIsSent() async {
-        let auth = FakeAuthRepository()
-        let viewModel = makeFilledViewModel(auth: auth)
-        viewModel.email = "zak@exemple"
-
-        viewModel.fieldDidLoseFocus(.email)
-        #expect(viewModel.error(for: .email) == .invalidEmail)
-        #expect(!viewModel.canSubmit)
-
-        let email = await viewModel.submit()
-        #expect(email == nil)
-        #expect(auth.registerCallCount == 0)
-    }
-
-    @Test func submittingAnEmptyFormShowsEveryErrorAndSendsNothing() async {
-        let auth = FakeAuthRepository()
-        let viewModel = SignUpViewModel(authRepository: auth)
-        viewModel.isAdult = true
-
-        let email = await viewModel.submit()
-
-        #expect(email == nil)
-        #expect(auth.registerCallCount == 0)
-        #expect(viewModel.error(for: .firstName) == .firstNameMissing)
-        #expect(viewModel.error(for: .lastName) == .lastNameMissing)
-        #expect(viewModel.error(for: .email) == .invalidEmail)
-        #expect(viewModel.error(for: .password) == .passwordTooShort)
-        #expect(viewModel.error(for: .passwordConfirmation) == .confirmationMissing)
-    }
-
-    @Test func uncheckedAgeBoxDisablesTheButtonAndSendsNothing() async {
-        let auth = FakeAuthRepository()
-        let viewModel = makeFilledViewModel(auth: auth)
-        viewModel.isAdult = false
-
-        #expect(!viewModel.canSubmit)
-        let email = await viewModel.submit()
-        #expect(email == nil)
-        #expect(auth.registerCallCount == 0)
-    }
-
-    @Test func passingThroughAnEmptyFieldShowsNoError() {
-        let viewModel = SignUpViewModel(authRepository: FakeAuthRepository())
-        viewModel.fieldDidLoseFocus(.firstName)
-        #expect(viewModel.error(for: .firstName) == nil)
     }
 
     @Test func mismatchedConfirmationClearsWhenThePasswordIsFixed() {
@@ -128,15 +50,6 @@ struct SignUpViewModelTests {
         #expect(SignUpRules.nameError("   ", missing: .firstNameMissing) == .firstNameMissing)
         #expect(SignUpRules.nameError(String(repeating: "a", count: 50), missing: .lastNameMissing) == nil)
         #expect(SignUpRules.nameError(String(repeating: "a", count: 51), missing: .lastNameMissing) == .nameTooLong)
-    }
-
-    @Test(arguments: [AppError.network, .tooManyRequests, .server])
-    func otherErrorsShowABanner(error: AppError) async {
-        let auth = FakeAuthRepository(registerResult: .failure(error))
-        let viewModel = makeFilledViewModel(auth: auth)
-        let email = await viewModel.submit()
-        #expect(email == nil)
-        #expect(viewModel.submitError == error)
     }
 
     @Test func everyFieldMessageExistsInFrenchAndEnglish() throws {

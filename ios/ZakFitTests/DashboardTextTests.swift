@@ -3,6 +3,7 @@ import Testing
 @testable import ZakFit
 
 // Textes des 5 codes (RG49), en français et en anglais, avec les arrondis de l'API.
+@MainActor
 struct DashboardTextTests {
     private func resolve(_ resource: LocalizedStringResource, in language: String) -> String {
         var resource = resource
@@ -71,6 +72,7 @@ struct DashboardTextTests {
 }
 
 // Groupement des milliers gardé dans les phrases composées (« 1 134 kcal » en français).
+@MainActor
 struct DashboardTextGroupingTests {
     @Test func thousandsKeepTheirSeparator() {
         let expected = DashboardFormat.whole(1134)
@@ -82,27 +84,14 @@ struct DashboardTextGroupingTests {
     // Même chemin que l'écran : JSON de l'API décodé, puis résolution sans locale imposée.
     @Test @MainActor func decodedSuggestionKeepsSeparator() async throws {
         let json = DashboardFixtures.morning.replacingOccurrences(of: "\"kcal\":726.25", with: "\"kcal\":1134")
-        let repository = StubbedGroupingRepository(json: json)
-        let dashboard = try await repository.dashboard(on: nil)
+        let api = StubAPI(status: 200, json: json)
+        let service = DashboardService(apiClient: api.client(), sessionStore: api.session())
+        let dashboard = try await service.dashboard(on: nil)
         let kcal = try #require(dashboard.recommendations.compactMap { recommendation -> Decimal? in
             if case .activitySuggestion(_, _, _, let kcal) = recommendation { return kcal } else { return nil }
         }.first)
         let text = String(localized: DashboardText.activitySuggestion(minutes: 105, activityName: "Course lente", kcal: kcal))
         #expect(text.hasSuffix("· \(DashboardFormat.whole(1134)) kcal"))
         #expect(DashboardFormat.whole(kcal).count == 5)
-    }
-}
-
-private struct StubbedGroupingRepository: DashboardRepository {
-    let api: StubAPI
-    private let repository: APIDashboardRepository
-
-    init(json: String) {
-        api = StubAPI(status: 200, json: json)
-        repository = APIDashboardRepository(client: api.client(tokenStore: InMemoryTokenStore(token: "jwt")))
-    }
-
-    func dashboard(on date: LocalDate?) async throws -> Dashboard {
-        try await repository.dashboard(on: date)
     }
 }

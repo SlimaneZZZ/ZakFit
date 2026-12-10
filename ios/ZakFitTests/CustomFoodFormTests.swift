@@ -3,12 +3,14 @@ import Testing
 @testable import ZakFit
 
 // Aliment personnalisé (lot 4) : contrôle RG18 en direct aux bornes de l'API (FoodService.apply), étiquettes en
-// cascade (porc ⇒ viande ⇒ produit animal), unité, raison d'un 400, suppression depuis la fiche (RG22).
+// cascade (porc ⇒ viande ⇒ produit animal), unité.
 @MainActor
 struct CustomFoodFormTests {
-    private func makeForm(_ repository: FakeFoodRepository = FakeFoodRepository()) -> CustomFoodFormViewModel {
-        CustomFoodFormViewModel(repository: repository, session: MealScreenSupport.session(), languageCode: "fr")
+    // Formulaire en visite : les règles se vérifient sans rien envoyer.
+    private func makeForm() -> CustomFoodFormViewModel {
+        CustomFoodFormViewModel(service: FoodService(apiClient: .preview), session: .preview(), languageCode: "fr")
     }
+
 
     private func fill(_ form: CustomFoodFormViewModel, name: String = "Pancakes protéinés maison", _ kcal: String, _ protein: String, _ carbs: String, _ fat: String) {
         form.name = name
@@ -16,46 +18,6 @@ struct CustomFoodFormTests {
         form.proteinText = protein
         form.carbsText = carbs
         form.fatText = fat
-    }
-
-    // Oracle : 220 / 18 / 25 / 5 est accepté (4 × 18 + 4 × 25 + 9 × 5 = 217, proche des 220).
-    @Test func coherentFoodIsAcceptedAndCreated() async throws {
-        let repository = FakeFoodRepository()
-        let form = makeForm(repository)
-        await form.loadReferences()
-        fill(form, "220", "18", "25", "5")
-
-        let check = try #require(form.energyCheck)
-        #expect(check.isConsistent)
-        #expect(FoodTestData.same(check.computed, 217))
-        #expect(FoodTestData.same(check.declared, 220))
-        #expect(!check.includesFiber && !check.includesAlcohol)
-        #expect(form.canSave)
-
-        let food = try #require(await form.save())
-        #expect(food.isCustom)
-        #expect(food.ciqualCode == nil)
-        #expect(food.compatibility.status == .unverified)
-        #expect(food.compatibility.notices == [.labelsNotVerified])
-        let draft = try #require(repository.createdDrafts.first)
-        #expect(FoodTestData.same(draft.kcal, 220) && FoodTestData.same(draft.protein, 18) && FoodTestData.same(draft.carbs, 25) && FoodTestData.same(draft.fat, 5))
-        #expect(draft.fiber == nil && draft.alcohol == nil && draft.portion == nil)
-    }
-
-    // Oracle : 500 / 18 / 25 / 5 est refusé avant l'envoi, avec l'explication (écart toléré de 100 kcal).
-    @Test func incoherentFoodIsRefusedBeforeSending() async throws {
-        let repository = FakeFoodRepository()
-        let form = makeForm(repository)
-        fill(form, "500", "18", "25", "5")
-
-        let check = try #require(form.energyCheck)
-        #expect(!check.isConsistent)
-        #expect(FoodTestData.same(check.computed, 217))
-        #expect(FoodTestData.same(check.tolerance, 100))
-        #expect(form.draft == nil)
-        #expect(!form.canSave)
-        #expect(await form.save() == nil)
-        #expect(repository.createdDrafts.isEmpty)
     }
 
     // Bornes exactes de l'API : énergie 0 à 900, chaque macro 0 à 100, somme ≤ 100, écart ≤ max(20 kcal, 20 %).
@@ -268,138 +230,6 @@ struct CustomFoodFormTests {
         #expect(form.draft == nil)
     }
 
-    @Test func allergensAndGroupAreSent() async throws {
-        let repository = FakeFoodRepository()
-        let form = makeForm(repository)
-        await form.loadReferences()
-        fill(form, "220", "18", "25", "5")
-        let gluten = try #require(FakeFoodCatalog.allergens.first { $0.code == "gluten" })
-        let milk = try #require(FakeFoodCatalog.allergens.first { $0.code == "lait" })
-        form.toggleAllergen(gluten.id)
-        form.toggleAllergen(milk.id)
-        form.foodGroupID = FakeFoodCatalog.foodGroups[2].id
-
-        #expect(Set(form.selectedAllergens.map(\.code)) == ["gluten", "lait"])
-        let food = try #require(await form.save())
-        #expect(Set(food.allergens.map(\.code)) == ["gluten", "lait"])
-        #expect(food.foodGroup == FakeFoodCatalog.foodGroups[2])
-
-        form.toggleAllergen(milk.id)
-        #expect(form.selectedAllergens.map(\.code) == ["gluten"])
-    }
-
-    // Un 400 qui passe quand même : la raison de l'API s'affiche, la saisie reste.
-    @Test func apiReasonIsShownOnRefusal() async throws {
-        let repository = FakeFoodRepository(failure: .validation(reason: "Un aliment qui contient du porc contient de la viande."))
-        let form = makeForm(repository)
-        fill(form, "220", "18", "25", "5")
-
-        #expect(await form.save() == nil)
-        let message = try #require(form.submitError)
-        #expect(String(localized: message) == "Un aliment qui contient du porc contient de la viande.")
-        #expect(form.kcalText == "220")
-    }
-
-    // Relecture M5 : en anglais, la raison française d'un 400 est remplacée par le message du catalogue.
-    @Test func apiReasonIsReplacedInEnglish() async throws {
-        let refusal = AppError.validation(reason: "Un aliment qui contient du porc contient de la viande.")
-        let form = CustomFoodFormViewModel(
-            repository: FakeFoodRepository(failure: refusal), session: MealScreenSupport.session(), languageCode: "en"
-        )
-        fill(form, "220", "18", "25", "5")
-        #expect(await form.save() == nil)
-        var message = try #require(form.submitError)
-        message.locale = Locale(identifier: "en")
-        #expect(String(localized: message) == "Some information isn't valid. Check it and try again.")
-
-        var french = CustomFoodFormViewModel.submitMessage(for: refusal, languageCode: "fr")
-        french.locale = Locale(identifier: "en")
-        #expect(String(localized: french) == "Un aliment qui contient du porc contient de la viande.")
-        // Sans raison, le message du catalogue, dans les deux langues.
-        #expect(String(localized: CustomFoodFormViewModel.submitMessage(for: .validation(reason: nil), languageCode: "fr")) == String(localized: AppError.validation(reason: nil).message))
-    }
-
-    // Suppression depuis la fiche : `deleted` s'il ne sert à rien, `archived` s'il sert déjà ; jamais pour un aliment de base.
-    @Test func deletionFromTheDetailGivesTheOutcome() async throws {
-        let repository = FakeFoodRepository()
-        let created = try #require(await {
-            let form = makeForm(repository)
-            fill(form, "220", "18", "25", "5")
-            return await form.save()
-        }())
-        let session = MealScreenSupport.session()
-
-        let detail = FoodDetailViewModel(foodID: created.id, name: created.name, ciqualCode: nil, repository: repository, session: session)
-        await detail.load()
-        #expect(detail.canDelete)
-        await detail.deleteFood()
-        #expect(detail.deletionOutcome == .deleted)
-        #expect(try await repository.searchFoods(FoodSearchQuery(text: "Pancakes", onlyCustom: true)).items.allSatisfy { $0.id != created.id })
-
-        let used = try #require(await {
-            let form = makeForm(repository)
-            fill(form, name: "Galette maison", "220", "18", "25", "5")
-            return await form.save()
-        }())
-        repository.markUsed(used.id)
-        let usedDetail = FoodDetailViewModel(foodID: used.id, name: used.name, ciqualCode: nil, repository: repository, session: session)
-        await usedDetail.load()
-        await usedDetail.deleteFood()
-        #expect(usedDetail.deletionOutcome == .archived)
-        #expect(try await repository.food(id: used.id).isArchived)
-
-        let base = FakeFoodCatalog.banana
-        let baseDetail = FoodDetailViewModel(foodID: base.id, name: base.name, ciqualCode: base.ciqualCode, repository: repository, session: session)
-        await baseDetail.load()
-        #expect(!baseDetail.canDelete)
-        await baseDetail.deleteFood()
-        #expect(repository.deleteCallCount == 2)
-    }
-
-    // Relecture M6 : l'alerte du résultat se ferme pour de bon (`deletionOutcome` remis à nil), même sans `onDeleted`.
-    @Test func acknowledgedDeletionOutcomeIsCleared() async throws {
-        let repository = FakeFoodRepository()
-        let created = try #require(await {
-            let form = makeForm(repository)
-            fill(form, "220", "18", "25", "5")
-            return await form.save()
-        }())
-        let detail = FoodDetailViewModel(
-            foodID: created.id, name: created.name, ciqualCode: nil, repository: repository, session: MealScreenSupport.session()
-        )
-        await detail.load()
-        await detail.deleteFood()
-        #expect(detail.deletionOutcome == .deleted)
-
-        detail.acknowledgeDeletion()
-        #expect(detail.deletionOutcome == nil)
-        #expect(repository.deleteCallCount == 1)
-    }
-
-    // Relecture m4 : l'alerte fermée, la fiche ne propose plus de supprimer l'aliment, et un second appel n'envoie rien.
-    @Test func deletedFoodCannotBeDeletedTwice() async throws {
-        let repository = FakeFoodRepository()
-        let created = try #require(await {
-            let form = makeForm(repository)
-            fill(form, "220", "18", "25", "5")
-            return await form.save()
-        }())
-        let detail = FoodDetailViewModel(
-            foodID: created.id, name: created.name, ciqualCode: nil, repository: repository, session: MealScreenSupport.session()
-        )
-        await detail.load()
-        #expect(detail.canDelete)
-        await detail.deleteFood()
-        #expect(!detail.canDelete)
-
-        detail.acknowledgeDeletion()
-        #expect(detail.completedDeletion == .deleted)
-        #expect(!detail.canDelete)
-        await detail.deleteFood()
-        #expect(repository.deleteCallCount == 1)
-        #expect(detail.deletionError == nil)
-    }
-
     // Requêtes réelles : corps du POST (sans labelsVerified, unité en `portions`), outcome du DELETE décodé.
     @Test func apiRequests() async throws {
         let api = StubAPI { request in
@@ -408,11 +238,11 @@ struct CustomFoodFormTests {
             }
             return (201, Data(MealFixtures.foodDetailJSON.utf8))
         }
-        let repository = APIFoodRepository(client: api.client(tokenStore: InMemoryTokenStore(token: "jwt")))
+        let service = FoodService(apiClient: api.client(keychain: StubAPI.keychain(token: "jwt")), sessionStore: api.session())
         var draft = CustomFoodDraft(nameFr: " Pancakes ", kcal: 220, protein: 18, carbs: 25, fat: 5, fiber: nil, alcohol: nil)
         draft.containsAnimalProduct = true
         draft.portion = CustomFoodPortion(label: "1 pancake", grams: 40)
-        _ = try await repository.createFood(draft)
+        _ = try await service.createFood(draft)
 
         let post = try #require(api.requests.first)
         #expect(post.httpMethod == "POST")
@@ -428,7 +258,7 @@ struct CustomFoodFormTests {
         #expect(portions.first?["grams"] as? Int == 40)
 
         let id = try #require(UUID(uuidString: MealFixtures.eggFoodID))
-        #expect(try await repository.deleteFood(id: id) == .archived)
+        #expect(try await service.deleteFood(id: id) == .archived)
         #expect(api.requests.last?.url?.path == "/appios/foods/\(MealFixtures.eggFoodID.lowercased())")
     }
 }

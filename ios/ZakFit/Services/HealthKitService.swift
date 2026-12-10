@@ -1,11 +1,11 @@
 import Foundation
 import HealthKit
 
-// Accès réel à l'app Santé (HealthService pour l'écriture, HealthDataReader pour l'import).
+// Accès à l'app Santé, pour l'écriture et pour l'import. Pendant la visite, les écrans ne l'appellent pas.
 // Lecture : séances, poids, énergie active. Écriture : séances (HKWorkoutBuilder) et pesées saisies dans ZakFit.
 // Ce qui vient de ZakFit (HKSource.default()) n'est jamais relu : l'API l'écarterait aussi (skippedOwnSource).
 // Les appelants ne viennent ici qu'avec le consentement santé actif (RG10).
-struct HealthKitService: HealthService, HealthDataReader {
+struct HealthKitService {
     private let store: HKHealthStore
 
     init(store: HKHealthStore = HKHealthStore()) {

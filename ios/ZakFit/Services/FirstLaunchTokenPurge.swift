@@ -7,9 +7,9 @@ enum FirstLaunchTokenPurge {
     static let flagKey = "didPurgeTokenAfterInstall"
 
     // À appeler au démarrage, avant de lire le jeton. Le drapeau n'est posé qu'après un effacement réussi.
-    static func run(defaults: UserDefaults, tokenStore: any TokenStore) throws {
+    static func run(defaults: UserDefaults, keychain: KeychainService) throws {
         guard !defaults.bool(forKey: flagKey) else { return }
-        try tokenStore.deleteToken()
+        try keychain.deleteToken()
         markDone(defaults: defaults)
     }
 

@@ -68,14 +68,27 @@ final class StubAPI: Sendable {
 
     var requests: [URLRequest] { log.withLock { $0 } }
 
-    func client(tokenStore: any TokenStore) -> APIClient {
+    // Trousseau réel du simulateur, sur un service propre au test, avec un jeton déjà enregistré.
+    static func keychain(token: String? = "jwt") -> KeychainService {
+        let keychain = KeychainService(service: "com.zakfit.tests.\(UUID().uuidString)")
+        if let token { try? keychain.saveToken(token) }
+        return keychain
+    }
+
+    func client(keychain: KeychainService = StubAPI.keychain()) -> APIClient {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [MockURLProtocol.self]
         return APIClient(
             baseURL: URL(string: "http://\(host)")!,
-            tokenStore: tokenStore,
+            keychain: keychain,
             session: APIClient.makeSession(configuration: configuration)
         )
+    }
+
+    // Session ouverte hors visite : les Services appellent alors l'API simulée.
+    @MainActor
+    func session(keychain: KeychainService = StubAPI.keychain()) -> SessionStore {
+        SessionStore(service: AuthService(apiClient: client(keychain: keychain), keychain: keychain), keychain: keychain)
     }
 }
 

@@ -1942,23 +1942,6 @@
         }
       }
     },
-    "Aliment à chercher pour %@" : {
-      "comment" : "Feuille photo : champ de recherche d'une ligne (VoiceOver).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Food to search for %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aliment à chercher pour %@"
-          }
-        }
-      }
-    },
     "Aliments" : {
       "comment" : "Titre de la liste des aliments d'un repas.",
       "localizations" : {
@@ -2256,23 +2239,6 @@
         }
       }
     },
-    "Aucun aliment reconnu sur cette photo. Essaie une photo plus nette, ou ajoute les aliments à la main." : {
-      "comment" : "Feuille photo : l'analyse n'a vu aucun aliment.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No food recognized in this photo. Try a sharper photo, or add the foods by hand."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun aliment reconnu sur cette photo. Essaie une photo plus nette, ou ajoute les aliments à la main."
-          }
-        }
-      }
-    },
     "Aucun aliment trouvé pour « %@ ». Cherche un autre nom, ou retire la ligne." : {
       "comment" : "Feuille photo : aucun résultat de recherche pour le nom cherché dans une ligne.",
       "localizations" : {
@@ -2534,6 +2500,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autre nom à chercher"
+          }
+        }
+      }
+    },
+    "Banane" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banane"
           }
         }
       }
@@ -3087,57 +3069,6 @@
         }
       }
     },
-    "Cette image n'a pas pu être lue. Choisis une autre photo." : {
-      "comment" : "Feuille photo : le fichier choisi n'est pas une image lisible.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This image couldn't be read. Choose another photo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette image n'a pas pu être lue. Choisis une autre photo."
-          }
-        }
-      }
-    },
-    "Cette photo demande trop de travail à l'analyse. Essaie une photo plus simple, avec moins d'éléments, ou ajoute les aliments à la main." : {
-      "comment" : "Feuille photo : la demande dépasse ce que le modèle peut traiter en une fois.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This photo is too much work for the analysis. Try a simpler photo with fewer items, or add the foods by hand."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette photo demande trop de travail à l'analyse. Essaie une photo plus simple, avec moins d'éléments, ou ajoute les aliments à la main."
-          }
-        }
-      }
-    },
-    "Cette photo n'a pas pu être analysée. Essaie une autre photo, ou ajoute les aliments à la main." : {
-      "comment" : "Feuille photo : le modèle a refusé d'analyser la photo.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This photo couldn't be analyzed. Try another photo, or add the foods by hand."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette photo n'a pas pu être analysée. Essaie une autre photo, ou ajoute les aliments à la main."
-          }
-        }
-      }
-    },
     "Cette semaine" : {
       "localizations" : {
         "en" : {
@@ -3200,6 +3131,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque repas noté te rapproche de ton objectif."
+          }
+        }
+      }
+    },
+    "Cherche ton aliment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find your food"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherche ton aliment"
           }
         }
       }
@@ -5787,23 +5734,6 @@
         }
       }
     },
-    "L'analyse a pris trop de temps. Essaie une autre photo, ou ajoute les aliments à la main." : {
-      "comment" : "Feuille photo : délai de l'analyse dépassé.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The analysis took too long. Try another photo, or add the foods by hand."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'analyse a pris trop de temps. Essaie une autre photo, ou ajoute les aliments à la main."
-          }
-        }
-      }
-    },
     "L'analyse a échoué. Essaie une autre photo, ou ajoute les aliments à la main." : {
       "comment" : "Feuille photo : échec inattendu de l'analyse.",
       "localizations" : {
@@ -5817,40 +5747,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'analyse a échoué. Essaie une autre photo, ou ajoute les aliments à la main."
-          }
-        }
-      }
-    },
-    "L'analyse de photo n'est pas disponible sur cet appareil pour le moment. Ajoute les aliments à la main." : {
-      "comment" : "Feuille photo : modèle indisponible.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo analysis isn't available on this device right now. Add the foods by hand."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'analyse de photo n'est pas disponible sur cet appareil pour le moment. Ajoute les aliments à la main."
-          }
-        }
-      }
-    },
-    "L'analyse est occupée pour le moment. Réessaie dans un instant, ou ajoute les aliments à la main." : {
-      "comment" : "Feuille photo : le modèle reçoit trop de demandes, ou une autre demande est en cours.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The analysis is busy right now. Try again in a moment, or add the foods by hand."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'analyse est occupée pour le moment. Réessaie dans un instant, ou ajoute les aliments à la main."
           }
         }
       }
@@ -6219,23 +6115,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le serveur rencontre un problème. Réessaie plus tard."
-          }
-        }
-      }
-    },
-    "Lecture de la photo…" : {
-      "comment" : "Feuille photo : la photo choisie est lue en mémoire, avant l'analyse.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reading the photo…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecture de la photo…"
           }
         }
       }
@@ -6971,6 +6850,23 @@
         }
       }
     },
+    "Nom de l'aliment, ex. riz" : {
+      "comment" : "Invite de la barre de recherche des aliments.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food name, e.g. rice"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de l'aliment, ex. riz"
+          }
+        }
+      }
+    },
     "Nom du favori" : {
       "localizations" : {
         "en" : {
@@ -7343,6 +7239,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orientation"
+          }
+        }
+      }
+    },
+    "Pain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bread"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pain"
           }
         }
       }
@@ -7727,23 +7639,6 @@
         }
       }
     },
-    "Photo analysée, puis effacée de la mémoire" : {
-      "comment" : "Feuille photo : légende après l'analyse, sans description du plat.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo analyzed, then cleared from memory"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo analysée, puis effacée de la mémoire"
-          }
-        }
-      }
-    },
     "Photo d'un plat" : {
       "comment" : "Titre de la feuille d'analyse d'une photo de repas.",
       "localizations" : {
@@ -7990,6 +7885,22 @@
         }
       }
     },
+    "Pomme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomme"
+          }
+        }
+      }
+    },
     "Porc · ton régime casher" : {
       "comment" : "Badge : l'aliment contient du porc, le profil est casher.",
       "localizations" : {
@@ -8037,6 +7948,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Porc · ton régime sans porc"
+          }
+        }
+      }
+    },
+    "Poulet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chicken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poulet"
           }
         }
       }
@@ -8391,6 +8318,22 @@
         }
       }
     },
+    "Pâtes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pâtes"
+          }
+        }
+      }
+    },
     "Période" : {
       "localizations" : {
         "en" : {
@@ -8524,23 +8467,6 @@
         }
       }
     },
-    "Recherche des aliments…" : {
-      "comment" : "Feuille photo : recherche des aliments de la base pour une ligne.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searching foods…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche des aliments…"
-          }
-        }
-      }
-    },
     "Recherche impossible." : {
       "comment" : "Feuille photo : la recherche des aliments d'une ligne a échoué.",
       "localizations" : {
@@ -8621,23 +8547,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refusés"
-          }
-        }
-      }
-    },
-    "Remplace les aliments proposés par les résultats de cette recherche." : {
-      "comment" : "Feuille photo : aide VoiceOver du bouton Chercher d'une ligne.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Replaces the suggested foods with the results of this search."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remplace les aliments proposés par les résultats de cette recherche."
           }
         }
       }
@@ -8998,6 +8907,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien pour l'instant"
+          }
+        }
+      }
+    },
+    "Riz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rice"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riz"
           }
         }
       }
@@ -9825,23 +9750,6 @@
         }
       }
     },
-    "Ta photo, gardée sur l'appareil le temps de l'analyse" : {
-      "comment" : "Feuille photo : légende de la photo pendant l'analyse.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your photo, kept on the device only during the analysis"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta photo, gardée sur l'appareil le temps de l'analyse"
-          }
-        }
-      }
-    },
     "Taille (cm)" : {
       "localizations" : {
         "en" : {
@@ -10351,6 +10259,22 @@
         }
       }
     },
+    "Touche la barre de recherche en haut et tape son nom. Ou commence par une idée :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the search bar at the top and type its name. Or start with an idea:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche la barre de recherche en haut et tape son nom. Ou commence par une idée :"
+          }
+        }
+      }
+    },
     "Touche le premier jour, puis le dernier." : {
       "localizations" : {
         "en" : {
@@ -10479,23 +10403,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les dates"
-          }
-        }
-      }
-    },
-    "Toutes les lignes sont retirées. Reprends une photo ou ferme pour saisir à la main." : {
-      "comment" : "Feuille photo : plus aucune ligne dans la proposition.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All lines are removed. Take another photo or close to enter by hand."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les lignes sont retirées. Reprends une photo ou ferme pour saisir à la main."
           }
         }
       }
@@ -11194,6 +11101,22 @@
         }
       }
     },
+    "Yaourt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yogurt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaourt"
+          }
+        }
+      }
+    },
     "ZakFit copie sur son serveur tes séances, tes pesées et ton énergie active des 30 derniers jours, puis les nouveautés à chaque ouverture. Ce que ZakFit a écrit dans Santé n'est pas relu." : {
       "comment" : "App Santé : ce que fait l'import.",
       "localizations" : {
@@ -11729,23 +11652,6 @@
         }
       }
     },
-    "À choisir" : {
-      "comment" : "Feuille photo : ligne dont l'aliment n'est pas encore choisi.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To choose"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À choisir"
-          }
-        }
-      }
-    },
     "Écrites par ZakFit" : {
       "comment" : "Bilan de l'import : éléments écrits dans Santé par ZakFit, non réimportés (RG33).",
       "localizations" : {
@@ -11944,6 +11850,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "× niveau d'activité (%@)"
+          }
+        }
+      }
+    },
+    "Œuf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Œuf"
           }
         }
       }

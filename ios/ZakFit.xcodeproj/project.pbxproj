@@ -34,13 +34,8 @@
 		5A4B1C0D0000000000000023 /* Exceptions for "ZakFit" folder in "ZakFit" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Data/.gitkeep,
-				DesignSystem/.gitkeep,
-				Domain/.gitkeep,
-				Features/.gitkeep,
 				Info.plist,
 				Services/.gitkeep,
-				ZakFit.entitlements,
 			);
 			target = 5A4B1C0D0000000000000030 /* ZakFit */;
 		};
