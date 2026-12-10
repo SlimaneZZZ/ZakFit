@@ -9,10 +9,13 @@ Ce document relie chaque cas d'utilisation (voir `01-analyse-fonctionnelle.md`) 
 | Page | Contenu |
 |---|---|
 | Components | Logo, 42 icônes nommées comme les SF Symbols, composants iOS (boutons, verre, champs, listes, barre d'onglets, anneaux, lignes d'aliment et d'activité) et composants web du back-office |
-| iOS — Onboarding | Bienvenue, inscription, connexion, erreurs, questionnaire de démarrage |
-| iOS — App | Les quatre onglets et leurs écrans secondaires |
+| iOS — Onboarding | Bienvenue, inscription, connexion, erreurs, questionnaire de démarrage, pages légales |
+| iOS — App | Les cinq onglets et leurs écrans secondaires |
 | iOS — Dark | Les écrans principaux en mode sombre |
 | Back-office | Connexion, tableau de bord, utilisateurs, aliments, types d'activité |
+| Food pictures | 202 illustrations d'aliments du référentiel, une par code CIQUAL (`Food/ciqual-…`, 96 × 96), générées avec l'IA de Figma |
+
+Les pages Cover, Foundations et Activity pictures sont vides.
 
 **Design system :**
 - **Couleurs du logo,** mesurées sur le cahier des charges : orange `#ED792F` et gris `#5A5A5A`.
@@ -21,8 +24,8 @@ Ce document relie chaque cas d'utilisation (voir `01-analyse-fonctionnelle.md`) 
   - le bouton principal est orange avec un texte sombre (6:1) ;
   - le texte orange des liens est foncé en clair (5:1) ;
   - le texte secondaire est à 5,2:1.
-- **Illustrations d'aliments :** 20 composants `Food/…`, générés avec l'IA de Figma dans le style des ingrédients de Bon App' (fond transparent, valables en clair et en sombre). Chaque ligne d'aliment les affiche dans une tuile, par la propriété « Picture » du composant Food Row.
-- **Polices :** Inter et Nunito remplacent SF Pro dans Figma, qui ne sait pas l'afficher par l'outil. L'app utilisera la police système.
+- **Illustrations d'aliments :** 22 composants `Food/…` (dont les trois repas favoris et deux aliments de démonstration), générés avec l'IA de Figma dans le style des ingrédients de Bon App' (fond transparent, valables en clair et en sombre). Chaque ligne d'aliment les affiche dans une tuile, par la propriété « Picture » du composant Food Row.
+- **Polices :** Inter et Nunito remplacent SF Pro dans Figma, qui ne sait pas l'afficher par l'outil. L'app utilise la police système.
 
 **Chiffres des maquettes :**
 - Tous les écrans de l'app suivent le profil de démonstration de Zak LeBoss (`donnees/outils/generer_demo.py`) :
@@ -71,16 +74,17 @@ Ce document relie chaque cas d'utilisation (voir `01-analyse-fonctionnelle.md`) 
 
 Ces écarts viennent des décisions de Slimane du 07/12, complétées le 08/12. L'app les suit. Figma n'est pas encore corrigé.
 
-- **Pas d'heure de repas (Q1).** L'API ne garde que le jour. Une carte affiche « Petit-déjeuner · 427 kcal ». L'éditeur affiche « Quand : Aujourd'hui ».
+- **Pas d'heure de repas (Q1).** L'API ne garde que le jour. Une carte affiche « Petit-déjeuner · 427 kcal ». L'éditeur affiche une ligne « Date » (« Quand » jusqu'au 10/12).
 - **Recherche (Q5) :**
   - deux pastilles seulement : « Tous » et « Mes aliments ». Pas de « Récents » ni de « Base CIQUAL » ;
   - un résultat affiche « Pour 100 g », sans unité ;
   - l'app compte les aliments masqués par un 2e appel à l'API, et affiche ce nombre ;
-  - l'interrupteur des incompatibles est placé au-dessus des résultats.
+  - l'interrupteur des incompatibles est placé au-dessus des résultats ;
+  - avant toute saisie (10/12), une carte « Cherche ton aliment » montre où taper, avec huit idées à toucher (Riz, Pâtes, Pain…). Figma montre « Récents » à cette place. Non maquetté.
 - **Puces de la fiche aliment :** pas de puce « Végétarien ». Seuls s'affichent les allergènes, les conflits avec le profil et les avis.
 - **Unités :** l'unité se choisit dans un menu, et non par un libellé fixe comme « Tranche (32 g) ».
 - **Favoris (08/12, Q4 et Q10) :**
-  - « Partir d'un favori » s'ouvre par le menu du « + » de l'écran Repas, à côté de « Nouveau repas ». Figma n'a pas de lien vers Favorite meals ;
+  - « Partir d'un favori » s'ouvre par le « + » de l'écran Repas, qui propose « Nouveau repas » et « Partir d'un favori » (un choix depuis le 10/12, un menu avant). Figma n'a pas de lien vers Favorite meals ;
   - « Enregistrer comme favori » (menu d'un repas) ouvre une alerte de nom, préremplie « <Type> du <JJ/MM> ». Elle n'est pas maquettée ;
   - renommer et supprimer un favori passent par un menu « … » sur chaque favori. Ils ne sont pas maquettés.
 - **Aliment personnalisé (08/12, Q3) :**
