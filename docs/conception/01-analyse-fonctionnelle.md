@@ -128,8 +128,8 @@ Format : « En tant que…, je veux…, afin de… », suivi des critères d'acc
   1. Le visiteur touche « Découvrir l'app sans compte ».
   2. L'app ouvre ses vrais onglets (Aujourd'hui, Repas, Activités, Objectifs, Historique, détail d'un jour), remplis de données d'exemple : un repas par moment de la journée, une semaine d'historique, deux séances, deux objectifs d'activité, une pesée et un objectif calorique.
   3. Un bandeau « Exemple · Crée ton compte pour commencer » reste en haut de chaque onglet.
-  4. Le visiteur touche un bouton qui enregistrerait quelque chose (« + », modifier, supprimer, ajouter une pesée…). La feuille « Crée ton compte pour enregistrer » s'ouvre à la place.
-  5. « Créer un compte » quitte la visite et ouvre l'inscription (UC01). « Plus tard » ferme la feuille et la visite continue.
+  4. Le visiteur touche un bouton qui enregistrerait quelque chose (« + », modifier, supprimer, ajouter une pesée…). L'alerte « Crée ton compte pour enregistrer » s'ouvre à la place.
+  5. « Créer un compte » quitte la visite et ouvre l'inscription (UC01). « Plus tard » ferme l'alerte et la visite continue.
   6. Dans Objectifs, « Quitter la visite » ramène à l'accueil.
 - **Règles :**
   - Les données d'exemple sont visiblement fictives et cohérentes entre elles : le total d'Aujourd'hui est la somme des repas du jour, et la cible calorique est la même dans Aujourd'hui, Repas, Objectifs et Historique. Leurs dates suivent la date du jour.
@@ -212,10 +212,10 @@ Format : « En tant que…, je veux…, afin de… », suivi des critères d'acc
 - La suppression demande une confirmation.
 - Les totaux du repas et du jour, le tableau de bord et l'historique se mettent à jour.
 
-**US17 — Photo d'un plat (UC16, B).** En tant qu'utilisateur, je veux photographier mon assiette, afin d'obtenir une proposition de repas à valider.
+**US17 — Photo d'un plat (UC16, B).** En tant qu'utilisateur, je veux prendre ou choisir une photo de mon assiette, afin d'obtenir une proposition de repas à valider.
 - Le bouton « Photo » est dans l'éditeur d'un nouveau repas saisi à la main. Il n'apparaît que sur iOS 27, si le modèle d'Apple est disponible et sait lire une image.
 - Pas de photo pour un repas parti d'un favori, ni en modification (décision de Slimane, 09/12) : un repas n'a qu'une seule origine (manuel, favori ou photo), et l'API n'accepte les grammes estimés que pour l'origine photo. Pour un aliment oublié dans un repas parti d'un favori, la recherche classique suffit.
-- La photo vient de la photothèque ou de l'appareil photo. La lecture de la photo et l'analyse peuvent être annulées. Chaque échec a un message clair : modèle indisponible, refus, délai dépassé, modèle occupé, photo trop chargée, aucun aliment vu.
+- La photo vient de l'appareil photo (« Prendre une photo », si l'iPhone en a un) ou de la photothèque (« Choisir une photo »). L'analyse peut être annulée. Un échec affiche un seul message, puis propose une autre photo ou la saisie à la main. Si le modèle est indisponible, le bouton « Photo » n'apparaît pas.
 - La proposition a une ligne par aliment vu, avec ses grammes estimés (« poulet · 200 g estimés »). Sous chaque ligne, les premiers résultats de la recherche d'aliments. Aucun aliment n'est choisi d'avance : l'utilisateur choisit celui de la base qui correspond.
 - Si le nom vu ne trouve rien, ou si l'utilisateur veut d'autres aliments, il cherche un autre nom dans la ligne : le champ est prérempli avec le nom vu, et les résultats sont ceux de la recherche de l'app, toujours sans présélection.
 - Chaque ligne a des grammes modifiables et peut être retirée. L'ajout au repas n'est possible que si chaque ligne gardée a un aliment. D'autres aliments s'ajoutent ensuite dans l'éditeur, comme d'habitude.

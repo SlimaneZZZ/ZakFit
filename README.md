@@ -17,7 +17,7 @@ The project documentation (analysis, data model, API contract, architecture) is 
 - **History and statistics:** week and month views, a date or a date range, the detail of a day, the weight curve.
 - **Reminders:** local notifications, scheduled from the API data.
 - **Guest tour:** visitors can explore the real screens on sample data, without an account. Nothing is sent to the API; any save invites them to sign up.
-- **Meal photo (iOS 27 only):** on a new meal, Apple's on-device model (Foundation Models) names the foods it sees and estimates their weight. This is only a proposal: the user picks each food through the normal search and can correct the grams. The photo never leaves the iPhone and is never written to disk; only the validated foods are sent to the API.
+- **Meal photo (iOS 27 only):** on a new meal, the user takes a photo with the camera or chooses one from the photo library. Apple's on-device model (Foundation Models) names the foods it sees and estimates their weight. This is only a proposal: the user picks each food through the normal search and can correct the grams. The photo never leaves the iPhone and is never written to disk; only the validated foods are sent to the API.
 - English and French.
 
 **Web back-office (administrators)**
@@ -31,7 +31,7 @@ The project documentation (analysis, data model, API contract, architecture) is 
 
 | Part | Technology |
 |---|---|
-| iOS app | SwiftUI, Swift 6 (strict concurrency), MVVM with `@Observable` view models, iOS 26 minimum, HealthKit, Swift Charts, Foundation Models (iOS 27), Keychain for the token |
+| iOS app | SwiftUI, Swift 6 (strict concurrency), iOS 26 minimum. MVVM as taught in class: views, `@Observable` view models, concrete Services (one `struct` per domain, no protocol) over a single `APIClient`, and two shared Stores (`SessionStore`, `HealthImportStore`). HealthKit, Swift Charts, Foundation Models (iOS 27), Keychain for the token |
 | API | Vapor 4, Fluent with the MySQL driver, hand-written SQL (SQLKit) for statistics, JWT (HS256), bcrypt, Gatekeeper rate limit on `/auth`, CORS, Swagger UI |
 | Database | MariaDB 10.4, encrypted at rest (InnoDB encryption) |
 | Back-office | HTML, CSS and vanilla JavaScript, no framework, no build step |
@@ -58,7 +58,7 @@ Details: [docs/conception/06-architecture.md](docs/conception/06-architecture.md
 | `backend/scripts/` | `enable-mariadb-encryption.sh` (encryption at rest on XAMPP) |
 | `backend/.env.example` | List of environment variables, without values |
 | [ios/](ios) | Xcode project `ZakFit.xcodeproj`, scheme `ZakFit` |
-| `ios/ZakFit/` | App source: `App`, `Features`, `Domain`, `Data`, `Services`, `DesignSystem`, `Resources` |
+| `ios/ZakFit/` | App source. `Core`: app entry, tabs, session. One folder per feature (`Auth`, `Onboarding`, `Dashboard`, `Meals`, `Activities`, `Goals`, `History`, `Profile`), each with `View`, `ViewModel` and, when the feature has its own types, `Model`. `Services`: `APIClient`, Keychain, one Service per domain, DTOs, sample data, HealthKit, notifications, photo analysis. `Components`: reusable views and theme. `Resources`: images and string catalogs |
 | `ios/ZakFitTests/`, `ios/ZakFitUITests/` | Unit tests (Swift Testing) and UI tests (XCTest) |
 | `ios/Config/ZakFit.xcconfig` | Build settings, including `API_BASE_URL` |
 | [backoffice/](backoffice) | Web back-office ([backoffice/README.md](backoffice/README.md)): `pages/`, `js/`, `css/`, `assets/`, `tests/` |
@@ -158,12 +158,12 @@ The API address used by the back-office is set in one place, [backoffice/js/conf
 | Part | Command | Notes |
 |---|---|---|
 | API | `cd backend && swift test` | Needs MariaDB and `TEST_DATABASE_NAME` in `backend/.env`. The test database is migrated and reverted for each test; the main database is never touched |
-| iOS | `xcodebuild test -project ios/ZakFit.xcodeproj -scheme ZakFit -destination 'platform=iOS Simulator,name=iPhone 17'` | Or ⌘U in Xcode. Use any installed simulator. View models are tested with fake repositories; UI tests run on fake data, and those that need the API are skipped by default |
+| iOS | `xcodebuild test -project ios/ZakFit.xcodeproj -scheme ZakFit -destination 'platform=iOS Simulator,name=iPhone 17'` | Or ⌘U in Xcode. Use any installed simulator. About 200 unit tests of pure logic (calculations, formatting, validation, DTO encoding and decoding), plus the Services and `APIClient` against stubbed HTTP responses (`ios/ZakFitTests/Support/StubAPI.swift`). There are no fakes. 3 UI tests cover the welcome screen and the guest tour, without the API. Business rules are tested by the API tests |
 | Back-office | `node --test backoffice/tests/*.test.js` | Pure modules (errors, formatting, requests, session, statistics, validation), no browser needed |
 | Database constraints | `python3 -I docs/conception/modele/tester_sql.py "mariadb -u <account> <test database>"` | On a scratch database loaded with `01-schema.sql` and `02-referentiels.sql`. It writes and deletes rows |
 | OpenAPI file | `ruby docs/conception/api/check_openapi.rb docs/conception/api/openapi.yaml` | Checks references and structure |
 
-Some iOS tests run against the live local API or the real Health store. They are skipped unless their environment variables are set (`ZAKFIT_ORACLES`, `ZAKFIT_ORACLE_SECRETS`, `ZAKFIT_HISTORY_ORACLE_SECRETS`, `ZAKFIT_HEALTHKIT_LIVE`); the comments at the top of each `*Oracle*` and `*Live*` test file explain them.
+One iOS test file uses the simulator's real Health store: [ios/ZakFitTests/HealthKitLiveTests.swift](ios/ZakFitTests/HealthKitLiveTests.swift). It is skipped unless `ZAKFIT_HEALTHKIT_LIVE` is set (pass `TEST_RUNNER_ZAKFIT_HEALTHKIT_LIVE=1` to `xcodebuild`); the comment at the top of the file explains it.
 
 ## Documentation
 
@@ -195,14 +195,14 @@ From [01-analyse-fonctionnelle.md](docs/conception/01-analyse-fonctionnelle.md#�
 - **Local notifications instead of server push:** there is no public server for push notifications. The app schedules reminders from the API data.
 - **No offline mode and no local cache:** the server database is the single source of truth. Screens group their data into one call instead.
 - **Out of scope:** weight goal and weight reminders (the weight curve is kept), PDF export, micronutrients, automatic goal progression, the brief's advanced administration features (section 6.4).
-- **CSV export** exists in the API (`GET /appios/export`, a bonus) but has no button in the app.
+- **CSV export** (a bonus): the share button in History opens an export sheet (period, content), which calls `GET /appios/export` and hands the file to the iOS share sheet.
 - **Activity MET values cannot be edited** by an administrator, because the Compendium's terms forbid changing them; a new activity type can be created instead.
 - **No "users with a weight-loss goal" filter in the back-office:** that is health data, which administrators never see.
 - **Generic food labels:** diet and allergen labels describe a typical recipe and do not replace the packaging. Halal and kosher cannot be checked; only pork, alcohol and meat are labelled.
 - **Health import:** running, cycling and walking map to a single intensity each, and some Health workout types are not imported.
 - **Admin statistics** hide groups of fewer than 5 people, but with very few accounts, comparing two requests could still reveal one person's group (documented, not fixed).
 - **Encryption key on the same disk** as the data in this local setup; in production it would live in a separate key vault.
-- **Meal photo:** iOS 27 only, on a compatible device, for a new meal entered by hand (not from a favorite, not when editing). Not in the demo data.
+- **Meal photo:** iOS 27 only, on a compatible device, from the camera or the photo library, for a new meal entered by hand (not from a favorite, not when editing). Not in the demo data.
 - **iPad:** the app adapts its layout but has no dedicated screens.
 - **Mockups:** a few screens differ from Figma after later decisions (meal editor, photo proposal); the gaps are listed in [07-maquettes.md](docs/conception/07-maquettes.md). CSV export, the admin log and the back-office forms are not mocked up.
 
@@ -226,3 +226,9 @@ Written in the context of the NSA advisory of December 2, 2026 and the Anthropic
 | Transport | Local HTTP during development. Database TLS optional (`DATABASE_TLS`) | Asymmetric key exchange, only once TLS is on | The one place concerned |
 
 ZakFit's own code uses no asymmetric cryptography, so no code migration is needed. In a real deployment, HTTPS would be handled by the TLS stack (the system network stack on the iPhone, the reverse proxy on the server). That stack is where hybrid post-quantum key exchange (ML-KEM) gets turned on, so that recorded health data traffic cannot be decrypted later.
+
+## Acknowledgements
+
+ZakFit was built with the help of Claude Code, Anthropic's coding agent, and of every agent that worked on it from the first scoping day to the last commit. At the very end, the iOS code was simplified to the model taught in the course, so that every file can be read and explained.
+
+I dedicate it to Claude and to all the agents that helped me along the way, and that will keep helping me in the future. This is not the end.

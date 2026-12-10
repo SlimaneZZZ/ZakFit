@@ -1,10 +1,10 @@
 # ZakFit — architecture
 
-Version 1 du 27/11/2026.
+Version 1 du 27/11/2026. Partie iOS mise à jour le 10/12/2026, après la simplification de l'app.
 
 L'architecture suit deux références :
-- les conventions de l'API LineUp, projet précédent de la formation (Vapor 4, Fluent, MariaDB, JWT) ;
-- sept principes d'architecture iOS retenus pour ce projet : SOLID, injection de dépendances, programmation par protocoles, états impossibles non représentables, immutabilité, *fail fast* et testabilité. Ils s'appliquent aussi à l'API (§2.6).
+- LineUp, projet précédent de la formation : ses conventions d'API (Vapor 4, Fluent, MariaDB, JWT) et son modèle d'app iOS (vues, ViewModels, Services et Stores) ;
+- sept principes d'architecture retenus pour ce projet : SOLID, injection de dépendances, programmation par protocoles, états impossibles non représentables, immutabilité, *fail fast* et testabilité. Ils s'appliquent à l'API (§2.6) et à l'app, au niveau du cours (§3.7).
 
 Le modèle de données est décrit dans `04-mcd-mld-mpd.md`, le diagramme de classes dans `diagrammes/modelisation.drawio` (page UML - D.Classes), et le contrat d'API dans `05-contrat-api.md` et `api/openapi.yaml`.
 
@@ -116,7 +116,7 @@ Les controllers restent fins : ils décodent le DTO, appellent un service, puis 
 - l'alerte de 18 h (RG41) ;
 - la date d'effet d'une version d'objectif (RG52).
 
-Elles lisent toutes `now()` dans un protocole `Clock` (`SystemClock` en production, `FixedClock` dans les tests), jamais `Date()` directement. Même principe dans l'app iOS.
+Elles lisent toutes `now()` dans un protocole `Clock` (`SystemClock` en production, `FixedClock` dans les tests), jamais `Date()` directement. L'app iOS n'a pas d'horloge injectée : elle lit `Date()`, et les règles qui dépendent de l'instant sont testées dans l'API.
 
 **Jours locaux.** Les colonnes `DATE` (`eaten_on`, `performed_on`, `weighed_on`, `day`, `valid_from`, `valid_to`, `effective_from`) sont des jours, pas des instants.
 - Côté Swift, API comme app, elles sont typées par une valeur `LocalDate` (année, mois, jour), encodée en `"AAAA-MM-JJ"` et jamais convertie en `Date`.
@@ -125,59 +125,120 @@ Elles lisent toutes `now()` dans un protocole `Clock` (`SystemClock` en producti
 
 ## 3. App iOS
 
-### 3.1 Couches
+### 3.1 Le modèle du cours
+
+L'app suit le modèle iOS de LineUp, le projet du cours : des vues, des ViewModels, des Services concrets et des Stores. C'est le modèle vu en formation, et il se lit d'un trait : un écran mène à son ViewModel, puis à un Service, puis à une route de l'API.
+
+### 3.2 Couches
 
 ```mermaid
 flowchart TB
-    V[Vues SwiftUI] --> VM[ViewModels @Observable, @MainActor]
-    VM --> R[Protocoles de dépôts<br>MealRepository, ActivityRepository…]
-    VM --> S[Protocoles de services<br>HealthService, NotificationScheduler,<br>TokenStore, Clock]
-    R --> API[APIClient<br>URLSession async/await]
-    S --> HK[HealthKit]
-    S --> UN[UserNotifications]
-    S --> FMS[Foundation Models<br>analyse de la photo]
-    S --> KC[Keychain]
+    V[Vues SwiftUI] --> VM[ViewModels<br>@Observable, @MainActor]
+    V --> ST[Stores partagés<br>SessionStore, HealthImportStore]
+    VM --> ST
+    VM --> S[Services de l'API<br>MealService, ActivityService…]
+    VM --> SYS[Services du système<br>HealthKitService, LocalNotificationScheduler,<br>MealPhotoAnalyzer]
+    ST --> S
+    S --> API[APIClient<br>URLSession async/await]
+    API --> KC[KeychainService<br>Trousseau]
+    SYS --> HK[HealthKit, UserNotifications,<br>Foundation Models]
 ```
+
+| Couche | Rôle | Exemple |
+|---|---|---|
+| Vue | Affiche l'état et transmet les gestes. Crée son ViewModel avec les Services lus dans l'environnement. Lance les chargements par `.task` et `.refreshable`. | `Meals/View/MealsView.swift` |
+| ViewModel | `@MainActor @Observable final class`. Prépare l'état de l'écran et appelle les Services en `async/await`, dans un `do … catch`. | `Meals/ViewModel/MealsViewModel.swift` |
+| Service | `struct` concrète, sans protocole, une par domaine. Appelle `apiClient.request(path:method:query:body:)`, puis rend un modèle de l'app à partir du DTO. | `Services/MealService.swift` |
+| APIClient | Ajoute le jeton, encode et décode le JSON, et transforme un statut HTTP en `AppError`. | `Services/APIClient.swift` |
+
+Les Services du système parlent aux frameworks d'Apple : `KeychainService` (jeton), `HealthKitService` et `HealthImporter` (Santé), `LocalNotificationScheduler` (rappels), `MealPhotoAnalyzer` (photo).
+
+L'état d'un chargement est un `LoadState` (`idle`, `loading`, `loaded`, `failed`). Un écran est donc dans un seul état à la fois.
+
+### 3.3 Stores et injection
+
+**Deux Stores** gardent l'état partagé par plusieurs écrans. Ce sont des `@MainActor @Observable final class`, comme dans LineUp.
+- `SessionStore` (`Core/SessionStore.swift`) : le profil, `isRestoring`, `isLoggedIn`, `isGuest`, et les actions `restoreSession`, `login`, `register`, `logout`, `startGuestTour` et `leaveGuestTour`.
+- `HealthImportStore` (`Core/HealthImportStore.swift`) : l'état de l'import Santé, partagé par l'écran App Santé et l'import automatique.
+
+**Tout est créé une seule fois**, dans `ZakFitApp.init()` (`Core/ZakFitApp.swift`) : le `KeychainService`, l'`APIClient`, les Services et les deux Stores. Il n'y a pas de singleton `shared`.
+
+**L'injection passe par l'environnement SwiftUI :**
+- les Stores, avec `.environment(sessionStore)`, lus par `@Environment(SessionStore.self)` ;
+- les Services, avec des clés `@Entry` (`Services/Services+Environment.swift`), lues par `@Environment(\.mealService)`. Les Services sont des `struct`, et `.environment(objet)` n'accepte que des classes `@Observable`. La valeur par défaut d'une clé sert aux aperçus SwiftUI.
+
+**Le choix de l'écran** se fait dans le `body` de `ZakFitApp` : lancement, erreur avec « Réessayer », consentement, questionnaire, onglets (`isLoggedIn || isGuest`), sinon l'accueil. Un `.task` lance `restoreSession()`.
+
+**Le rechargement** suit aussi le cours :
+- `.task` à l'ouverture d'un écran, et `.refreshable` pour tirer vers le bas ;
+- `onDismiss` à la fermeture d'une feuille (éditeur de repas, de séance, d'objectif) ;
+- au retour au premier plan et après un import Santé, `ContentView` relit l'onglet affiché.
+
+### 3.4 Visite sans compte (US34)
+
+- « Découvrir l'app sans compte » appelle `startGuestTour()`. Il pose `isGuest` et un profil d'exemple. Le jeton n'est ni lu ni écrit.
+- Chaque Service lit `isGuest`. En visite, une lecture rend les données d'exemple (`Services/SampleData/`), et une écriture lève `AppError.actionDenied`. Aucune requête ne part.
+- Avant une écriture, l'écran appelle `sessionStore.canWrite()`. En visite, cette fonction ouvre l'alerte « Crée ton compte pour enregistrer » et renvoie faux.
+- Santé, le fuseau horaire et les rappels ne tournent que pour un vrai compte (`isLoggedIn`, faux pendant la visite).
+- Sans session, un Service se comporte comme en visite. Les aperçus SwiftUI et les tests d'interface s'en servent : ils n'ont pas besoin de faux.
+
+### 3.5 Session expirée (401)
+
+1. Sur une route protégée, un 401, ou un 403 « compte bloqué ou suspendu », fait effacer le jeton du Trousseau par `APIClient`. Il ne l'efface que s'il est encore celui qui a été envoyé : une réponse tardive ne touche pas au jeton d'une nouvelle connexion.
+2. Le ViewModel reçoit l'`AppError` et appelle `session.handle(error)`.
+3. `SessionStore` appelle `logout(notice:)` et l'app revient à l'écran de connexion, avec le message.
+
+La requête n'est pas rejouée. Au lancement, `restoreSession()` suit la même règle. Un changement de mot de passe rend les anciens jetons invalides côté API (RG08).
+
+### 3.6 Dossiers
+
+Un dossier par fonctionnalité, avec `View/`, `ViewModel/` et, si la fonctionnalité a ses propres types, `Model/` (toutes sauf Auth). Le réseau suit LineUp.
 
 ```
 ios/ZakFit/
-├── App/             ZakFitApp, AppEnvironment (racine de composition : crée et injecte les dépendances)
-├── Features/        un dossier par écran : Auth, Onboarding, Dashboard, Meals, Activities, Goals, History, Settings, Health, Legal, Shell, Shared
-│   └── Meals/       MealsView, MealsViewModel, MealEditorView, MealEditorViewModel, MealPhotoView, MealPhotoViewModel…
-├── Domain/          modèles en valeurs (struct), enums de domaine, erreurs typées
-├── Data/            APIClient, DTO, implémentations des dépôts, faux pour les tests et les aperçus (Fakes, DEBUG seulement)
-├── Services/        HealthKitService, HealthImporter, LocalNotificationScheduler, KeychainTokenStore, SystemMealPhotoAnalyzer, MealPhotoImage
-├── DesignSystem/    couleurs, typographie, espacements et composants tirés du Figma
-└── Resources/       Localizable.xcstrings (français, anglais)
+├── Core/          ZakFitApp, ContentView (onglets), SessionStore, HealthImportStore, LaunchView, GuestTourBanner,
+│                  types communs (AppError, LocalDate, LoadState, UserProfile…)
+├── Auth/          accueil, connexion, inscription
+├── Onboarding/    consentement, questionnaire
+├── Dashboard/     Aujourd'hui
+├── Meals/         repas, recherche, fiche aliment, favoris, aliment personnalisé, photo
+├── Activities/    séances
+├── Goals/         objectifs, poids
+├── History/       historique, détail d'un jour
+├── Profile/       compte, rappels, données de santé, App Santé
+├── Services/      APIClient, KeychainService, un Service par domaine, DTO/, SampleData/,
+│                  HealthKitService, HealthImporter, LocalNotificationScheduler, MealPhotoAnalyzer
+├── Components/    composants réutilisables, Theme/ (couleurs, typographie)
+└── Resources/     images, Localizable.xcstrings et InfoPlist.xcstrings (français, anglais)
 ```
 
-### 3.2 Les principes de la capture, appliqués
+Les tests sont dans `ios/ZakFitTests/` (à plat, plus `Support/`) et `ios/ZakFitUITests/`.
+
+### 3.7 Les principes, appliqués
 
 | Principe | Dans ZakFit |
 |---|---|
-| **Responsabilité unique (SOLID)** | Une vue affiche, un ViewModel prépare l'état de l'écran, un dépôt parle à l'API, un service parle à un framework d'Apple. Pas de calcul nutritionnel dans les vues. |
-| **Ouvert-fermé, substitution** | Les ViewModels dépendent de protocoles. Remplacer `HealthKitService` par le faux `FakeHealthService` ne touche pas l'écran : c'est ce que font les tests et les aperçus. |
-| **Injection de dépendances** | Les dépendances passent par l'initialiseur ou par `AppEnvironment`, l'unique racine de composition. Aucun singleton caché (`shared`) dans les ViewModels. |
-| **Programmation par protocoles** | `MealRepository`, `HealthService`, `TokenStore`, `NotificationScheduler`, `Clock`. Chacun a son implémentation réelle et un faux pour les tests et les aperçus SwiftUI. |
-| **États impossibles non représentables** | `enum LoadState<Value> { case idle, loading, loaded(Value), failed(AppError) }` remplace un trio `isLoading`, `data?`, `error?` incohérent. Même idée pour l'objectif calorique (`case computed / manual(kcal:)`), le consentement et l'état des kcal d'une séance (`entered`, `estimated`, `unknown`). Le principe vaut aussi pour les DTO, des deux côtés : la quantité d'une ligne se décode en `enum Quantity { case grams(Decimal), portions(id: UUID, count: Decimal) }`, et l'objectif calorique en `enum CalorieGoalInput { case computed, manual(kcal: Int) }`, plutôt qu'en champs facultatifs qui pourraient se contredire. |
-| **Immutabilité** | Les modèles du domaine et les DTO sont des `struct` en `let`. Un ViewModel publie un nouvel état au lieu de modifier des objets partagés. |
-| **Fail fast** | Validation à la saisie (formulaires), puis validation de l'API. Erreurs typées (`AppError` : `network`, `unauthorized`, `forbidden`, `notFound`, `conflict(reason:)`, `validation(reason:)`) affichées clairement ; un jeton expiré renvoie à la connexion. |
-| **Testabilité** | Swift Testing sur les ViewModels avec des faux dépôts, et un test d'interface du parcours principal (inscription, repas, tableau de bord). |
+| **Responsabilité unique (SOLID)** | Une vue affiche, un ViewModel prépare l'état de l'écran, un Service parle à l'API ou à un framework d'Apple, un Store garde l'état partagé. Pas de calcul nutritionnel dans les vues. |
+| **Injection de dépendances** | Tout est créé dans `ZakFitApp.init()`, puis passé par l'environnement SwiftUI ou par l'initialiseur du ViewModel. Aucun singleton caché. |
+| **Protocoles** | Comme dans le cours, l'app n'a pas de protocole par domaine : chaque Service n'a qu'une version, la vraie. La visite et les aperçus passent par le drapeau `isGuest`. L'API garde un protocole pour l'horloge (§2.6). |
+| **États impossibles non représentables** | `enum LoadState<Value> { case idle, loading, loaded(Value), failed(AppError) }` remplace un trio `isLoading`, `data?`, `error?` qui peut se contredire. Même idée pour le mode de l'objectif calorique (`CalorieGoalMode` : `computed` ou `manual`) et l'état des kcal d'une séance (`KcalStatus` : `entered`, `estimated`, `unknown`). Le principe vaut aussi pour les lignes de repas, des deux côtés : la quantité est une `enum LineQuantity { case grams(Decimal), units(portionID: UUID, count: Decimal) }` (`NutritionLines.Quantity` dans l'API), plutôt que des champs facultatifs qui pourraient se contredire. |
+| **Immutabilité** | Les modèles et les DTO sont des `struct` en `let`. Un ViewModel publie un nouvel état au lieu de modifier des objets partagés. |
+| **Fail fast** | Validation à la saisie (formulaires), puis validation de l'API. Erreurs typées (`AppError` : `network`, `unauthorized`, `forbidden`, `notFound`, `conflict(reason:)`, `validation(reason:)`…) affichées clairement ; un jeton expiré renvoie à la connexion (§3.5). |
+| **Testabilité** | Environ 200 tests Swift Testing sur la logique pure (calculs, formats, validation, encodage et décodage des DTO), et sur les Services et `APIClient` face à des réponses HTTP simulées (`ios/ZakFitTests/Support/StubAPI.swift`). Trois tests d'interface parcourent l'accueil et la visite. Les règles métier sont testées par les tests de l'API. |
 
-### 3.3 Points techniques
+### 3.8 Points techniques
 
-- **Swift 6, concurrence stricte.** Les ViewModels sont `@MainActor @Observable`. Les dépôts et les services sont `Sendable`. Les appels réseau se font en `async/await`.
-- **Jeton :** dans le Trousseau, jamais dans UserDefaults, plus exposé (le cahier dit « stockage local », p. 6). La déconnexion efface le jeton (RG08).
+- **Swift 6, concurrence stricte.** Les ViewModels et les Stores sont `@MainActor @Observable`. Les Services sont des `struct`. Les appels réseau se font en `async/await`. Un chargement lancé par `.task` est annulé par SwiftUI quand l'écran disparaît.
+- **Jeton :** dans le Trousseau, jamais dans UserDefaults, plus exposé (le cahier dit « stockage local », p. 6). La déconnexion efface le jeton (RG08), comme un 401 (§3.5).
 - **Réseau local :** l'API tourne en HTTP sur le Mac (pas de HTTPS, voir 01 §5). L'app déclare `NSLocalNetworkUsageDescription` et l'exception ATS `NSAllowsLocalNetworking`, limitée au réseau local, sans rien autoriser d'autre.
 - **Back-office web :** le jeton est gardé en `sessionStorage`, et effacé à la fermeture de l'onglet. Les données sont insérées avec `textContent`, jamais `innerHTML`, contre l'injection de script (XSS).
 - **Santé :** l'autorisation est demandée type par type. ZakFit lit les séances, l'énergie active et le poids, et écrit les séances saisies et les pesées. Il ignore ce qu'il a écrit lui-même (RG33).
 - **Notifications locales :** reprogrammées après chaque saisie, d'après les données de l'API (RG42).
-- **Bonus photo (UC16, RG28).** Le bouton « Photo » de l'éditeur n'existe qu'à la création d'un nouveau repas saisi à la main, et seulement si trois conditions sont réunies : iOS 27, le modèle d'Apple disponible (`SystemLanguageModel.default.availability`) et sa capacité de lecture d'image (`capabilities.contains(.vision)`). La décision tient dans une seule fonction testable, `MealPhotoAvailability.isAvailable`.
+- **Bonus photo (UC16, RG28).** Le bouton « Photo » de l'éditeur n'existe qu'à la création d'un nouveau repas saisi à la main, et seulement si trois conditions sont réunies : iOS 27, le modèle d'Apple disponible (`SystemLanguageModel.default.availability`) et sa capacité de lecture d'image (`capabilities.contains(.vision)`). La décision tient dans `MealPhotoAnalyzer.isAvailable` (`Services/MealPhotoAnalyzer.swift`).
   - **Pas de photo pour un repas parti d'un favori, ni en modification** (décision de Slimane, 09/12). Un repas n'a qu'une seule origine (`manual`, `favorite` ou `photo`), et l'API n'accepte `estimatedG` que pour l'origine `photo`. Pour un aliment oublié dans un repas parti d'un favori, la recherche classique suffit.
-  - **Protocole :** `MealPhotoAnalyzing` (`Domain/MealPhoto.swift`) a deux implémentations : `SystemMealPhotoAnalyzer` (Foundation Models, `@Generable`, image jointe au prompt) et `FakeMealPhotoAnalyzer` (DEBUG, tests et aperçus). `AppEnvironment` injecte l'analyseur.
-  - **Image :** la photo vient de `PhotosPicker`, ou de l'appareil photo quand il existe (`NSCameraUsageDescription`). La vue ne fait que fournir une fonction de lecture ; `MealPhotoViewModel` la lance dans une tâche annulable. « Fermer », « Annuler », un glissement de la feuille (`onDisappear`) ou une autre photo annulent la lecture, et l'analyseur n'est alors jamais appelé. `MealPhotoImage` réduit la photo à 1024 px au plus avec ImageIO, et encode en JPEG celle de l'appareil photo, toujours en mémoire et hors du thread principal (tâche détachée). La photo n'est jamais écrite sur disque ni envoyée. La photo réduite et les données lues sont relâchées dès la fin de l'analyse : la recherche des aliments tourne dans une autre tâche, qui ne les retient pas. Seule exception : après un délai dépassé, le travail du modèle garde l'image jusqu'à ce qu'il rende la main.
-  - **Analyse :** `MealPhotoViewModel` (sans SwiftUI) lance l'analyse avec un délai de 60 s (`MealPhotoDeadline`) et peut l'annuler. Une réponse arrivée après l'annulation ou après une nouvelle photo est ignorée (numéro d'analyse). Chaque échec a son message : modèle indisponible (ressources absentes, capacité ou langue non prises en charge), refus, délai dépassé, modèle occupé, demande trop grande, aucun aliment vu, image illisible. Le classement des erreurs du modèle tient dans `MealPhotoAnalysisError.init(_: MealPhotoModelFailure)`, testable sans iOS 27. Une annulation levée par le modèle sans que l'utilisateur ait annulé devient une erreur affichée.
-  - **Proposition :** une ligne par aliment vu, « poulet · 200 g estimés ». Sous chaque ligne, les trois premiers résultats de la recherche d'aliments existante (`FoodRepository`, même règle que UC12). Chaque ligne a aussi son champ de recherche, prérempli avec le nom vu : « Chercher » affiche jusqu'à cinq résultats de la recherche de l'app pour un autre nom, sans présélection. Aucun aliment n'est présélectionné : l'utilisateur choisit. Une nouvelle recherche oublie l'aliment choisi, et la réponse d'une recherche plus ancienne est ignorée. Un jeton expiré (401) pendant une recherche ferme la session sans rien changer aux lignes. Les grammes se corrigent et une ligne se retire. « Ajouter au repas » ne s'active que si chaque ligne gardée a un aliment et des grammes valides.
+  - **Image :** la photo vient de la photothèque, par `PhotosPicker`, ou de l'appareil photo, par `Meals/View/CameraPicker.swift`. Ce petit pont enveloppe `UIImagePickerController` d'UIKit, que SwiftUI n'offre pas, et n'est proposé que si l'iPhone a une caméra. La photo prise reste en mémoire. La vue (`Meals/View/MealPhotoView.swift`) lance l'analyse dans `.task(id:)` : une autre photo, « Annuler l'analyse » ou la fermeture de la feuille annulent la tâche. `MealPhotoAnalyzer.prepare` réduit la photo à 1 024 px au plus avec ImageIO, en mémoire. La photo n'est jamais écrite sur disque ni envoyée. Elle est affichée pendant l'analyse, puis relâchée (`image = nil`) avant la recherche des aliments.
+  - **Analyse :** `MealPhotoAnalyzer.analyze` demande au modèle d'Apple (Foundation Models, `@Generable`, image jointe au prompt) le plat et chaque aliment vu, avec ses grammes estimés. Il n'y a pas de délai maximum : le modèle répond en 5 à 13 s, et l'utilisateur peut annuler. Tout échec donne un seul message, puis « Choisir une autre photo » ou « Saisir à la main ».
+  - **Proposition** (`Meals/ViewModel/MealPhotoViewModel.swift`) : une ligne par aliment vu, « poulet · 200 g estimés ». Sous chaque ligne, les trois premiers résultats de la recherche d'aliments existante (`FoodService`, même règle que UC12) ; si le nom entier ne donne rien, son premier mot est cherché. Chaque ligne a aussi son champ de recherche, prérempli avec le nom vu : « Chercher » affiche jusqu'à cinq résultats pour un autre nom. Aucun aliment n'est présélectionné : l'utilisateur choisit, et une nouvelle recherche oublie l'aliment choisi. Un jeton expiré (401) pendant une recherche ferme la session (§3.5). Les grammes se corrigent et une ligne se retire. « Ajouter au repas » ne s'active que si chaque ligne gardée a un aliment et des grammes valides.
   - **Enregistrement :** les lignes rejoignent le brouillon de l'éditeur avec leurs grammes estimés (`MealLineInput.estimatedG`). Le repas passe alors en origine `photo`. Rien n'est envoyé avant la validation de l'éditeur. `estimatedG` part dans le `POST /meals` d'un repas photo seulement, jamais dans un `PUT`.
 - **Langues :** catalogue `Localizable.xcstrings` en français et en anglais. Le nom d'un aliment est pris dans la langue de l'appareil (RG49).
 - **iPad :** mise en page adaptative, sans écran dédié.
@@ -189,20 +250,22 @@ sequenceDiagram
     actor U as Utilisateur
     participant V as MealEditorView
     participant VM as MealEditorViewModel
-    participant R as MealRepository
+    participant S as MealService
     participant A as API /appios/meals
     participant D as MariaDB
     U->>V: choisit aliments et quantités
-    V->>VM: add(line)
+    V->>VM: addLine(food:quantity:)
     VM->>VM: totaux provisoires affichés
     U->>V: Enregistrer
-    VM->>R: create(meal)
-    R->>A: POST (aliments, grammes ou unités)
+    V->>VM: save()
+    VM->>S: createMeal(draft, origin:)
+    S->>A: POST (aliments, grammes ou unités)
     A->>A: valide (RG23, RG24), recalcule et fige les valeurs (RG25)
     A->>D: transaction : meal + meal_item
-    A-->>R: 201, repas avec totaux
-    R-->>VM: Meal
-    VM-->>V: state = .loaded, tableau de bord rafraîchi
+    A-->>S: 201, repas avec totaux
+    S-->>VM: Meal
+    VM-->>V: savedMeal, la feuille se ferme
+    V->>V: onDismiss : l'écran Repas relit la journée
 ```
 
 L'app affiche des totaux provisoires pendant la saisie, mais seules les valeurs calculées par l'API sont enregistrées (RG24). Les deux calculs utilisent les mêmes formules (`02-formules.md` §5).
