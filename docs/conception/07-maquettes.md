@@ -128,6 +128,6 @@ L'app suit le plan du 09/12 pour la photo. Figma n'est pas corrigé.
   - la vue Mois de l'historique est une variante de la vue Semaine ;
   - la modification du profil reprend les formulaires du démarrage.
 - **Prototype :** deux parcours, parce qu'un lien Figma ne peut pas changer de page.
-  - « Onboarding » part de Welcome, sur la page iOS — Onboarding. Il passe par l'inscription, la connexion, le consentement et le questionnaire jusqu'aux autorisations (20 liens).
+  - « Onboarding » part de Welcome, sur la page iOS — Onboarding. Il passe par l'inscription, la connexion, le consentement et le questionnaire jusqu'aux autorisations, et ouvre les pages légales (26 liens).
   - « App » part de Dashboard, sur la page iOS — App. Il couvre les 5 onglets, les feuilles (repas, séance, objectif, période), les retours et les menus (82 liens).
   - Les écrans d'erreur et les écrans sombres sont des états à consulter : ils n'ont pas de liens.
