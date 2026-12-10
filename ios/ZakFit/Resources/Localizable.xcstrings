@@ -2189,6 +2189,22 @@
         }
       }
     },
+    "Au" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au"
+          }
+        }
+      }
+    },
     "Au moins 8 caractères, dont une lettre et un chiffre." : {
       "comment" : "Erreur : mot de passe trop faible (RG02).",
       "localizations" : {
@@ -3463,6 +3479,22 @@
         }
       }
     },
+    "Contenu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Content"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenu"
+          }
+        }
+      }
+    },
     "Contient de l'alcool" : {
       "comment" : "Avis : l'aliment contient de l'alcool.",
       "localizations" : {
@@ -4124,6 +4156,22 @@
         }
       }
     },
+    "Du" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du"
+          }
+        }
+      }
+    },
     "Du %@ au %@" : {
       "comment" : "Plage de dates, par exemple « Du 1er au 7 novembre ».",
       "localizations" : {
@@ -4712,6 +4760,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exemple · Crée ton compte pour commencer"
+          }
+        }
+      }
+    },
+    "Exporter en CSV" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export as CSV"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter en CSV"
           }
         }
       }
@@ -5835,6 +5899,22 @@
         }
       }
     },
+    "La date de fin doit suivre la date de début." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end date must come after the start date."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La date de fin doit suivre la date de début."
+          }
+        }
+      }
+    },
     "La date ne peut pas être dans le futur." : {
       "localizations" : {
         "en" : {
@@ -5913,6 +5993,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La nouvelle valeur vaut à partir d'aujourd'hui. Les jours passés gardent l'ancienne."
+          }
+        }
+      }
+    },
+    "La période compte 366 jours au plus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The period can span 366 days at most."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La période compte 366 jours au plus."
           }
         }
       }
@@ -7343,6 +7439,22 @@
         }
       }
     },
+    "Partager le fichier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the file"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager le fichier"
+          }
+        }
+      }
+    },
     "Partir d'un favori" : {
       "localizations" : {
         "en" : {
@@ -8318,6 +8430,22 @@
         }
       }
     },
+    "Préparer le fichier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepare the file"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparer le fichier"
+          }
+        }
+      }
+    },
     "Pâtes" : {
       "localizations" : {
         "en" : {
@@ -8627,6 +8755,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repas"
+          }
+        }
+      }
+    },
+    "Repas et séances" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meals and workouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repas et séances"
           }
         }
       }
@@ -10736,6 +10880,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un bilan positif en fin de journée"
+          }
+        }
+      }
+    },
+    "Un fichier CSV, une ligne par aliment et par séance, à ouvrir dans un tableur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A CSV file with one row per food and per workout, to open in a spreadsheet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un fichier CSV, une ligne par aliment et par séance, à ouvrir dans un tableur."
           }
         }
       }

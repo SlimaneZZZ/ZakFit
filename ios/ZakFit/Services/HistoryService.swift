@@ -26,6 +26,17 @@ struct HistoryService {
         return response.summary
     }
 
+    // GET /appios/export?from=…&to=…&content=…&lang=… : le fichier CSV de la période (UC27, US25), tel quel.
+    // Pas d'export pendant la visite : l'écran demande d'abord un compte.
+    func exportCSV(from: LocalDate, to: LocalDate, content: ExportContent, lang: String) async throws -> Data {
+        try await apiClient.perform(path: "/appios/export", query: [
+            URLQueryItem(name: "from", value: from.description),
+            URLQueryItem(name: "to", value: to.description),
+            URLQueryItem(name: "content", value: content.rawValue),
+            URLQueryItem(name: "lang", value: lang),
+        ])
+    }
+
     // GET /appios/history/days/{date} : repas, séances, kcal brûlées, cible, pesée et énergie active du jour.
     // Jour futur : 400. L'écran ne le demande jamais.
     func day(_ date: LocalDate) async throws -> HistoryDay {

@@ -9,6 +9,10 @@ struct HistoryView: View {
     @State private var showsDateRange = false
     // Jour choisi dans la feuille : poussé une fois la feuille fermée.
     @State private var pendingDay: LocalDate?
+    // Feuille d'export ouverte (nil : fermée).
+    @State private var export: ExportViewModel?
+    @Environment(\.historyService) private var historyService
+    @Environment(SessionStore.self) private var sessionStore
 
     init(viewModel: HistoryViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -32,6 +36,18 @@ struct HistoryView: View {
             .navigationTitle("Historique")
             .wideScreenTitleBar()
             .toolbar {
+                // Export CSV de la période affichée (UC27) ; pendant la visite, l'alerte « Créer un compte ».
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        if sessionStore.canWrite() {
+                            export = ExportViewModel(service: historyService, session: sessionStore,
+                                                     from: viewModel.window.from, to: min(viewModel.window.to, viewModel.today))
+                        }
+                    } label: {
+                        Label("Exporter en CSV", systemImage: "square.and.arrow.up")
+                    }
+                    .accessibilityIdentifier("history.export")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showsDateRange = true
@@ -50,6 +66,9 @@ struct HistoryView: View {
             }
             .navigationDestination(for: LocalDate.self) { date in
                 DayDetailView(date: date)
+            }
+            .sheet(item: $export) { export in
+                ExportSheet(viewModel: export)
             }
             .sheet(isPresented: $showsDateRange, onDismiss: {
                 if let day = pendingDay {
